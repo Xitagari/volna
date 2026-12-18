@@ -14,6 +14,21 @@ async function local(req){
    const file=req.url===playerPage?'Volna.html':'toolbar.html'
    return new Response(await fs.readFile(path.join(__dirname,file)),{headers:{'Content-Type':'text/html;charset=UTF-8'}})
   }
+  if(url.pathname==='/sc/find'){
+   const query=(url.searchParams.get('q')||'').trim()
+   if(!query||query.length>200)return new Response(null,{status:400})
+   const response=await net.fetch('https://soundcloud.com/search/sounds?q='+encodeURIComponent(query),
+     {credentials:'omit',redirect:'error',signal:AbortSignal.timeout(12000)})
+   if(!response.ok)return new Response(null,{status:502})
+   const html=await response.text()
+   const results=[]
+   const pattern=/<h2>\s*<a href="(\/[\w-]+\/[\w-]+)"[^>]*>([^<]+)<\/a>/gi
+   for(const [,path,title] of html.matchAll(pattern)){
+    if(valid('https://soundcloud.com'+path))results.push([path,title.slice(0,320)])
+    if(results.length>=20)break
+   }
+   return Response.json(results)
+  }
   const link=new URL(url.searchParams.get('url'))
   if(url.pathname==='/import'&&/^music\.yandex\.(ru|com|kz|by)$/.test(link.host)){
    let p=link.pathname.replace(/\/$/,'')
@@ -79,6 +94,9 @@ ipcMain.on('action',(e,name)=>{
  if(name==='back'&&site.navigationHistory.canGoBack())site.navigationHistory.goBack()
  if(name==='add')choose(site.getURL())
 })
+ipcMain.handle('focus-mode',(e,value)=>{
+ if(from(e,main))main.setFullScreen(!!value)
+})
 ipcMain.handle('mini',e=>{
  if(!from(e,main))return
  if(full){
@@ -97,6 +115,7 @@ app.whenReady().then(()=>{
  session.defaultSession.setPermissionRequestHandler((wc,p,cb)=>cb(false))
  Menu.setApplicationMenu(null)
  main=new BrowserWindow({width:1320,height:892,minWidth:820,minHeight:570,backgroundColor:'#111115',title:'Волна',webPreferences:preferences})
+ main.on('leave-full-screen',()=>main.webContents.send('normal-size'))
  lock(main)
  main.loadURL(playerPage)
  main.on('closed',()=>app.quit())

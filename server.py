@@ -89,6 +89,14 @@ def access_token():
         return token['access_token']
 
 
+def find_public(query):
+    if not 1 <= len(query) <= 200:
+        raise ValueError()
+    with http.open('https://soundcloud.com/search/sounds?q=' + quote(query, safe=''), timeout=12) as response:
+        html = response.read(3000000).decode('utf-8', 'replace')
+    return re.findall(r'<h2>\s*<a href="(/[\w-]+/[\w-]+)"[^>]*>([^<]+)</a>', html, re.I)[:20]
+
+
 def search(query):
     if not CLIENT or not SECRET or not 1 <= len(query) <= 200:
         raise ValueError()
@@ -125,6 +133,10 @@ class Player(BaseHTTPRequestHandler):
                 body = json.dumps({'search': bool(CLIENT and SECRET)}).encode()
             elif u.path == '/sc/expand':
                 body = json.dumps(expand(args['url'][0])).encode()
+            elif u.path == '/sc/find':
+                if self.headers.get('X-Volna') != '1':
+                    return self.send_error(403)
+                body = json.dumps(find_public(args['q'][0].strip())).encode()
             elif u.path == '/sc/search':
                 if self.headers.get('X-Volna') != '1':
                     return self.send_error(403)

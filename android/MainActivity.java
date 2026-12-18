@@ -50,6 +50,7 @@ public class MainActivity extends Activity {
     if(!BASE.equals(u.getScheme()+"://"+u.getAuthority()))return null;
     try{
      if("/index.html".equals(u.getPath()))return new WebResourceResponse("text/html","utf-8",getAssets().open("Volna.html"));
+     if("/sc/find".equals(u.getPath()))return json(trackSearch(u.getQueryParameter("q")));
      String link=u.getQueryParameter("url");
      if(link!=null&&"/import".equals(u.getPath()))return json(yandex(link));
      if(link!=null&&"/sc/expand".equals(u.getPath()))return json(expand(link));
@@ -61,6 +62,10 @@ public class MainActivity extends Activity {
     if(!r.isForMainFrame())return false;
     Uri u=r.getUrl();
     if("volna".equals(u.getScheme())&&"search".equals(u.getHost())&&r.hasGesture())showSite(u.getQueryParameter("q"));
+    else if("volna".equals(u.getScheme())&&"focus".equals(u.getHost())&&(BASE+"/index.html").equals(w.getUrl())){
+     boolean on="1".equals(u.getQueryParameter("on"));
+     if(!on||r.hasGesture())immersive(on);
+    }
     else if("https".equals(u.getScheme())&&r.hasGesture()){
      try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(Exception e){}
     }
@@ -70,6 +75,17 @@ public class MainActivity extends Activity {
   container.addView(player,new LinearLayout.LayoutParams(-1,0,1));
   player.loadUrl(BASE+"/index.html");
   accept(getIntent());
+ }
+ void immersive(boolean on){
+  if(Build.VERSION.SDK_INT>=30){
+   WindowInsetsController c=getWindow().getInsetsController();
+   if(c==null)return;
+   c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+   if(on)c.hide(WindowInsets.Type.systemBars());else c.show(WindowInsets.Type.systemBars());
+  }else{
+   getWindow().getDecorView().setSystemUiVisibility(on?
+    View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_FULLSCREEN:View.SYSTEM_UI_FLAG_VISIBLE);
+  }
  }
  WebView browser(){
   WebView w=new WebView(this);w.setBackgroundColor(dark);
@@ -83,6 +99,20 @@ public class MainActivity extends Activity {
   HttpURLConnection h=(HttpURLConnection)new URL(url).openConnection();
   h.setInstanceFollowRedirects(false);h.setConnectTimeout(9000);h.setReadTimeout(12000);
   return h;
+ }
+ String trackSearch(String query)throws Exception{
+  if(query==null||query.trim().isEmpty()||query.length()>200)throw new IOException();
+  HttpURLConnection c=connect("https://soundcloud.com/search/sounds?q="+Uri.encode(query));
+  org.json.JSONArray results=new org.json.JSONArray();
+  try(InputStream in=c.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){
+   byte[] buf=new byte[8192];int n;
+   while((n=in.read(buf))!=-1){if(out.size()>3000000)throw new IOException();out.write(buf,0,n);}
+   Matcher m=Pattern.compile("<h2>\\s*<a href=\"(/[\\w-]+/[\\w-]+)\"[^>]*>([^<]+)</a>",Pattern.CASE_INSENSITIVE).matcher(out.toString("UTF-8"));
+   while(m.find()&&results.length()<20){
+    if(valid("https://soundcloud.com"+m.group(1)))results.put(new org.json.JSONArray().put(m.group(1)).put(m.group(2)));
+   }
+   return results.toString();
+  }finally{c.disconnect();}
  }
  String yandex(String link)throws Exception{
   Uri u=Uri.parse(link);
