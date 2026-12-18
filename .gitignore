@@ -1,0 +1,25 @@
+# Private credentials and signing files
+.env
+.env.*
+*.pem
+*.p12
+*.key
+*.jks
+*.keystore
+/android/pass
+/android/local.properties
+
+# Local tools and build outputs
+/sdk/
+node_modules/
+__pycache__/
+*.pyc
+/android/classes/
+/android/assets/
+/android/dex/
+*.apk
+*.idsig
+*.zip
+*.exe
+*.log
+.DS_Store

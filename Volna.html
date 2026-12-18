@@ -1,0 +1,1092 @@
+<!doctype html><html lang="ru"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Волна • Музыка</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;background:#101114;color:white;font:15px Arial,sans-serif;max-width:1220px;padding:0 5% 140px}header,section,footer,article,nav,aside{display:flex;align-items:center;gap:16px}header{height:92px}strong{font-size:25px;letter-spacing:-1px;margin-right:auto}b,.on{color:#ffa478}input,button,dialog,textarea{font:inherit;color:inherit;background:#222329;border:0;border-radius:22px;padding:12px 19px}button{cursor:pointer;font-weight:bold}button:hover,article:hover{background:#ffffff17}input{width:32%}.hot,.hot:hover{background:#ffa478;color:#1a1210}section{isolation:isolate;position:relative;overflow:hidden;border-radius:26px;height:285px;padding:5%;background:#27202b}canvas{position:absolute;width:100%;height:100%;inset:0;z-index:-1}h1{font-size:clamp(38px,5vw,68px);letter-spacing:-.05em;margin:12px 0 25px}small{color:#aaaab6;display:block;margin-top:5px}label{letter-spacing:3px;font-size:11px;font-weight:bold}nav{margin:32px 0 14px;gap:6px}nav button,article button,footer button{padding:9px;background:none;color:#aaaab6}nav button.on{color:white;background:#2c2d33;padding:10px 16px}article{padding:9px;border-radius:12px;cursor:pointer}img{width:48px;height:48px;border-radius:9px;object-fit:cover}span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}article button,footer button{font-size:22px}footer{position:fixed;bottom:0;left:0;width:100%;padding:16px 5%;background:#1b1c21;border-top:1px solid #ffffff14}footer input{accent-color:#ffa478;padding:0;width:14%}#seek{flex:1}dialog{width:min(470px,94vw);padding:26px}dialog::backdrop{background:#000a}textarea,dialog input{width:100%;background:#111216;border-radius:10px;margin:12px 0}dialog button{background:#393940}a{color:#ffa478}#msg{color:#ffc49c;line-height:1.45}#play{width:46px;height:46px}#count{margin-left:auto}aside{gap:4px}#list:empty:after{content:'Здесь пока нет треков';color:#aaa}
+@media(max-width:700px){body{padding:0 4% 140px}header{flex-wrap:wrap;height:auto;margin:18px 0}header input{order:3;width:100%}section{height:220px}article,footer{gap:8px}#vol,#count,time{display:none}footer{flex-wrap:wrap;padding:12px}#seek{flex:auto;width:100%;order:5}nav button{font-size:13px;padding:8px}article{padding:6px 0}article button{padding:5px}}
+[hidden]{display:none!important}
+:root{color-scheme:dark;--peach:#ffa478}
+button,input,textarea{transition:background .15s}
+button:disabled{opacity:.55;cursor:wait}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--peach);outline-offset:3px}
+strong{display:flex;align-items:center;gap:10px}
+svg{vertical-align:middle}
+header{gap:12px}
+#sound{color:#ffac82;background:#34251f}
+#sound:hover{background:#50342a}
+#sound svg{margin-right:5px}
+#cloudNav{white-space:nowrap}
+#cloudNav.on{color:var(--peach)}
+#tracksEmpty{text-align:center;border:1px dashed #3f3c42;padding:28px 8px;border-radius:20px}
+#list:empty:after{content:none}
+#list small,.result small{overflow:hidden;text-overflow:ellipsis}
+article .find,.result button{color:#ffb48e;background:#382921;font-size:13px;border-radius:18px;padding:8px 12px}
+article .find:hover{background:#593828}
+article a{font-size:13px;text-decoration:none}
+article a:hover{text-decoration:underline}
+article img{cursor:pointer}
+article{min-height:64px}
+#list article:has(span.on){background:#ffa4780b}
+dialog{background:#202125;border-radius:24px;padding:26px;width:min(510px,94vw);max-height:90dvh}
+dialog h2{margin:8px 0 24px;letter-spacing:-.7px;font-size:24px}
+dialog p,dialog small{font-size:14px;line-height:1.55;color:#b5b4be}
+dialog label{letter-spacing:0;font-size:14px}
+dialog input,dialog textarea{padding:14px;resize:vertical}
+dialog .close{float:right;padding:0;width:36px;height:36px;font-size:21px}
+dialog .full{width:100%}
+dialog .secondary{font-size:14px;margin-top:12px;color:#ffb48e;background:none;padding:6px 0}
+#matchName{overflow-wrap:anywhere;color:var(--peach)}
+#msg,#notice{margin-top:12px;line-height:1.45;color:#ffc49c}
+#msg:empty,#notice:empty{display:none}
+#examples{border-top:1px solid #39393e;margin-top:20px;padding-top:14px}
+#examples button{font-size:13px;padding:10px 12px;margin:9px 5px 0 0}
+#results{margin-top:12px}
+.result{display:flex;align-items:center;gap:12px;margin-top:10px}
+.result a{font-size:14px}
+#playerBar{position:fixed;bottom:0;left:0;right:0;border-top:1px solid #ffffff14;background:#1b1c21;z-index:3}
+footer{position:static;border:0;max-width:1220px;margin:auto}
+#dock{margin:auto;max-width:1220px;padding:12px 5% 0}
+#dock a{font-size:13px}
+#notice{font-size:14px;margin:0 auto 6px}
+iframe{display:block;width:100%;height:130px;border:0;border-radius:12px}
+#loader iframe{margin-top:16px}
+#clock{font-size:13px;font-variant-numeric:tabular-nums;color:#c3c4cb}
+@media(max-width:820px){#count{display:none}header{gap:8px}header button{padding:12px}nav{overflow:auto;scrollbar-width:none;white-space:nowrap}}
+@media(max-width:700px){header input{order:4}#sound svg{display:none}header button{font-size:13px}nav{gap:2px;margin-top:23px}nav button,nav button.on{padding:10px 8px}strong{font-size:22px;gap:6px}article .find{padding:7px 8px;font-size:12px}#list article a{font-size:12px}dialog{padding:19px}#dock{padding:8px 12px 0}article img{height:40px;width:40px}#dock iframe{height:120px}footer{gap:6px}#clock{display:block}footer aside{gap:0}footer button{padding:7px}}
+@media(max-width:400px){#clock{display:none}header button{padding:11px 9px}nav button,nav button.on{padding:10px 6px;font-size:12px}article{gap:6px}article button{font-size:19px}#list article a{max-width:73px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+
+footer aside button{display:grid;place-items:center;color:#ddd}
+footer aside .hot{color:#19120e}
+#play:hover{background:#ffbc96}
+#list article a{max-width:none;flex-shrink:0}
+#list article a svg{margin-left:3px}
+#list article span{min-width:0}
+@media(max-width:700px){
+ canvas{object-fit:cover;object-position:67% 50%}
+ section:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#140c1cc9,transparent);z-index:-1}
+ #list article a{font-size:11px}
+}
+:root{--rail:222px;--pad:clamp(24px,4vw,70px);--muted:#a19fae;--accent:#ffa478}
+body{max-width:none;padding:0 0 136px var(--rail);background:#101014;color:#f8f6f7;font-family:Inter,"Segoe UI",Arial,sans-serif}
+main{max-width:1450px;padding:0 var(--pad);margin:auto}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;white-space:nowrap;line-height:20px}
+button svg,i svg{width:19px;height:19px;flex-shrink:0}
+#rail{position:fixed;inset:0 auto var(--bar,82px) 0;width:var(--rail);background:#16161a;border-right:1px solid #ffffff0a;display:flex;flex-direction:column;padding:0 17px 18px;overflow:auto;scrollbar-width:thin}
+#rail strong{height:88px;flex-shrink:0;padding:0 12px;font-size:26px;letter-spacing:-1.3px}
+nav,#railBottom{display:flex;flex-direction:column;align-items:stretch;gap:4px;overflow:visible;margin:12px 0 30px}
+#railBottom{margin:auto 0 0}
+#rail button{justify-content:flex-start;background:none;color:#b1afbd;padding:12px 15px;border-radius:13px;font-size:14px;gap:13px}
+#rail button.on,#rail button:hover{background:#302624;color:var(--accent)}
+#rail button:hover{background:#ffffff09}
+#rail label{font-size:10px;letter-spacing:1.55px;color:#898794;margin:28px 16px 10px}
+header{height:88px;gap:14px;flex-wrap:nowrap;margin:0}
+#searchBox{background:#202025;border:1px solid #ffffff06;border-radius:24px;padding:0 15px;display:flex;align-items:center;gap:10px;max-width:540px;width:50%;margin-right:auto;color:#92929d;height:44px}
+#searchBox:focus-within{border-color:var(--accent)}
+#q{width:100%;margin:0;padding:0;background:none;color:#fff;outline:0;min-width:0;font:inherit}
+#q::placeholder{color:#93939f}
+kbd{border:1px solid #ffffff29;padding:1px 6px;border-radius:5px;font:13px Arial;color:#afafbd}
+#sound svg{margin:0}#importTop{background:#29292f}
+#burger,#shadeMenu{display:none}
+section{height:clamp(225px,21vw,305px);padding:4.7%;border-radius:24px}
+canvas{object-fit:cover;object-position:68% 50%}
+section label{font-size:10px;letter-spacing:2.6px;color:#ffdbc8}
+h1{font-size:clamp(44px,5vw,75px);margin:12px 0 25px;line-height:1.07}
+.flex,.headline,.opts{display:flex;align-items:center;gap:10px}
+#clips,#tune{background:#ffffff20;backdrop-filter:blur(16px);border:1px solid #ffffff12;padding:11px 16px}
+#tune{width:44px;height:44px;padding:0}
+#clips:hover,#tune:hover{background:#ffffff35}
+.headline{margin:29px 0 16px;justify-content:space-between}
+.headline h2{margin:0;letter-spacing:-.7px;font-size:23px}
+.subtle{background:none;color:#b7b5c3;font-size:13px;padding:6px 9px}
+.subtle svg{width:16px;height:16px}
+#count{margin:0 auto 0 0;display:block;font-size:13px}
+#cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}
+.card{position:relative;min-width:0;display:block;text-align:left;background:none;border-radius:13px;padding:0;overflow:hidden}
+.card:hover{background:none;color:var(--accent)}
+.card img{width:100%;height:auto;aspect-ratio:1;border-radius:15px;display:block;background:#222}
+.card .artbox{position:relative}
+.artbox i{position:absolute;bottom:10px;right:10px;border-radius:50%;display:grid;place-items:center;width:34px;height:34px;color:white;background:#111119b0;backdrop-filter:blur(8px)}
+.card:hover i{color:#151518;background:#ffa478}
+.card span{display:block;font-weight:600;margin:10px 0 0;font-size:15px}
+.card small{margin:2px 0;font-weight:400;font-size:13px}
+small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#list{margin:0 -8px}
+article{min-height:62px;gap:14px}
+article span{font-size:15px;font-weight:550}
+article small{font-size:13px;font-weight:400}
+article button,footer .bare,#miniBtn{background:none;color:#aaa9b6;padding:8px;font-size:14px}
+article .on,footer .on{color:var(--accent)}
+article .on svg,footer .on svg{fill:currentColor}
+article .reason{font-size:12px;color:#a6a4b3;max-width:23%;margin-top:0}
+article time{min-width:38px;text-align:right;font-size:13px;color:#aaa9b6}
+article a{font-size:12px}
+#searchExtra button{margin:2px 0 16px}
+#playerBar{background:#19191efc}
+footer{padding:14px 3%;max-width:1700px;gap:14px}
+#now{max-width:320px;flex:1}
+#seek{flex:1.4;min-width:70px}#vol{max-width:120px}
+#toast{position:fixed;bottom:calc(var(--bar,82px) + 10px);left:50%;transform:translateX(-50%);z-index:10;background:#ffe4d3;color:#251811;border-radius:15px;padding:13px 20px;width:max-content;max-width:90%;font-size:14px;box-shadow:0 6px 24px #0007}
+dialog{background:#212126}
+dialog small,dialog p{white-space:normal}
+#sheet h2{padding-right:35px;overflow-wrap:anywhere}#sheetBody{display:grid;gap:10px}
+#sheetBody .item{border-radius:12px;justify-content:flex-start;white-space:normal;text-align:left}
+#sheetBody p{margin:5px 0 10px}
+.opts{gap:7px;flex-wrap:wrap}
+.opts button{padding:9px 13px;font-size:13px}
+.opts .on{background:#502f23;color:#ffb48e}
+#sheetBody a{font-size:14px;margin:6px 0}
+#summary{font-size:30px;font-weight:700;color:var(--accent)}
+#miniBtn{margin-left:auto}
+.mini #rail,.mini main,.mini #dock #notice{display:none}
+.mini #playerBar{top:0;display:flex;flex-direction:column;justify-content:center}
+.mini #miniBtn{position:static;display:inline-flex}
+.mini body{padding:0!important}
+#clipFull{font-size:12px;padding:5px 14px;display:flex;margin:8px auto 0}
+#dock{padding-top:8px}
+#dock iframe{height:118px}
+@media(min-width:1450px){#cards{gap:24px}}
+@media(max-width:1110px){:root{--rail:183px;--pad:25px}#rail{padding:0 10px 12px}#rail button{padding:10px 12px;gap:9px}#cards{gap:12px}article{gap:8px}article .reason{display:none}header{gap:8px}header button{padding:11px 14px}footer{gap:8px}}
+@media(max-width:920px){:root{--rail:0px}#burger{display:flex;padding:7px;background:none}#rail{display:none}.opened #rail{display:flex;inset:0 auto 0 0;width:233px;z-index:12;padding:0 15px 20px}.opened #shadeMenu{display:block;position:fixed;inset:0;z-index:11;background:#0009}header{height:74px}#vol{display:none}}
+@media(max-width:700px){:root{--pad:16px}header{height:68px;gap:8px}header #q{font-size:14px}#searchBox{width:auto;flex:1;height:40px;padding:0 12px}#sound,#importTop{font-size:0;gap:0;padding:10px}#sound svg{display:block}#burger{padding:4px}kbd{display:none}
+section{height:206px;border-radius:19px;padding:20px}section label{font-size:9px;letter-spacing:2px}h1{font-size:41px;margin:14px 0 23px}canvas{object-position:68% 50%}section .flex{gap:7px}section button,#clips{font-size:13px;gap:5px;padding:9px 12px}#tune{width:39px;height:39px}
+.headline{margin:22px 0 13px;gap:6px}.headline h2{font-size:20px}.headline button{font-size:12px;padding:5px 0 5px 4px}#cards{display:flex;overflow:auto;scrollbar-width:none;scroll-snap-type:x proximity;margin:0 -16px;padding:0 16px}#cards .card{min-width:132px;width:38vw;flex-shrink:0;scroll-snap-align:center}.card span{font-size:14px;margin:8px 0 0}.card img{border-radius:12px}.card small{font-size:12px}#list{margin:0 -4px}article{gap:8px;min-height:57px;padding:6px 4px}article span{font-size:14px}article small{font-size:12px}article a,article time,article .hideSong{display:none}article button{padding:6px}footer{display:flex;gap:4px;padding:10px 12px 12px}#now{font-size:13px}#now small{font-size:11px}footer img{height:38px;width:38px}#nowLike,#moreNow,#miniBtn{padding:5px}#clock,#queueBtn{display:none}#seek{width:100%;flex:auto;order:9;margin:6px 0 0;height:12px}footer #play{width:39px;height:39px}#dock iframe{height:108px}#dock{padding:6px 10px 0}#sheetTitle{font-size:20px}nav button{font-size:14px}}
+@media(max-width:374px){#importTop,#clips svg,#count,footer #nowLike{display:none}#clips,section button{padding:8px 11px}section{padding:15px}}
+</style>
+<div id=shadeMenu hidden onclick="menu(false)"></div>
+<div id=rail>
+ <strong><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#ffa478" stroke-width="4" stroke-linecap="round"><path d="M3 14v5M9 8v16M15 3v26M21 11v11M27 14v4"/></svg>Волна</strong>
+ <nav id=links></nav>
+ <div id=railBottom><button onclick="openFiles();menu(false)" data-ic="plus">Импорт музыки</button><button onclick="report();menu(false)" data-ic="chart">Статистика</button></div>
+</div>
+<main>
+<header>
+ <button id=burger data-ic="menu" aria-label="Меню" onclick="menu(true)"></button>
+ <form id=searchBox><i data-ic="search"></i><input id=q type=search placeholder="Трек, артист или ссылка" aria-label="Поиск музыки" autocomplete=off><kbd>/</kbd></form>
+ <button id=sound onclick="openSC()" data-ic="cloud">SoundCloud</button>
+ <button id=importTop onclick="openFiles()" data-ic="plus">Импорт</button>
+</header>
+<div id=home>
+<section><canvas id=art width=1600 height=460></canvas><div><label>ПЕРСОНАЛЬНОЕ РАДИО</label><h1>Моя волна</h1>
+<div class=flex><button id=waveBtn class=hot data-ic="play" onclick="waveStart(false)">Слушать</button><button id=clips data-ic="timer" onclick="waveStart(true)">По 30 секунд</button><button id=tune title="Настроить волну" data-ic="tune" onclick="settings()"></button></div>
+</div></section>
+<div class=headline><h2>Для тебя</h2><button class=subtle onclick="refresh()" data-ic="refresh">Обновить</button></div>
+<div id=cards></div>
+</div>
+<div class=headline><h2 id=heading></h2><small id=count></small><button class=subtle id=shuffleBtn onclick="mix()" data-ic="shuffle">Перемешать</button></div>
+<div id=searchExtra hidden></div>
+<div id=list></div>
+<div id=tracksEmpty hidden><p id=emptyText></p><button class=hot onclick="openSC()">Найти в SoundCloud</button></div>
+</main>
+<dialog id=sheet><button class=close aria-label="Закрыть" onclick="sheet.close()">×</button><h2 id=sheetTitle></h2><div id=sheetBody></div></dialog>
+<div id=toast hidden role=status></div>
+<div id=playerBar><button class=hot id=clipFull hidden>Оставить трек целиком</button>
+<div id=dock hidden><div id=notice role=status></div><div id=embed></div></div>
+<footer><img id=cover alt=""><span id=now></span><button class=bare id=nowLike data-ic="heart" aria-label="Любимые" onclick="rateSong(cur)"></button><aside><button aria-label="Предыдущий трек" onclick="step(-1)"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5h2v14H5zM19 5v14L8 12Z"/></svg></button><button class=hot aria-label="Воспроизвести" id=play onclick="toggle()"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path id=playIcon d="M6 4v16l14-8Z"/></svg></button><button aria-label="Следующий трек" onclick="step(1)"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M17 5h2v14h-2zM5 5v14l11-7Z"/></svg></button></aside><time id=clock>0:00</time><input id=seek type=range value=0 max=1000 aria-label="Перемотка"><input id=vol type=range value=80 aria-label="Громкость"><button id=queueBtn class=bare data-ic="queue" title="Очередь" onclick="filterBy(7)"></button><button id=moreNow class=bare data-ic="more" title="Меню трека" onclick="songMenu(cur)"></button><button id=miniBtn title="Мини-плеер" data-ic="mini" hidden></button></footer></div>
+<dialog id=box aria-labelledby=dialogTitle>
+<button class=close aria-label="Закрыть" onclick="box.close()">×</button><h2 id=dialogTitle>Импорт музыки</h2>
+<div id=scPanel hidden>
+<p id=matchName hidden></p>
+<form id=scForm>
+<label for=scInput id=scLabel>Ссылка на трек или плейлист</label>
+<input type=text id=scInput placeholder="https://soundcloud.com/…" autocomplete=off required>
+<button id=scAdd class="full hot">Добавить в коллекцию</button>
+</form>
+<p id=hint>Вставь публичную ссылку. Для прослушивания нужен интернет.</p>
+<div id=loader></div>
+<div id=results></div>
+<div id=examples>
+<small>Попробуй на примере</small>
+<button onclick="example('flickermood')">Трек · Flickermood</button><button onclick="example('sets/soulhack')">Плейлист · Soulhack</button>
+</div>
+<button class=secondary onclick="openFiles()">Из файлов, Яндекса или JSON →</button>
+</div>
+<div id=filePanel>
+<label for=files>Аудиофайлы с устройства</label><input type=file multiple accept="audio/*" id=files>
+<label for=src>Яндекс Музыка, SoundCloud или JSON</label>
+<textarea id=src rows=3 placeholder="Вставь ссылку или JSON"></textarea>
+<button class="hot full" id=importButton onclick="importData()">Перенести</button>
+<small>После импорта Яндекса нажми «Найти» у трека и выбери версию на SoundCloud или добавь файл «Исполнитель - Название.mp3».</small>
+<details><summary style="margin-top:14px;cursor:pointer">Формат JSON</summary><small>Вставь ответ API или массив<br>[{"artist":"Имя","title":"Трек","url":"https://…/song.mp3"}]</small></details>
+<button class=secondary onclick="openSC()">Поиск в SoundCloud →</button>
+</div>
+<div id=msg role=status></div>
+</dialog>
+<script>
+const c=art.getContext('2d'),g=c.createLinearGradient(0,0,0,460)
+;['#423658','#cd6871','#ff985b','#ffc482'].forEach((v,i)=>g.addColorStop(i/3,v))
+c.fillStyle=g;c.fillRect(0,0,1600,460);c.fillStyle='#ffdc99';c.beginPath();c.arc(1170,212,142,0,7);c.fill()
+for(let j=0;j<7;j++){
+ c.fillStyle=['#bc565a','#903e52','#74344f','#582944','#39223c','#271d32','#171420'][j]
+ let n=0
+ for(let x=0;x<1600;x++){n=n*.98+Math.random()*5-2.5;c.fillRect(x,239+j*36+42*Math.sin(x/143+j*.9)+18*Math.cos(x/51+j)+n-0.18*Math.max(0,x-1250),1,460)}
+}
+let shade=c.createLinearGradient(0,0,990,0);shade.addColorStop(0,'#160f20ed');shade.addColorStop(1,'#25131a00');c.fillStyle=shade;c.fillRect(0,0,1600,460)
+let pixels=c.getImageData(0,0,1600,460);for(let i=0;i<pixels.data.length;i+=4){let n=Math.random()*25-12;for(let j=0;j<3;j++)pixels.data[i+j]+=n}c.putImageData(pixels,0,0)
+const thumb=document.createElement('canvas');thumb.width=thumb.height=120;thumb.getContext('2d').drawImage(art,940,0,460,460,0,0,120,120)
+const pic=thumb.toDataURL(),audio=new Audio(),db=indexedDB.open('volna',1)
+const starter=[[49438146, "Lux Aeterna", "Forss", "https://soundcloud.com/forss/lux-aeterna", "https://i1.sndcdn.com/artworks-000024916496-q9opo6-large.jpg", "Electronic", 370201], [48031525, "Somnio Somnium", "Forss", "https://soundcloud.com/forss/somnio-somnium", "https://i1.sndcdn.com/artworks-000024190525-pv7oaf-large.jpg", "Electronic", 326054], [48030532, "Regulus", "Forss", "https://soundcloud.com/forss/regulus", "https://i1.sndcdn.com/artworks-000024189942-hj5a4l-large.jpg", "Electronic", 206622], [46364310, "Dictum", "Forss", "https://soundcloud.com/forss/dictum", "https://i1.sndcdn.com/artworks-000023324804-szjptt-large.jpg", "Electronic", 219030], [46363165, "Diligam", "Forss", "https://soundcloud.com/forss/diligam", "https://i1.sndcdn.com/artworks-000023324061-4f2wzs-large.jpg", "Electronic", 340500], [43315398, "In Paradisum", "Forss", "https://soundcloud.com/forss/in-paradisum", "https://i1.sndcdn.com/artworks-000021746203-4dswua-large.jpg", "Electronic", 269630], [43314655, "Me Apparo", "Forss", "https://soundcloud.com/forss/me-apparo", "https://i1.sndcdn.com/artworks-000021746275-ihlit0-large.jpg", "Electronic", 271537], [41772991, "Voca Nomen Tuum", "Forss", "https://soundcloud.com/forss/voca-nomen-tuum", "https://i1.sndcdn.com/artworks-000020951702-l6ktuj-large.jpg", "Electronic", 213388], [41770793, "Introitus", "Forss", "https://soundcloud.com/forss/introitus", "https://i1.sndcdn.com/artworks-000020950392-nix7yw-large.jpg", "Electronic", 98475], [2068581260, "Muzak Kier Hymn (ODESZA Severance Remix)", "ODESZA", "https://soundcloud.com/odesza/muzak-kier-hymn-odesza", "https://i1.sndcdn.com/artworks-IB24kQAtoktZ-0-large.png", "Electronic", 270893], [2068581252, "Mammalians Nurturable (ODESZA Severance Remix)", "ODESZA", "https://soundcloud.com/odesza/mammalians-nurturable-odesza", "https://i1.sndcdn.com/artworks-5pJaoDZ6eLSl-0-large.png", "Electronic", 209046], [2068581236, "Music of Wellness (ODESZA Severance Remix)", "ODESZA", "https://soundcloud.com/odesza/music-of-wellness-odesza", "https://i1.sndcdn.com/artworks-IsDx9qev2kON-0-large.png", "Electronic", 172046], [2068581220, "Irving Watermelon (ODESZA Severance Remix)", "ODESZA", "https://soundcloud.com/odesza/irving-watermelon-odesza", "https://i1.sndcdn.com/artworks-aQ8jIVtGzL1x-0-large.png", "Electronic", 191654], [2068581208, "Morning Routine (ODESZA Severance Remix)", "ODESZA", "https://soundcloud.com/odesza/morning-routine-odesza", "https://i1.sndcdn.com/artworks-cpzbOVSAdvaR-0-large.png", "Electronic", 195046], [2068581160, "Elevator Down (ODESZA Severance Remix)", "ODESZA", "https://soundcloud.com/odesza/elevator-down-odesza-severance", "https://i1.sndcdn.com/artworks-aZitLl3pd6jX-0-large.png", "Electronic", 202046], [2064419640, "Entering Lumon (ODESZA Severance Remix)", "ODESZA", "https://soundcloud.com/odesza/entering-lumon-odesza", "https://i1.sndcdn.com/artworks-dOyQ89WL6wE6-0-large.png", "Electronic", 131046], [1857265845, "The Last Goodbye (feat. Bettye LaVette) (Odd Mob Remix)", "ODESZA", "https://soundcloud.com/odesza/the-last-goodbye-odd-mob-remix", "https://i1.sndcdn.com/artworks-0IMmZz5Ssyky-0-large.png", "Electronic", 257166], [1857263148, "The Last Goodbye (feat. Bettye LaVette) (Odd Mob Extended Remix)", "ODESZA", "https://soundcloud.com/odesza/the-last-goodbye-odd-mob", "https://i1.sndcdn.com/artworks-dYC6M8TZzdBH-0-large.png", "Electronic", 330203], [2449947330, "SOLITAIRE", "Alan Walker", "https://soundcloud.com/alanwalker/solitaire", "https://i1.sndcdn.com/artworks-dfIzHOmZr1Ptx5H1-p9UCHg-large.jpg", "Dance & EDM", 209560], [2441654583, "YUME", "Alan Walker", "https://soundcloud.com/alanwalker/yume", "https://i1.sndcdn.com/artworks-ee8Ki5Yfp36GYTkc-nCgOtw-large.jpg", "Dance & EDM", 212423], [2429205861, "INDIAN SUMMER", "Alan Walker", "https://soundcloud.com/alanwalker/indian-summer", "https://i1.sndcdn.com/artworks-qIZ4X3ZNw6jcNpgq-6t1AXA-large.jpg", "Dance & EDM", 198558], [2346296342, "Pain (feat. Jordan Shaw)", "Alan Walker", "https://soundcloud.com/alanwalker/pain", "https://i1.sndcdn.com/artworks-xPar3UMFOsy0-0-large.jpg", "Dance - EDM / Commercial", 170622], [2291547179, "Brave Enough to Be Unknown", "Alan Walker", "https://soundcloud.com/alanwalker/brave-enough-to-be-unknown-15", "https://i1.sndcdn.com/artworks-MJpFFTXlgfm2umPw-qtHfTg-large.png", "Dance & EDM", 219912], [2291547176, "A World I Don't Know", "Alan Walker", "https://soundcloud.com/alanwalker/a-world-i-dont-know-14", "https://i1.sndcdn.com/artworks-MJpFFTXlgfm2umPw-qtHfTg-large.png", "Dance & EDM", 111997], [2291547170, "Springseeker", "Alan Walker", "https://soundcloud.com/alanwalker/springseeker-1", "https://i1.sndcdn.com/artworks-MJpFFTXlgfm2umPw-qtHfTg-large.png", "Dance & EDM", 159511], [2291547167, "Broken Strings", "Alan Walker", "https://soundcloud.com/alanwalker/broken-strings-3", "https://i1.sndcdn.com/artworks-MJpFFTXlgfm2umPw-qtHfTg-large.png", "Dance & EDM", 147395], [2291547164, "Void", "Alan Walker", "https://soundcloud.com/alanwalker/void-7", "https://i1.sndcdn.com/artworks-MJpFFTXlgfm2umPw-qtHfTg-large.png", "Dance & EDM", 191907], [2391266295, "Enluv, Kalaido & Evano - Hondana", "Chillhop Music", "https://soundcloud.com/chillhopdotcom/hondana", "https://i1.sndcdn.com/artworks-mPMYiRpPJCKsF0Ok-BcAvDA-large.jpg", "Chillhop", 168446], [2391266286, "Philanthrope - Ximiano", "Chillhop Music", "https://soundcloud.com/chillhopdotcom/ximiano", "https://i1.sndcdn.com/artworks-zvVYzFOVXvMUKHs0-w9Hyvg-large.jpg", "Chillhop", 95233], [2391266241, "Dotlights & Almøst Silent - Opaline", "Chillhop Music", "https://soundcloud.com/chillhopdotcom/opaline", "https://i1.sndcdn.com/artworks-6CYyWkb9sZcrRS8J-UhJycA-large.jpg", "Chillhop", 164087], [2391266253, "Psalm Trees - Jazz", "Chillhop Music", "https://soundcloud.com/chillhopdotcom/jazz", "https://i1.sndcdn.com/artworks-QAzlZyF5yv4G5VS6-VWNiVw-large.jpg", "Chillhop", 129875], [2391266268, "flowray & Simber - Backseat", "Chillhop Music", "https://soundcloud.com/chillhopdotcom/backseat", "https://i1.sndcdn.com/artworks-wK574MtirbMj2tQT-VlIoKQ-large.jpg", "Chillhop", 127038], [2391266229, "ØDYSSEE & L'Indécis - Beyond", "Chillhop Music", "https://soundcloud.com/chillhopdotcom/beyond", "https://i1.sndcdn.com/artworks-nvI2U5UdTmtBMRXH-NSYPQA-large.jpg", "Chillhop", 130531], [2391266259, "Mac Kay - Tundra", "Chillhop Music", "https://soundcloud.com/chillhopdotcom/tundra", "https://i1.sndcdn.com/artworks-tHZFJ6hJDRurON6p-pNRbHQ-large.jpg", "Chillhop", 156483], [2391266271, "Leavv & Nuncc - Dear Sun", "Chillhop Music", "https://soundcloud.com/chillhopdotcom/dearsun", "https://i1.sndcdn.com/artworks-JFtUEcPA9Z3Ghtjf-VUjSmg-large.jpg", "Chillhop", 112702], [2391266280, "7th Realm - Birdwatch", "Chillhop Music", "https://soundcloud.com/chillhopdotcom/birdwatch", "https://i1.sndcdn.com/artworks-pkgXQlHJ7ay8u1Gd-FpjCOw-large.jpg", "Chillhop", 125075], [941852797, "Utonut'", "Molchat Doma", "https://soundcloud.com/molchatdoma/utonut", "https://i1.sndcdn.com/artworks-On1d0p0a4trbHJZ3-BimeLw-large.jpg", "Alternative Rock", 344315], [941852782, "Obrechen", "Molchat Doma", "https://soundcloud.com/molchatdoma/obrechen", "https://i1.sndcdn.com/artworks-On1d0p0a4trbHJZ3-BimeLw-large.jpg", "Alternative Rock", 248791], [941852773, "Zvezdy", "Molchat Doma", "https://soundcloud.com/molchatdoma/zvezdy", "https://i1.sndcdn.com/artworks-On1d0p0a4trbHJZ3-BimeLw-large.jpg", "Alternative Rock", 226397], [941852755, "Udalil Tvoy Nomer", "Molchat Doma", "https://soundcloud.com/molchatdoma/udalil-tvoy-nomer", "https://i1.sndcdn.com/artworks-On1d0p0a4trbHJZ3-BimeLw-large.jpg", "Alternative Rock", 310397], [941852746, "Leningradskiy Blues", "Molchat Doma", "https://soundcloud.com/molchatdoma/leningradskiy-blues", "https://i1.sndcdn.com/artworks-On1d0p0a4trbHJZ3-BimeLw-large.jpg", "Alternative Rock", 240094], [941852734, "Lubit' i Vypolnyat'", "Molchat Doma", "https://soundcloud.com/molchatdoma/lubit-i-vypolnyat", "https://i1.sndcdn.com/artworks-On1d0p0a4trbHJZ3-BimeLw-large.jpg", "Alternative Rock", 326551], [919449556, "Molchat Doma - Otveta Net", "Molchat Doma", "https://soundcloud.com/molchatdoma/molchat-doma-otveta-net", "https://i1.sndcdn.com/artworks-On1d0p0a4trbHJZ3-BimeLw-large.jpg", "Alternative Rock", 243012], [917270383, "Molchat Doma - Discoteque", "Molchat Doma", "https://soundcloud.com/molchatdoma/discoteque", "https://i1.sndcdn.com/artworks-On1d0p0a4trbHJZ3-BimeLw-large.jpg", "Alternative Rock", 244858], [903572092, "Molchat Doma - NE SMESHNO", "Molchat Doma", "https://soundcloud.com/molchatdoma/molchat-doma-ne-smeshno", "https://i1.sndcdn.com/artworks-On1d0p0a4trbHJZ3-BimeLw-large.jpg", "Alternative Rock", 232166], [1187146264, "Castle - Slow Down (feat. Mav-d)", "Hajime Records", "https://soundcloud.com/hajimerecords/castle-slow-down-feat-mav-d", "https://i1.sndcdn.com/artworks-MJzxdPbd56OhVwu9-ioAzgg-large.jpg", "R&B & Soul", 219015], [1141919077, "Mav-d - Темнота (feat. Miyagi & Andy Panda)", "Hajime Records", "https://soundcloud.com/hajimerecords/mav-d-temnota-feat-miyagi-andy-panda", "https://i1.sndcdn.com/artworks-DsCWuXYVigU2arv1-2IO9VA-large.jpg", "Hip-hop & Rap", 236725], [1109121346, "Mav-d - Somebody", "Hajime Records", "https://soundcloud.com/hajimerecords/mav-d-somebody", "https://i1.sndcdn.com/artworks-243HxuGK1lPlqiZH-SOZJxw-large.jpg", "Hip-hop & Rap", 192124], [1104932533, "Ollane - Poem", "Hajime Records", "https://soundcloud.com/hajimerecords/ollane-poem", "https://i1.sndcdn.com/artworks-vTIOwQfMDbsBElpk-9fdZ2g-large.jpg", "R&B & Soul", 200702], [1061532775, "Miaygi & Andy Panda - Оттепель (feat. TumaniYO)", "Hajime Records", "https://soundcloud.com/hajimerecords/miaygi-andy-panda-ottepel-feat-tumaniyo", "https://i1.sndcdn.com/artworks-eNBKPRoIbRofRB67-sty88w-large.jpg", "Reggae", 241760], [1052461858, "Ollane -  Where Are You (feat. Miyagi & Andy Panda)", "Hajime Records", "https://soundcloud.com/hajimerecords/andy-panda-x-ollane-x-miyagi-where-are-you", "https://i1.sndcdn.com/artworks-Wp8NdbzzTfKklw5A-DE33wQ-large.jpg", "Hip-hop & Rap", 241892], [1020613744, "Miyagi & Andy Panda - Патрон", "Hajime Records", "https://soundcloud.com/hajimerecords/miyagi-andy-panda-patron", "https://i1.sndcdn.com/artworks-oxU2y065pPOfpoVw-GnDHoQ-large.jpg", "Hip-hop & Rap", 225046], [945232876, "0. Holy Discover", "Hajime Records", "https://soundcloud.com/hajimerecords/0-holy-discover", "https://i1.sndcdn.com/artworks-cjOHe0dHD82mBiVU-HZ4BtA-large.jpg", "R&B & Soul", 156546], [945232867, "1. Awakening | Nouna's Theme", "Hajime Records", "https://soundcloud.com/hajimerecords/1-awakening-nounas-theme", "https://i1.sndcdn.com/artworks-cjOHe0dHD82mBiVU-HZ4BtA-large.jpg", "R&B & Soul", 138756], [2314378193, "Runnin' (Skeler Vision)", "skeler.", "https://soundcloud.com/skelermusic/runnin-skeler-vision", "https://i1.sndcdn.com/artworks-3XHHxdQoyq44-0-large.png", "Electronic", 161431], [2314353398, "Play Ya Cards Right (Skeler Vision)", "skeler.", "https://soundcloud.com/skelermusic/play-ya-cards-right-skeler", "https://i1.sndcdn.com/artworks-7E49SIqf4LsD-0-large.png", "Electronic", 124536], [2314336580, "In My System (Skeler Vision)", "skeler.", "https://soundcloud.com/skelermusic/in-my-system-skeler-vision", "https://i1.sndcdn.com/artworks-paa5NnmCBWNL-0-large.png", "Electronic", 212358], [2314310006, "Laid To Waste (Skeler Vision)", "skeler.", "https://soundcloud.com/skelermusic/laid-to-waste-skeler-vision", "https://i1.sndcdn.com/artworks-l7tAiw0vixEl-0-large.png", "Electronic", 99580], [2314306094, "Everything is Right", "skeler.", "https://soundcloud.com/skelermusic/everything-is-right", "https://i1.sndcdn.com/artworks-HJQtrrxjhg7q-0-large.png", "Electronic", 197589], [2314302479, "Goldeneye", "skeler.", "https://soundcloud.com/skelermusic/goldeneye", "https://i1.sndcdn.com/artworks-jNd0PFmOqje0-0-large.png", "Electronic", 184661], [2314299266, "Visions of Violence (Skeler Vision)", "skeler.", "https://soundcloud.com/skelermusic/visions-of-violence-skeler", "https://i1.sndcdn.com/artworks-ekBTn3isJW5r-0-large.png", "Electronic", 182493], [2436052794, "Vakata", "bonobo", "https://soundcloud.com/bonobo/vakata-1", "https://i1.sndcdn.com/artworks-HJWFnyoFaSUR-0-large.png", "Electronic", 271934], [2436049260, "Memory Signal", "bonobo", "https://soundcloud.com/bonobo/memory-signal", "https://i1.sndcdn.com/artworks-QrvslTmcmblG-0-large.png", "Electronic", 285871], [2426780967, "Can’t You See", "bonobo", "https://soundcloud.com/bonobo/cant-you-see", "https://i1.sndcdn.com/artworks-OF5K15CTNeLc-0-large.png", "Electronic", 226040], [2426780964, "Mercury", "bonobo", "https://soundcloud.com/bonobo/mercury", "https://i1.sndcdn.com/artworks-gcBQ8ZZ0EuJK-0-large.png", "Electronic", 178790], [2426780961, "Equinoctial", "bonobo", "https://soundcloud.com/bonobo/equinoctial", "https://i1.sndcdn.com/artworks-p6jB3U85JPto-0-large.png", "Electronic", 178560], [2426780958, "Youth’s Fountain", "bonobo", "https://soundcloud.com/bonobo/youths-fountain", "https://i1.sndcdn.com/artworks-9MmWQO7zq4Fr-0-large.png", "Electronic", 238097], [2396373942, "Uncasually", "bonobo", "https://soundcloud.com/bonobo/uncasually", "https://i1.sndcdn.com/artworks-x9aSFbadxVQ7-0-large.png", "Electronic", 261564], [2396371998, "Cycles", "bonobo", "https://soundcloud.com/bonobo/cycles", "https://i1.sndcdn.com/artworks-KAYKzwrAC3LS-0-large.png", "Electronic", 291895], [2396360031, "ID700", "bonobo", "https://soundcloud.com/bonobo/id700", "https://i1.sndcdn.com/artworks-CG1RMkp01Ka7-0-large.png", "Electronic", 236866], [2016752499, "A Change of Heart (Live From The AO Arena, Manchester, 17.02.24)", "the1975", "https://soundcloud.com/the1975/a-change-of-heart-live-from-1", "https://i1.sndcdn.com/artworks-ukOrjmT0ULtQ-0-large.jpg", "Alternative", 303623], [2016752139, "Oh Caroline (Live From The AO Arena, Manchester, 17.02.24)", "the1975", "https://soundcloud.com/the1975/oh-caroline-live-from-the-ao", "https://i1.sndcdn.com/artworks-1SsJfUpPyUeG-0-large.jpg", "Alternative", 244917], [2016751907, "People (Live From The AO Arena, Manchester, 17.02.24)", "the1975", "https://soundcloud.com/the1975/people-live-from-the-ao-arena", "https://i1.sndcdn.com/artworks-af4Pmb1RCKfp-0-large.jpg", "Alternative", 276942], [2016751543, "The Sound (Live From The AO Arena, Manchester, 17.02.24)", "the1975", "https://soundcloud.com/the1975/the-sound-live-from-the-ao", "https://i1.sndcdn.com/artworks-8AiSswAuNIZo-0-large.jpg", "Alternative", 252291], [2016751487, "Consumption (Live From The AO Arena, Manchester, 17.02.24)", "the1975", "https://soundcloud.com/the1975/hello-live-from-the-ao-arena", "https://i1.sndcdn.com/artworks-pDdiOE4iAXjU-0-large.jpg", "Alternative", 269089], [2016751411, "Part Of The Band (Live From The AO Arena, Manchester, 17.02.24)", "the1975", "https://soundcloud.com/the1975/part-of-the-band-live-from-the", "https://i1.sndcdn.com/artworks-j3API69vRMjH-0-large.jpg", "Alternative", 272385], [2016751187, "Robbers (Live From The AO Arena, Manchester, 17.02.24)", "the1975", "https://soundcloud.com/the1975/robbers-live-from-the-ao-arena", "https://i1.sndcdn.com/artworks-5GW51HjRZTI0-0-large.jpg", "Alternative", 247995], [2016751087, "The 1975 (Live From The AO Arena, Manchester, 17.02.24)", "the1975", "https://soundcloud.com/the1975/the-1975-live-from-the-ao", "https://i1.sndcdn.com/artworks-2PwOqRi5lpi0-0-large.jpg", "Alternative", 140121], [2016750211, "Jesus Christ 2005 God Bless America (Live From The AO Arena, Manchester, 17.02.24)", "the1975", "https://soundcloud.com/the1975/jesus-christ-2005-god-bless-1", "https://i1.sndcdn.com/artworks-w1D2mSt4K0wl-0-large.jpg", "Alternative", 238917], [2194926619, "Twiin", "EDEN", "https://soundcloud.com/iameden/twiin-1", "https://i1.sndcdn.com/artworks-sRPUXXbb2jih-0-large.jpg", "Pop", 164256], [2194925839, "redemption arc", "EDEN", "https://soundcloud.com/iameden/redemption-arc", "https://i1.sndcdn.com/artworks-teeianx7cuLt-0-large.jpg", "Pop", 196390], [2194925519, "Hello", "EDEN", "https://soundcloud.com/iameden/hello-1", "https://i1.sndcdn.com/artworks-yKZc8UEX9K0H-0-large.jpg", "Pop", 255105], [2194925451, "Trophy Hunting", "EDEN", "https://soundcloud.com/iameden/trophy-hunting", "https://i1.sndcdn.com/artworks-5wluzfArtIXX-0-large.jpg", "Pop", 181022], [2194924975, "Under the Skin", "EDEN", "https://soundcloud.com/iameden/under-the-skin", "https://i1.sndcdn.com/artworks-aYnuTgchi5FA-0-large.jpg", "Pop", 246721], [2157942930, "Hallarte", "EDEN", "https://soundcloud.com/iameden/hallarte", "https://i1.sndcdn.com/artworks-fWlmvCC8MAPY-0-large.png", "Inspirational", 282046], [2100644295, "(Cold Water freestyle)", "EDEN", "https://soundcloud.com/iameden/cold-water-freestyle-1", "https://i1.sndcdn.com/artworks-mtpoGOL1qqKf-0-large.jpg", "Pop", 142568], [2100644124, "Quantuuuum", "EDEN", "https://soundcloud.com/iameden/quantuuuum", "https://i1.sndcdn.com/artworks-Zgxgp429Dtdq-0-large.jpg", "Pop", 280437], [2100643908, "Paris, Teargas", "EDEN", "https://soundcloud.com/iameden/paris-teargas", "https://i1.sndcdn.com/artworks-eEKBWuNuR0bK-0-large.jpg", "Pop", 171878], [2394062826, "Close My Eyes (Feat. SACHA)", "marshmello", "https://soundcloud.com/marshmellomusic/close-my-eyes", "https://i1.sndcdn.com/artworks-tpYPNJ8XDR6y93dK-D3mazg-large.jpg", "Dance & EDM", 163065], [2388334113, "Hollow", "marshmello", "https://soundcloud.com/marshmellomusic/hollow", "https://i1.sndcdn.com/artworks-nztmmMURM6s9-0-large.jpg", "Country", 195761], [2374986161, "Marshmello x Viperactive - How I Feel", "marshmello", "https://soundcloud.com/marshmellomusic/how-i-feel", "https://i1.sndcdn.com/artworks-D08tyEx3IVe2lrPm-J619hA-large.jpg", "Dance & EDM", 157760], [2345450894, "Another Drink", "marshmello", "https://soundcloud.com/marshmellomusic/another-drink", "https://i1.sndcdn.com/artworks-hLkbheThvye9-0-large.jpg", "Country", 153149], [2299988585, "Where We Go", "marshmello", "https://soundcloud.com/marshmellomusic/where-we-go", "https://i1.sndcdn.com/artworks-qmUWbnolrpDL-0-large.jpg", "Country", 196234], [2285471828, "Phoenix", "marshmello", "https://soundcloud.com/marshmellomusic/phoenix", "https://i1.sndcdn.com/artworks-Dw4sslEMcXCQ-0-large.jpg", "Dance", 144548], [2223493151, "Kissin My Friends", "marshmello", "https://soundcloud.com/marshmellomusic/kissin-my-friends", "https://i1.sndcdn.com/artworks-W8yZTJJWKIzRbAbY-o5X7GQ-large.png", "Dance & EDM", 138002], [2186824083, "Save My Love (Nicky Romero Remix)", "marshmello", "https://soundcloud.com/marshmellomusic/save-my-love-nicky-romero", "https://i1.sndcdn.com/artworks-7O5zfYVTXBHx-0-large.jpg", "Dance", 228046], [2186824073, "Save My Love (Kaidro Remix)", "marshmello", "https://soundcloud.com/marshmellomusic/save-my-love-kaidro-remix", "https://i1.sndcdn.com/artworks-gYaFNYbaqjb0-0-large.jpg", "Dance", 208322], [2458158966, "Simulcats - Mondegreen", "Monstercat", "https://soundcloud.com/monstercat/simulcats-mondegreen", "https://i1.sndcdn.com/artworks-gvgCVA6lijoaiNAw-O634ig-large.jpg", "trap / future bass", 189336], [2457047538, "Explorers of the Internet - Christmas Tune", "Monstercat", "https://soundcloud.com/monstercat/explorers-of-the-internet", "https://i1.sndcdn.com/artworks-4t40GAWqQ6h0xKhY-ygu8OA-large.jpg", "hard dance", 296585], [2455083540, "Ben Lepper - XXV", "Monstercat", "https://soundcloud.com/monstercat/ben-lepper-xxv", "https://i1.sndcdn.com/artworks-PWRYyYkEAmSmlUdP-1RLA7g-large.jpg", "Electro House", 185671], [2455094667, "Elliot Vast - Passage", "Monstercat", "https://soundcloud.com/monstercat/elliot-vast-passage-4", "https://i1.sndcdn.com/artworks-2ih35LO67RBldwmJ-6DZw1w-large.jpg", "melodic house", 174983], [2455094664, "Elypsis - Back To The Sea", "Monstercat", "https://soundcloud.com/monstercat/elypsis-back-to-the-sea-3", "https://i1.sndcdn.com/artworks-2ih35LO67RBldwmJ-6DZw1w-large.jpg", "melodic house", 168796], [2455094661, "Timefive - Over", "Monstercat", "https://soundcloud.com/monstercat/timefive-over-2", "https://i1.sndcdn.com/artworks-2ih35LO67RBldwmJ-6DZw1w-large.jpg", "melodic house", 196858], [2455094658, "Kaiyan - Life Abroad", "Monstercat", "https://soundcloud.com/monstercat/kaiyan-life-abroad-1", "https://i1.sndcdn.com/artworks-2ih35LO67RBldwmJ-6DZw1w-large.jpg", "melodic house", 183983], [2455094655, "Blugazer - Threaded Horizon", "Monstercat", "https://soundcloud.com/monstercat/blugazer-threaded-horizon-5", "https://i1.sndcdn.com/artworks-2ih35LO67RBldwmJ-6DZw1w-large.jpg", "melodic house", 169015], [2454558630, "RAIZHELL, CLOUD ZERO & Ablaze - BREAK IT DOWN", "Monstercat", "https://soundcloud.com/monstercat/raizhell-cloud-zero-ablaze", "https://i1.sndcdn.com/artworks-zvzpInw5k16bimN5-gWz1kA-large.jpg", "Drum & Bass", 163651], [2159021706, "TheFatRat & Laura Brehm - Give Myself To You", "TheFatRat", "https://soundcloud.com/thefatrat/give-myself-to-you", "https://i1.sndcdn.com/artworks-JHJGRYrNybDGrcTH-2reJWg-large.png", "Dance & EDM", 170700], [2106947529, "TheFatRat - HONK", "TheFatRat", "https://soundcloud.com/thefatrat/honk", "https://i1.sndcdn.com/artworks-Hunqit91qIyCc8VL-rR3D5g-large.jpg", "Electronic", 94339], [2084183499, "TheFatRat & Shiah Maisel - Genius", "TheFatRat", "https://soundcloud.com/thefatrat/thefatrat-shiah-maisel-genius", "https://i1.sndcdn.com/artworks-46dVgfN3w4lAIA6s-AUkdrQ-large.png", "Dance & EDM", 191296], [2056270788, "TheFatRat - Killing Me", "TheFatRat", "https://soundcloud.com/thefatrat/killingme", "https://i1.sndcdn.com/artworks-CFZhItyP0QomExg7-bTGU4w-large.png", "Dance & EDM", 244687], [2032791776, "TheFatRat - Out Of Love", "TheFatRat", "https://soundcloud.com/thefatrat/outoflove", "https://i1.sndcdn.com/artworks-qMDzp7wA23PuttRV-GKG3IA-large.png", "Dance & EDM", 181165], [1933184615, "TheFatRat - Hunger (Pyro X Remix)", "TheFatRat", "https://soundcloud.com/thefatrat/thefatrat-hunger-pyro-x-remix", "https://i1.sndcdn.com/artworks-zxfIqAdYoRFjpbAc-VthEQg-large.jpg", "Dance & EDM", 199396], [1923230669, "TheFatRat & Sprites - Ray Tracer (Instrumental)", "TheFatRat", "https://soundcloud.com/thefatrat/thefatrat-sprites-ray-tracer-instrumental", "https://i1.sndcdn.com/artworks-tZaQsbEQ38PQeMkC-Dz7zSQ-large.jpg", "Glitch Hop", 229525], [1915842071, "TheFatRat & Reptythm - Whispers", "TheFatRat", "https://soundcloud.com/thefatrat/thefatrat-reptythm-whispers", "https://i1.sndcdn.com/artworks-tZaQsbEQ38PQeMkC-Dz7zSQ-large.jpg", "Dance & EDM", 155421], [1915842062, "TheFatRat - P.S.", "TheFatRat", "https://soundcloud.com/thefatrat/thefatrat-ps", "https://i1.sndcdn.com/artworks-tZaQsbEQ38PQeMkC-Dz7zSQ-large.jpg", "Dance & EDM", 157773], [2119863225, "All Of The Worlds", "Flume", "https://soundcloud.com/flume/all-of-the-worlds", "https://i1.sndcdn.com/artworks-bvBQ1BhZQSM2-0-large.jpg", "Electronic", 125780], [2119862232, "Feel Ur Love", "Flume", "https://soundcloud.com/flume/feel-ur-love", "https://i1.sndcdn.com/artworks-wu5UUJhLSWSO-0-large.jpg", "Electronic", 251651], [2119859952, "Whenever You Want", "Flume", "https://soundcloud.com/flume/whenever-you-want", "https://i1.sndcdn.com/artworks-Q9IHaLfQvfvn-0-large.jpg", "Electronic", 151152], [2119859658, "Truce", "Flume", "https://soundcloud.com/flume/truce", "https://i1.sndcdn.com/artworks-YionK4qqubr0-0-large.jpg", "Electronic", 142565], [2119856187, "Homicide", "Flume", "https://soundcloud.com/flume/homicide", "https://i1.sndcdn.com/artworks-07CQ1qIc5rOZ-0-large.jpg", "Electronic", 235281], [2119856022, "Stay", "Flume", "https://soundcloud.com/flume/stay", "https://i1.sndcdn.com/artworks-AfqhdqIQAFAD-0-large.jpg", "Electronic", 185589], [2119850139, "Brand New", "Flume", "https://soundcloud.com/flume/brand-new", "https://i1.sndcdn.com/artworks-AmFoXWSv1pg2-0-large.jpg", "Electronic", 223600], [2119854987, "Monsoon", "Flume", "https://soundcloud.com/flume/monsoon", "https://i1.sndcdn.com/artworks-8sges9fSKhvB-0-large.jpg", "Electronic", 170573], [2119858671, "Shine, Glow, Glisten", "Flume", "https://soundcloud.com/flume/shine-glow-glisten", "https://i1.sndcdn.com/artworks-MO3aabwNOUkR-0-large.jpg", "Electronic", 190266], [2406843939, "Snowcone (C.H.A.Y. Remix)", "deadmau5", "https://soundcloud.com/deadmau5/snowcone-c-h-a-y-remix", "https://i1.sndcdn.com/artworks-ZQtqR00oy6ON-0-large.jpg", "Dance", 312702], [2402426817, "Science (AVÖ Remix)", "deadmau5", "https://soundcloud.com/deadmau5/science-avoe-remix", "https://i1.sndcdn.com/artworks-RZSlA3LhWXCM-0-large.jpg", "Electronic", 207665], [2402414370, "Science (What Glitch Remix)", "deadmau5", "https://soundcloud.com/deadmau5/science-what-glitch-remix", "https://i1.sndcdn.com/artworks-KsPSd4EFXheK-0-large.jpg", "Dance", 256598], [2402329485, "Science (seak. Remix)", "deadmau5", "https://soundcloud.com/deadmau5/science-seak-remix", "https://i1.sndcdn.com/artworks-hxCZH9LjPG1M-0-large.jpg", "Electronic", 167189], [2402300595, "Science (Hamid R. Sadri Remix)", "deadmau5", "https://soundcloud.com/deadmau5/science-hamid-r-sadri-remix", "https://i1.sndcdn.com/artworks-Bu1M6yBu2P9O-0-large.jpg", "Electronic", 437173], [2402278401, "Science (Mont Rouge Remix)", "deadmau5", "https://soundcloud.com/deadmau5/science-mont-rouge-remix", "https://i1.sndcdn.com/artworks-cFFqzx5rRUQt-0-large.jpg", "Dance", 255284], [2402255565, "Science (Julian Gray Remix)", "deadmau5", "https://soundcloud.com/deadmau5/science-julian-gray-remix", "https://i1.sndcdn.com/artworks-XqZKAiXPkFam-0-large.jpg", "Dance", 269173], [2402250324, "Science (MAFIA B Remix)", "deadmau5", "https://soundcloud.com/deadmau5/science-mafia-b-remix", "https://i1.sndcdn.com/artworks-R3sCU45clUOf-0-large.jpg", "Electronic", 210507], [2402248680, "Science (Blue Mora Remix)", "deadmau5", "https://soundcloud.com/deadmau5/science-blue-mora-remix", "https://i1.sndcdn.com/artworks-xhUuAeWxO6sD-0-large.jpg", "Dance", 305202], [2405409261, "Loser (Fcukers Remix)", "Tame Impala", "https://soundcloud.com/tame-impala/loser-fcukers-remix", "https://i1.sndcdn.com/artworks-X2638Q5UGyGM-0-large.jpg", "Dance", 267662], [2350623374, "Hummer", "Tame Impala", "https://soundcloud.com/tame-impala/hummer", "https://i1.sndcdn.com/artworks-ZLMFA2Px8fQl-0-large.jpg", "Alternative", 361677], [2311658345, "Dracula (Instrumental) [feat. JENNIE]", "Tame Impala", "https://soundcloud.com/tame-impala/dracula-jennie-remix-1", "https://i1.sndcdn.com/artworks-p8vN2FSpmw7e-0-large.jpg", "Alternative", 209819], [2259590600, "Dracula (feat. JENNIE)", "Tame Impala", "https://soundcloud.com/tame-impala/dracula-jennie-remix", "https://i1.sndcdn.com/artworks-sEZLjIX5AaB6-0-large.jpg", "Alternative", 209767], [2174856966, "Dracula", "Tame Impala", "https://soundcloud.com/tame-impala/dracula", "https://i1.sndcdn.com/artworks-0ixwdTTLbsMM-0-large.jpg", "Alternative", 205355], [2135808744, "End Of Summer", "Tame Impala", "https://soundcloud.com/tame-impala/end-of-summer", "https://i1.sndcdn.com/artworks-IcxDKSxH863C-0-large.jpg", "Alternative", 432612], [1571447344, "Journey To The Real World", "Tame Impala", "https://soundcloud.com/tame-impala/journey-to-the-real-world", "https://i1.sndcdn.com/artworks-sUQcZSAiN7SF-0-large.jpg", "Alternative", 87873], [1517327671, "Retina Show (Unreleased Demo)", "Tame Impala", "https://soundcloud.com/tame-impala/retina-show-unreleased-demo", "https://i1.sndcdn.com/artworks-ZzcBBX0qyHTC-0-large.jpg", "Alternative", 322330], [1517324818, "Sidetracked Soundtrack (Unreleased Demo)", "Tame Impala", "https://soundcloud.com/tame-impala/sidetrack-soundtrack", "https://i1.sndcdn.com/artworks-PU1uHarX4l47-0-large.jpg", "Alternative", 259324], [2426211384, "Asphalt Tears", "Kedr Livanskiy", "https://soundcloud.com/kedrlivanskiy/asphalt-tears", "https://i1.sndcdn.com/artworks-pxhakResqj25-0-large.jpg", "Electronic", 231407], [2417656662, "Friends", "Kedr Livanskiy", "https://soundcloud.com/kedrlivanskiy/friends", "https://i1.sndcdn.com/artworks-zdUpxD1iK5y0-0-large.jpg", "Electronic", 171547], [2417637780, "Oh No!", "Kedr Livanskiy", "https://soundcloud.com/kedrlivanskiy/oh-no", "https://i1.sndcdn.com/artworks-qkqAfK2Ca3iF-0-large.jpg", "Electronic", 200933], [2414142090, "MeVersusMyself", "TeamSESH", "https://soundcloud.com/teamsesh/meversusmyself", "https://i1.sndcdn.com/artworks-rDnwcLdUVu5G-0-large.jpg", "Rap/Hip-Hop", 141958], [2414141484, "HowsItGoingToEnd", "TeamSESH", "https://soundcloud.com/teamsesh/howsitgoingtoend", "https://i1.sndcdn.com/artworks-rDjg7U7kaO4N-0-large.jpg", "Rap/Hip-Hop", 126862], [2414141289, "HeatWaveAdvisory", "TeamSESH", "https://soundcloud.com/teamsesh/heatwaveadvisory", "https://i1.sndcdn.com/artworks-fGh9k7dDs1hJ-0-large.jpg", "Rap/Hip-Hop", 95542], [2414140701, "FreezingRain", "TeamSESH", "https://soundcloud.com/teamsesh/freezingrain", "https://i1.sndcdn.com/artworks-nXMSCG1bxN8Y-0-large.jpg", "Rap/Hip-Hop", 114550], [2414140482, "CandlesLit", "TeamSESH", "https://soundcloud.com/teamsesh/candleslit", "https://i1.sndcdn.com/artworks-JLwEoWH7oMfc-0-large.jpg", "Rap/Hip-Hop", 124126], [2414139876, "TornadoWarning", "TeamSESH", "https://soundcloud.com/teamsesh/tornadowarning", "https://i1.sndcdn.com/artworks-5snrZR2B3Ans-0-large.jpg", "Rap/Hip-Hop", 107782], [2414139873, "Swordfish", "TeamSESH", "https://soundcloud.com/teamsesh/swordfish", "https://i1.sndcdn.com/artworks-rEpKYUll5A4J-0-large.jpg", "Rap/Hip-Hop", 147166], [2414139840, "UsingWaterAsAMetaphor", "TeamSESH", "https://soundcloud.com/teamsesh/usingwaterasametaphor", "https://i1.sndcdn.com/artworks-pa9eyZpx215u-0-large.jpg", "Rap/Hip-Hop", 159718], [2414302962, "WillieDynamite", "TeamSESH", "https://soundcloud.com/teamsesh/williedynamite", "https://i1.sndcdn.com/artworks-KVRGcInaTI4h-0-large.jpg", "Rap/Hip-Hop", 134590], [2398460511, "YOU, You, you", "San Holo", "https://soundcloud.com/sanholobeats/you-you-you", "https://i1.sndcdn.com/artworks-PR7ZR2OSJMnT-0-large.png", "Electronic", 162379], [2400265221, "SMILING/HIDING (feat. Au5)", "San Holo", "https://soundcloud.com/sanholobeats/smiling-hiding-feat-au5", "https://i1.sndcdn.com/artworks-X1k4Qp11wzro-0-large.png", "Electronic", 234801], [2380015584, "FADE AWAY", "San Holo", "https://soundcloud.com/sanholobeats/fade-away", "https://i1.sndcdn.com/artworks-JyVqbuqwwKhn-0-large.png", "Electronic", 153654], [2291293244, "BLINDING LIGHTS", "San Holo", "https://soundcloud.com/sanholobeats/track-10", "https://i1.sndcdn.com/artworks-SUfh6fb9DmQi-0-large.png", "Electronic", 239218], [2291288384, "NOBODY (feat. Emi Grace)", "San Holo", "https://soundcloud.com/sanholobeats/track-4", "https://i1.sndcdn.com/artworks-TFLbF9a6iWYQ-0-large.png", "Electronic", 166525], [2282182958, "[keep going]", "San Holo", "https://soundcloud.com/sanholobeats/keep-going", "https://i1.sndcdn.com/artworks-B0Lsyz32mO0s-0-large.png", "Electronic", 106031], [2279448617, "I TRY...", "San Holo", "https://soundcloud.com/sanholobeats/i-try", "https://i1.sndcdn.com/artworks-y1XsLzB7962l-0-large.png", "Electronic", 166846], [2279448353, "CRYING ↑%", "San Holo", "https://soundcloud.com/sanholobeats/crying", "https://i1.sndcdn.com/artworks-ycX70m7n6ovz-0-large.png", "Electronic", 108846], [2279446007, "TRUE LOVE IN A MADE UP WORLD", "San Holo", "https://soundcloud.com/sanholobeats/true-love-in-a-made-up-world", "https://i1.sndcdn.com/artworks-DxXp8eGS9Dv1-0-large.png", "Electronic", 224322], [681078026, "Arcade", "LAKEY INSPIRED", "https://soundcloud.com/lakeyinspired/arcade", "https://i1.sndcdn.com/artworks-000597731942-zjsx0p-large.jpg", "Lo-Fi", 107762], [657716120, "Blossom", "LAKEY INSPIRED", "https://soundcloud.com/lakeyinspired/blossom", "https://i1.sndcdn.com/artworks-000573973673-3qqu11-large.jpg", "Electronic", 190046], [615426525, "By The Pool", "LAKEY INSPIRED", "https://soundcloud.com/lakeyinspired/by-the-pool", "https://i1.sndcdn.com/artworks-000529718892-gxgmld-large.jpg", "Lo-Fi", 155263], [580631754, "Overjoyed", "LAKEY INSPIRED", "https://soundcloud.com/lakeyinspired/overjoyed", "https://i1.sndcdn.com/artworks-000494129691-yl2ubl-large.jpg", "Lo-Fi", 160800], [525430641, "In My Clouds", "LAKEY INSPIRED", "https://soundcloud.com/lakeyinspired/in-my-clouds", "https://i1.sndcdn.com/artworks-000434567247-if8mad-large.jpg", "Lo-Fi", 144190], [517712442, "Visions", "LAKEY INSPIRED", "https://soundcloud.com/lakeyinspired/visions", "https://i1.sndcdn.com/artworks-000425770887-1mcmvx-large.jpg", "Lo-Fi", 197244], [443697303, "This Feeling", "LAKEY INSPIRED", "https://soundcloud.com/lakeyinspired/this-feeling", "https://i1.sndcdn.com/artworks-000347964054-czwgle-large.jpg", "Lo-Fi", 143798], [437080521, "Blue Boi", "LAKEY INSPIRED", "https://soundcloud.com/lakeyinspired/blue-boi", "https://i1.sndcdn.com/artworks-000342249078-es9msz-large.jpg", "Lo-Fi", 105659], [391625340, "Doing Just Fine", "LAKEY INSPIRED", "https://soundcloud.com/lakeyinspired/doing-just-fine", "https://i1.sndcdn.com/artworks-000293253276-hci83k-large.jpg", "Lo-Fi", 170730], [1070805295, "KISLO - Mandala (Extended)", "future classic", "https://soundcloud.com/futureclassic/mandala-extended", "https://i1.sndcdn.com/artworks-ycHKbdVazMxlYe8f-CS8URw-large.jpg", "Electronic", 488350], [1046410075, "Panama & Jerro - Together (il:lo Remix)", "future classic", "https://soundcloud.com/futureclassic/panama-jerro-together-illo-remix", "https://i1.sndcdn.com/artworks-o4rWudGMp3dyfdgt-8tvF0w-large.jpg", "Electronic", 294783], [1023902704, "Ben Böhmer & Panama - Weightless (jamesjamesjames Remix)", "future classic", "https://soundcloud.com/futureclassic/ben-bohmer-panama-weightless-jamesjamesjames-remix", "https://i1.sndcdn.com/artworks-gHhpOhWJ54ZyUz6G-3JeUyA-large.jpg", "Electronic", 249826], [1016318320, "Panama & Jerro - Together", "future classic", "https://soundcloud.com/futureclassic/panama-jerro-together", "https://i1.sndcdn.com/artworks-o4rWudGMp3dyfdgt-8tvF0w-large.jpg", "Electronic", 224159], [982838389, "Ben Böhmer & Panama - Weightless", "future classic", "https://soundcloud.com/futureclassic/ben-bohmer-panama-weightless", "https://i1.sndcdn.com/artworks-bQ7ivCxZ2buMagzT-ATn2Tg-large.jpg", "Electronic", 263527], [842706868, "Late Night Messages - Angeles", "future classic", "https://soundcloud.com/futureclassic/late-night-messages-angeles-1", "https://i1.sndcdn.com/artworks-vepbZcS2os4nylnf-rJW9DQ-large.jpg", "Pop", 162756], [842705131, "Jalopy Bungus - Diamonds", "future classic", "https://soundcloud.com/futureclassic/jalopy-bungus-diamonds", "https://i1.sndcdn.com/artworks-vepbZcS2os4nylnf-rJW9DQ-large.jpg", "Hip-hop & Rap", 169573], [842703313, "THE BLOSSOM - All Or Nothing", "future classic", "https://soundcloud.com/futureclassic/the-blossom-all-or-nothing", "https://i1.sndcdn.com/artworks-vepbZcS2os4nylnf-rJW9DQ-large.jpg", "Pop", 216622], [2364733178, "Господи, прости меня", "IC3PEAK", "https://soundcloud.com/ic3peak/gospodi-prosti-menya-3", "https://i1.sndcdn.com/artworks-ikaN4w03FoUA-0-large.jpg", "Rock", 222046], [2364699752, "I hope you're okay", "IC3PEAK", "https://soundcloud.com/ic3peak/i-hope-youre-okay-1", "https://i1.sndcdn.com/artworks-qB9dIW6vhJLH-0-large.jpg", "Rock", 139796], [2364695642, "Зеленая трава и голубое небо", "IC3PEAK", "https://soundcloud.com/ic3peak/zelenaya-trava-i-goluboe-1", "https://i1.sndcdn.com/artworks-P711Lc0oF07u-0-large.jpg", "Rock", 120983], [2364694793, "You're gone but I'm alive", "IC3PEAK", "https://soundcloud.com/ic3peak/youre-gone-but-im-alive-1", "https://i1.sndcdn.com/artworks-OwyDv1x85kbz-0-large.jpg", "Rock", 233733], [2364661433, "Loverboy", "IC3PEAK", "https://soundcloud.com/ic3peak/loverboy-1", "https://i1.sndcdn.com/artworks-j2auJglzsqwP-0-large.jpg", "Rock", 143515], [2364659036, "Frog in love", "IC3PEAK", "https://soundcloud.com/ic3peak/frog-in-love-1", "https://i1.sndcdn.com/artworks-Dnb6HXOGMdo9-0-large.jpg", "Rock", 115108], [2364622493, "Где мой дом?", "IC3PEAK", "https://soundcloud.com/ic3peak/gde-moj-dom", "https://i1.sndcdn.com/artworks-hvzpUNae5pAM-0-large.jpg", "Rock", 165108], [2364612542, "Like moon, like sun", "IC3PEAK", "https://soundcloud.com/ic3peak/like-moon-like-sun-1", "https://i1.sndcdn.com/artworks-oVELNGao2ZzA-0-large.jpg", "Rock", 184546], [2364567140, "Время умирать", "IC3PEAK", "https://soundcloud.com/ic3peak/vremya-umirat-1", "https://i1.sndcdn.com/artworks-JLpPop3wkWpS-0-large.jpg", "Rock", 197233], [2397258210, "Get Gone", "GHOSTEMANE", "https://soundcloud.com/ghostemane/track-10", "https://i1.sndcdn.com/artworks-vhXxTWLGxIRi-0-large.jpg", "Metal", 151407], [2397257457, "Mean Girls", "GHOSTEMANE", "https://soundcloud.com/ghostemane/track-8", "https://i1.sndcdn.com/artworks-VPpaQmoNugzx-0-large.jpg", "Metal", 170373], [2397257331, "Jupiter", "GHOSTEMANE", "https://soundcloud.com/ghostemane/track-6", "https://i1.sndcdn.com/artworks-YIIGuwKP41bV-0-large.jpg", "Metal", 164382], [2397256014, "A Fire In The Skye", "GHOSTEMANE", "https://soundcloud.com/ghostemane/track-13", "https://i1.sndcdn.com/artworks-D49rl9woSNnp-0-large.jpg", "Metal", 270601], [2397254349, "Hyperdrive", "GHOSTEMANE", "https://soundcloud.com/ghostemane/track-7", "https://i1.sndcdn.com/artworks-iqbkU8C8joza-0-large.jpg", "Metal", 171155], [2397253188, "Alive!", "GHOSTEMANE", "https://soundcloud.com/ghostemane/track-1", "https://i1.sndcdn.com/artworks-sPelpYHbp199-0-large.jpg", "Metal", 133121], [2397252525, "Miazma", "GHOSTEMANE", "https://soundcloud.com/ghostemane/track-3", "https://i1.sndcdn.com/artworks-tdiXHBI32geh-0-large.jpg", "Metal", 135643], [2397252504, "Noose Knot", "GHOSTEMANE", "https://soundcloud.com/ghostemane/track-12", "https://i1.sndcdn.com/artworks-1xgkwoWEBoVP-0-large.jpg", "Metal", 122559], [2397251550, "NSFW", "GHOSTEMANE", "https://soundcloud.com/ghostemane/track-11", "https://i1.sndcdn.com/artworks-BjgMLHepsRbC-0-large.jpg", "Metal", 107144], [2047932700, "Know Me", "Trap City", "https://soundcloud.com/trapcity/know-me", "https://i1.sndcdn.com/artworks-FQEsBCNzjypDA2MI-yHlpWA-large.png", "Trap", 153623], [2035080184, "Thai.Oh & HIVE - Test Me", "Trap City", "https://soundcloud.com/trapcity/test-me", "https://i1.sndcdn.com/artworks-GLqZbKDX1TWlnLZr-JR4UUA-large.png", "Trap", 128023], [2007985287, "Girls Be Like", "Trap City", "https://soundcloud.com/trapcity/girls-be-like", "https://i1.sndcdn.com/artworks-wjiHCrbcyKDc7gAu-4jEzdA-large.png", "Trap", 153623], [1983428963, "Thai.Oh - I Like It", "Trap City", "https://soundcloud.com/trapcity/thai-oh-i-like-it", "https://i1.sndcdn.com/artworks-tFhqed9p9IV8JwwR-UkuoeA-large.png", "Trap", 142423]]
+let tracks=[],cur,mode=0,queue=[],blobUrl,active,widget,playing=false,scDuration=0,playSession=0
+let targetTrack=null,importSession=0,apiSearch=false
+const localServer=location.origin==='http://127.0.0.1:8765'
+if(localServer)fetch('/sc/config').then(r=>r.json()).then(data=>{apiSearch=data.search;syncForm()}).catch(()=>{})
+const libraryReady=new Promise(resolve=>{
+ db.onupgradeneeded=()=>db.result.createObjectStore('songs')
+ db.onerror=()=>alert('Разреши браузеру сохранять данные сайтов, чтобы открыть коллекцию.')
+ db.onsuccess=()=>{
+  const read=db.result.transaction('songs').objectStore('songs').get('all')
+  read.onsuccess=()=>{
+   tracks=read.result||[]
+   for(const [id,title,username,permalink_url,artwork_url,genre,duration] of starter){
+    const t=fromSound({id,title,user:{username},permalink_url,artwork_url,genre,duration})
+    if(t&&!tracks.some(s=>sameSC(s.sc,t.sc)))tracks.push({...t,discovery:true,seed:true})
+   }
+   recalc()
+   cur=plan[0]?.t||tracks.find(t=>can(t)&&!record(t).muted);render();resolve()
+  }
+ }
+})
+function save(){
+ const tx=db.result.transaction('songs','readwrite')
+ tx.objectStore('songs').put(tracks,'all')
+ tx.onabort=()=>alert('Не удалось сохранить коллекцию. Проверь свободное место.')
+ render()
+}
+function can(t){return !!(t&&(t.sc||t.file||t.url||t.demo!=null))}
+function info(el,t){
+ el.textContent=t?.title||'Выбери трек'
+ const s=document.createElement('small')
+ s.textContent=t?.artist||''
+ el.title=[t?.artist,t?.title].filter(Boolean).join(' — ')
+ el.append(s)
+}
+function paint(el,t,big=false){
+ const img=t?.sc?.image
+ el.onerror=img?()=>{el.onerror=null;el.src=pic}:null
+ const url=img&&big?img.replace('-large.', '-t500x500.'):img
+ if(url&&el.getAttribute('src')===url)return
+ if(img)el.onerror=()=>{el.onerror=()=>{el.onerror=null;el.src=pic};el.src=img}
+ el.src=url||pic
+ el.style.filter=img?'none':'hue-rotate('+((t?.demo??t?.title.length??0)*74)+'deg)'
+}
+function externalLink(url,label){
+ const a=document.createElement('a')
+ if(label.endsWith(' ↗')){
+  a.textContent=label.slice(0,-2)
+  a.insertAdjacentHTML('beforeend','<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 10l8-8M3 2h7v7"/></svg>')
+ }else a.textContent=label
+ a.href=url;a.target='_blank';a.rel='noopener noreferrer'
+ a.onclick=e=>e.stopPropagation()
+ return a
+}
+const key=t=>(t.artist+'|'+t.title).trim().toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ')
+function sameSC(a,b){return !!(a&&b&&(a.url===b.url||(a.id&&a.id===b.id)))}
+function add(items,match=null){
+ if(!items.length)throw Error('Нет подходящих треков')
+ if(match&&items.length!==1)throw Error('Для привязки выбери один трек.')
+ const byName=new Map(tracks.map(t=>[key(t),t])),fresh=[],added=[]
+ for(const item of items){
+  let old=match||byName.get(key(item))
+  if(item.sc){
+   const existing=[...tracks,...fresh].find(t=>sameSC(t.sc,item.sc))
+   if(match&&existing&&existing!==match){
+    if(existing.ya)throw Error('Эта версия уже привязана к другому треку из Яндекса.')
+    match.like=match.like||existing.like
+    if(!existing.file&&!existing.url){
+     if(cur===existing){resetPlayer();cur=match}
+     tracks=tracks.filter(t=>t!==existing)
+    }
+   }
+   if(!match)old=existing||(old?.ya&&!can(old)?old:null)
+  }
+  if(old){
+   for(const field of ['ya','file','url','sc'])if(item[field])old[field]=item[field]
+  }else{old=item;fresh.push(item);byName.set(key(item),item)}
+  old.discovery=false;logFor(old).muted=false;added.push(old)
+ }
+ tracks=[...new Set(added.concat(tracks))];storePrefs();recalc();queue=[];q.value='';mode=match?2:items.every(t=>t.sc)?3:4
+ if(!active)cur=added.find(can)||cur
+ save()
+ msg.textContent='Обработано треков — '+items.length+'. Новых — '+fresh.length+'. Доступно в плеере из импорта — '+added.filter(can).length
+ return added
+}
+files.onchange=async()=>{
+ await libraryReady
+ if(files.files.length)add([...files.files].map(file=>{
+  const p=file.name.replace(/\.[^.]*$/,'').split(/\s+[-–—]\s+/)
+  return {file,artist:p.length>1?p.shift():'Неизвестный исполнитель',title:p.join(' - ')}
+ }))
+ files.value=''
+}
+const android=location.hostname==='appassets.androidplatform.net'
+const nativeApp=android||!!window.desktop
+const prefs=JSON.parse(localStorage.getItem('wave3')||'{}')
+prefs.mix??=1
+prefs.genre??=''
+prefs.log??={}
+prefs.seed??=47
+const storePrefs=()=>localStorage.setItem('wave3',JSON.stringify(prefs))
+const idOf=t=>t.sc?'sc:'+t.sc.url:t.ya||t.url||key(t)
+const record=t=>prefs.log[idOf(t)]||{}
+const profile=t=>t.artist.trim().toLowerCase()
+function genre(t){
+ const g=t.sc?.genre||t.genre||''
+ for(const [re,s] of [[/chill|lo.?fi|jazz|ambient/i,'Чилл'],[/hip|rap|trap|phonk/i,'Хип-хоп'],[/pop|r&b|soul/i,'Поп и R&B'],[/metal|rock|alternative|punk/i,'Рок'],[/house|dance|edm|techno/i,'Танцевальная'],[/electro|wave|bass|dubstep/i,'Электроника']])if(re.test(g))return s
+ return g?g.slice(0,32):''
+}
+let plan=[],wave=false,clipsOn=false,historyStack=[],upNext=[],heard=0,lastPosition=null,started=false,credited=false,previewMoved=false
+function scoreEvent(t){
+ const r=record(t)
+ const age=(Date.now()-(r.last||0))/86400000
+ const weight=Math.exp(-Math.max(0,age)/30)
+ return (t.star?9:t.like?3:0)+(r.muted?-7:0)+weight*(Math.min(5,r.completed||0)*1.5-Math.min(4,r.skips||0)*2)
+}
+function noise(s){
+ let h=2166136261^prefs.seed
+ for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619)
+ h=Math.imul(h^(h>>>16),0x45d9f3b)
+ return ((h^(h>>>16))>>>0)/4294967296
+}
+function recommend(){
+ const artists=new Map(),genres=new Map(),seen=new Set(),recent=new Set()
+ const put=(m,k,n)=>{if(k&&n)m.set(k,(m.get(k)||0)+n)}
+ const all=tracks.filter(t=>can(t)&&t.demo==null)
+ for(const t of tracks){
+  const n=scoreEvent(t)
+  put(artists,profile(t),n);put(genres,genre(t),n)
+  if(record(t).last||t.like)seen.add(profile(t))
+ }
+ all.filter(t=>record(t).last).sort((a,b)=>record(b).last-record(a).last).slice(0,10).forEach(t=>recent.add(idOf(t)))
+ const options=(all.length?all:tracks.filter(can)).filter(t=>!record(t).muted&&(!prefs.genre||genre(t)===prefs.genre))
+ const scored=options.map(t=>{
+  const r=record(t),g=genre(t),a=profile(t),m=prefs.mix
+  const affinity=Math.tanh((artists.get(a)||0)/6)
+  const vibe=Math.tanh((genres.get(g)||0)/9)
+  const fresh=!r.last&&!t.like,unknown=!seen.has(a)
+  let score=noise(idOf(t))*3+affinity*[4,3,1][m]+vibe*2.7
+  score+=Math.tanh(scoreEvent(t)/4)*[5,2.4,1][m]+(fresh?[0,1.3,4][m]:0)+(unknown?[0,.4,2.3][m]:0)
+  score-=(recent.has(idOf(t))?7:0)+Math.min(4,r.skips||0)*1.4+(active===t?20:0)
+  if(!t.discovery)score+=.6
+  if(r.failure>Date.now()-900000)score-=50
+  let reason=t.star?'Суперлайк':t.like?'Из любимых':affinity>.28?'Любимый артист':vibe>.15&&g?'Твой жанр · '+g:fresh?'Новое для тебя':'Слушали раньше'
+  return {t,a,g,score,reason}
+ })
+ const picked=[],aCount=new Map(),gCount=new Map(),blocked=new Set()
+ while(scored.length&&picked.length<45){
+  let k=0,best=-Infinity
+  scored.forEach((v,i)=>{
+   const s=v.score-(aCount.get(v.a)||0)*1.85-(gCount.get(v.g)||0)*.35-(blocked.has(v.a)?18:0)-(v.g&&v.g===picked.at(-1)?.g?1.8:0)-(active&&v.a===profile(active)&&!picked.length?6:0)
+   if(s>best){k=i;best=s}
+  })
+  const v=scored.splice(k,1)[0]
+  picked.push(v);put(aCount,v.a,1);put(gCount,v.g,1)
+  blocked.clear();picked.slice(-3).forEach(x=>blocked.add(x.a))
+ }
+ return picked
+}
+function recalc(shuffle=false){
+ if(shuffle){prefs.seed=(prefs.seed+1)>>>0;storePrefs()}
+ plan=recommend()
+}
+function logFor(t){return prefs.log[idOf(t)]??={}}
+function trackTime(s,ratio){
+ if(!active||!playing||!Number.isFinite(s))return
+ const delta=s-(lastPosition??s)
+ lastPosition=s
+ if(delta>0&&delta<3)heard+=delta
+ const duration=scDuration/1000||audio.duration||active.sc?.duration/1000
+ if(clipsOn&&!previewMoved&&duration>45){
+  previewMoved=true
+  const pos=Math.min(duration*.32,duration-33)
+  if(widget)widget.seekTo(pos*1000);else audio.currentTime=pos
+  return
+ }
+ const r=logFor(active)
+ if(heard>=1&&!started){
+  started=true;r.last=Date.now();r.plays=(r.plays||0)+1;r.failure=0;storePrefs()
+ }
+ if(!credited&&duration>0&&heard>=duration*.78){
+  credited=true;r.completed=(r.completed||0)+1;r.skips=Math.max(0,(r.skips||0)-1);storePrefs()
+ }
+ if(clipsOn&&heard>=30)step(1,true)
+}
+function noteSkip(){
+ if(!active||!started||credited||heard>=25)return
+ const r=logFor(active);r.skips=(r.skips||0)+1;storePrefs()
+}
+function onStart(t){
+ if(active&&active!==t)historyStack.push(active)
+ if(historyStack.length>80)historyStack.shift()
+ started=credited=previewMoved=false;heard=0;lastPosition=null
+ clipFull.hidden=!clipsOn
+ if('mediaSession' in navigator){
+  navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.artist,artwork:t.sc?.image?[{src:t.sc.image}]:[]})
+ }
+}
+function waveStart(short){
+ failures=0
+ wave=true;clipsOn=short;queue=[];upNext=[]
+ recalc(!!active)
+ if(!plan.length){toast('Выбери другой жанр или верни скрытые треки');settings();return}
+ start(plan[0].t)
+}
+function pickSong(t,rows){
+ if(!can(t))return openSC(t)
+ if(t===active)return toggle()
+ wave=mode===0&&!q.value.trim();clipsOn=false
+ queue=rows.filter(v=>can(v)&&!record(v).muted)
+ upNext=upNext.filter(x=>x!==t)
+ start(t)
+}
+function step(n,automatic=false){
+ if(n<0&&historyStack.length){
+  const back=historyStack.pop()
+  if(active)upNext.unshift(active)
+  active=null;return start(back)
+ }
+ if(!automatic&&n>0)noteSkip()
+ if(n>0&&upNext.length)return start(upNext.shift())
+ if(wave){
+  const next=plan.find(v=>v.t!==cur&&!record(v.t).muted&&!(record(v.t).failure>Date.now()-900000))
+  if(next){prefs.seed++;storePrefs();return start(next.t)}
+  resetPlayer();clipFull.hidden=true;return toast('В этой подборке закончились треки')
+ }
+ if(!queue.length)queue=visible().filter(can)
+ queue=queue.filter(t=>!record(t).muted)
+ if(!queue.length)return waveStart(false)
+ const i=queue.indexOf(cur)
+ start(queue[i===-1?(n>0?0:queue.length-1):(i+n+queue.length)%queue.length])
+}
+function upcoming(){
+ const i=queue.indexOf(cur)
+ const rest=wave?plan.map(v=>v.t):queue.slice(i+1).concat(queue.slice(0,Math.max(0,i)))
+ return [...new Set([...upNext,...rest])].filter(t=>t!==active&&!record(t).muted)
+}
+function rateSong(t,star=false){
+ if(star){t.star=!t.star;if(t.star)t.like=true}
+ else{t.like=!t.like;if(!t.like)t.star=false}
+ if(t.like){logFor(t).muted=false;storePrefs();expandArtist(t)}
+ recalc();save()
+ toast(star?(t.star?'Суперлайк · вес ×3':'Суперлайк снят'):(t.like?'В любимых':'Убрано из любимых'))
+}
+function muteSong(t){
+ const r=logFor(t);r.muted=!r.muted
+ if(r.muted){
+  upNext=upNext.filter(x=>x!==t)
+  t.like=t.star=false;historyStack=historyStack.filter(x=>x!==t)
+ }
+ storePrefs();recalc()
+ if(r.muted&&active===t){resetPlayer();if(plan.length)start(plan[0].t);else{cur=null;clipFull.hidden=true}}
+ save();toast(r.muted?'Скрыто. Вернуть можно в разделе «Скрытые»':'Трек вернулся в подборку')
+}
+function refresh(){recalc(true);render();cards.scrollLeft=0;const liked=tracks.filter(t=>t.like&&t.sc).sort((a,b)=>noise(idOf(a))-noise(idOf(b)));if(liked.length)expandArtist(liked[0])}
+// Public artist feeds enrich the local pool. No listening history is sent to SoundCloud.
+let feedBusy=false
+async function expandArtist(t){
+ const author=t?.sc?.url.match(/^https:\/\/soundcloud\.com\/([\w-]+)\//)?.[1]
+ if(!author||feedBusy||prefs.expand===false)return
+ prefs.checked??={}
+ const k='artist:'+author
+ if(Date.now()-(prefs.checked[k]||0)<86400000)return
+ prefs.checked[k]=Date.now();storePrefs()
+ feedBusy=true
+ const host=el('div');host.hidden=true;document.body.append(host)
+ try{
+  const {player,events}=await mountWidget(host,'https://soundcloud.com/'+author)
+  const data=await new Promise(resolve=>{
+   const limit=setTimeout(()=>resolve([]),15000)
+   player.bind(events.READY,()=>setTimeout(()=>{
+    if(host.isConnected)player.getSounds(s=>{clearTimeout(limit);resolve(s||[])})
+   },2900))
+   player.bind(events.ERROR,()=>{clearTimeout(limit);resolve([])})
+  })
+  if(!t.like||prefs.expand===false)return
+  let n=0
+  for(const s of data){
+   if(!s?.title||!s.permalink_url||s.duration>900000||s.duration<45000)continue
+   const cand=fromSound(s)
+   if(!cand||tracks.some(x=>sameSC(x.sc,cand.sc)))continue
+   tracks.push({...cand,discovery:true});n++
+   if(n===12)break
+  }
+  if(n){recalc();save();toast('Новые треки для волны · '+n)}
+ }catch{}finally{host.remove();feedBusy=false}
+}
+const paths={
+ home:'M3 10 12 3l9 7v11h-6v-7H9v7H3z',heart:'M12 21 3.8 13C-2 6 6 0 12 6c6-6 14 0 8.2 7Z',
+ library:'M4 4v16M9 4v16M14 5l6 14',cloud:'M6 18a4.5 4.5 0 0 1-.7-9A7 7 0 0 1 19 10a4 4 0 0 1-1 8Z',
+ music:'M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0M21 16a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ clock:'M3 5v5h5M3 10a9 9 0 1 1 .8 6M12 7v6l3 2',
+ hide:'M3 3l18 18M9 5Q17 3 22 12l-3 4M6 7l-4 5q6 10 14 6M10 10a3 3 0 0 0 4 4',
+ queue:'M3 6h18M3 12h10M3 18h10M17 11l5 4-5 4z',
+ plus:'M4 12h16M12 4v16',chart:'M5 20V9M12 20V4M19 20V13',
+ menu:'M3 6h18M3 12h18M3 18h18',search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',
+ play:'M6 4v16l14-8Z',timer:'M20 14a8 8 0 1 1-16 0 8 8 0 1 1 16 0M10 2h4M12 10v4l3 1M18 7l2-2',
+ tune:'M3 7h3m5 0h10M6 7a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M3 17h10m5 0h3m-8 0a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0',
+ refresh:'M20 4v6h-6M4 20v-6h6M4 9a8.5 8.5 0 0 1 16 1M20 15a8.5 8.5 0 0 1-16-1',
+ shuffle:'M3 6h3c6 0 6 12 12 12h3m-3 3 3-3-3-3M3 18h3q2 0 4-3M14 9q2-3 4-3h3m-3 3 3-3-3-3',
+ more:'M5 12h.2M12 12h.2M19 12h.2',mini:'M2 4h20v16H2zM12 12h7v5h-7z',
+ star:'m12 2 3 7 7 .3-5.3 5 1.5 7-6.2-3.8-6.2 3.8 1.5-7L2 9.3 9 9Z'
+}
+function icon(id){return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="'+(id==='play'?'currentColor':'none')+'" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="'+(id==='more'?3.4:1.75)+'"><path d="'+paths[id]+'"/></svg>'}
+document.querySelectorAll('[data-ic]').forEach(x=>x.insertAdjacentHTML('afterbegin',icon(x.dataset.ic)))
+function el(tag,cl,txt){const x=document.createElement(tag);x.className=cl||'';if(txt)x.textContent=txt;return x}
+function btn(ic,label,fn,cl='',show=false){
+ const x=el('button',cl);x.title=label;x.setAttribute('aria-label',label)
+ x.innerHTML=icon(ic)
+ if(show)x.append(label)
+ x.onclick=e=>{e.stopPropagation();fn()}
+ return x
+}
+const tabs=['Главная','Любимые','Яндекс','SoundCloud','Моя музыка','История','Скрытые','Очередь']
+for(const n of [0,7,5,4,1,3,2,6]){
+ if(n===4)links.append(el('label','','КОЛЛЕКЦИЯ'))
+ const b=btn(['home','heart','music','cloud','library','clock','hide','queue'][n],tabs[n],()=>filterBy(n),'',true)
+ b.dataset.n=n;links.append(b)
+}
+function menu(on){document.body.classList.toggle('opened',on);shadeMenu.hidden=!on}
+let toastTimer
+function toast(text){const node=document.getElementById('toast');node.textContent=text;node.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>node.hidden=true,3200)}
+function filterBy(n){q.value='';mode=n;menu(false);if(!n)recalc();render();window.scrollTo(0,0)}
+q.oninput=render
+function visible(){
+ const s=q.value.toLowerCase().trim()
+ if(s)return tracks.filter(t=>!record(t).muted&&[t.artist,t.title,genre(t),t.sc?.artist,t.sc?.title].join(' ').toLowerCase().includes(s))
+ if(mode===0)return plan.map(v=>v.t)
+ if(mode===7)return upcoming()
+ const out=tracks.filter(t=>mode===6?record(t).muted:!record(t).muted&&[false,t.like,t.ya,t.sc,!t.discovery||t.like,record(t).last][mode])
+ if(mode===5)out.sort((a,b)=>record(b).last-record(a).last)
+ if(mode===3)out.sort((a,b)=>Number(!!a.discovery)-Number(!!b.discovery))
+ return out
+}
+function showPanel(title){
+ sheetTitle.textContent=title;sheetBody.replaceChildren()
+ if(!sheet.open)sheet.showModal()
+}
+function item(iconName,label,fn){
+ const b=btn(iconName,label,()=>{sheet.close();fn()},'item',true);sheetBody.append(b)
+}
+function options(title,values,value,fn){
+ sheetBody.append(el('label','',title))
+ const opts=el('div','opts')
+ for(const v of values){
+  const b=el('button',value===v?'on':'',v)
+  b.onclick=()=>fn(v);opts.append(b)
+ }
+ sheetBody.append(opts)
+}
+function settings(){
+ showPanel('Настроить волну')
+ const labels=['Знакомое','Баланс','Открытия']
+ const apply=()=>{storePrefs();recalc();render();settings()}
+ options('Что включать чаще',labels,labels[prefs.mix],v=>{prefs.mix=labels.indexOf(v);apply()})
+ sheetBody.append(el('p','',['Больше любимых песен и артистов.','Чередуем знакомые записи и новые имена.','Выше в очереди будут незнакомые исполнители.'][prefs.mix]))
+ options('Жанр',['Любой',...new Set(tracks.filter(can).map(genre).filter(Boolean))],prefs.genre||'Любой',v=>{prefs.genre=v==='Любой'?'':v;apply()})
+ sheetBody.append(el('p','','Волна учитывает дослушивания, лайки и пропуски в первые 25 секунд. Суперлайк весит как три лайка. Скрытые треки в волну не попадают.'))
+ const auto=['Включено','Выключено']
+ options('Подгружать треки автора после лайка',auto,auto[Number(prefs.expand===false)],v=>{prefs.expand=v===auto[0];apply()})
+ item('play','Запустить волну',()=>waveStart(false))
+}
+function report(){
+ showPanel('Статистика')
+ const counts={}
+ let plays=0,complete=0
+ for(const t of tracks){
+  const r=record(t)
+  plays+=r.plays||0;complete+=r.completed||0
+  if(r.plays)counts['@'+t.artist]=(counts['@'+t.artist]||0)+r.plays
+ }
+ sheetBody.append(el('div','','Запусков · Дослушано · Любимые'),el('div','',''+plays+'  /  '+complete+'  /  '+tracks.filter(t=>t.like).length))
+ sheetBody.lastChild.id='summary'
+ sheetBody.append(el('label','','Чаще всего слушаешь'))
+ const artists=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,5)
+ for(const [a,n] of artists)item('music',a.slice(1)+' · '+n,()=>{q.value=a.slice(1);render()})
+ sheetBody.append(el('p','','История и предпочтения хранятся на этом устройстве.'))
+ item('refresh','Сбросить историю и оценки прослушиваний',()=>{
+  if(confirm('Удалить историю и статистику? Лайки и скрытые треки сохранятся.')){
+   for(const k in prefs.log)prefs.log[k]={muted:prefs.log[k].muted}
+   storePrefs();recalc();render()
+  }
+ })
+}
+function songMenu(t){
+ if(!t)return
+ showPanel(t.title)
+ sheetBody.append(el('p','',[t.artist,genre(t),plan.find(x=>x.t===t)?.reason].filter(Boolean).join(' · ')))
+ if(record(t).muted){item('refresh','Вернуть в подборку',()=>muteSong(t));return}
+ item('heart',t.like?'Убрать из любимых':'В любимые',()=>rateSong(t))
+ item('star',t.star?'Убрать суперлайк':'Суперлайк ×3',()=>rateSong(t,true))
+ if(can(t)&&t!==active)item('queue','Слушать следующим',()=>{upNext=[t,...upNext.filter(x=>x!==t)];render();toast('Добавлено в очередь')})
+ if(upNext.includes(t))item('queue','Убрать из очереди',()=>{upNext=upNext.filter(x=>x!==t);render()})
+ if(t.discovery)item('plus','Сохранить в мою музыку',()=>{t.discovery=false;save();toast('Сохранено в «Моя музыка»')})
+ if(t.sc){
+  const author=t.sc.url.match(/^https:\/\/soundcloud\.com\/([\w-]+)\//)
+  if(author)item('cloud','Ещё от автора · '+t.sc.artist,()=>{openSC(null,'https://soundcloud.com/'+author[1]);scForm.requestSubmit()})
+  sheetBody.append(externalLink(t.sc.url,'Открыть в SoundCloud ↗'))
+ }
+ if(t.ya){
+  item('search','Подобрать версию SoundCloud',()=>openSC(t))
+  sheetBody.append(externalLink(t.ya,'Открыть в Яндекс Музыке ↗'))
+ }
+ item('hide','Больше не предлагать',()=>muteSong(t))
+ if(!t.discovery)item('more','Удалить из коллекции',()=>{
+  if(!confirm('Удалить «'+t.title+'» из коллекции?'))return
+  if(t.seed)t.discovery=true
+  else tracks=tracks.filter(x=>x!==t)
+  t.like=t.star=false
+  for(const a of [queue,upNext,historyStack])for(let i=a.length-1;i>=0;i--)if(a[i]===t)a.splice(i,1)
+  if(cur===t){resetPlayer();cur=tracks.find(x=>can(x)&&!record(x).muted);clipFull.hidden=true}
+  recalc();save()
+ })
+}
+function drawRow(t,rows){
+ const row=el('article'),im=new Image(),name=el('span')
+ im.alt='';im.loading='lazy';paint(im,t);info(name,t)
+ name.classList.toggle('on',active===t);row.append(im,name)
+ if(mode===0&&!q.value)row.append(el('small','reason',plan.find(v=>v.t===t)?.reason))
+ if(!can(t))row.append(btn('search','Найти',()=>openSC(t),'find',true))
+ else if(t.sc)row.append(externalLink(t.sc.url,'SoundCloud ↗'))
+ else row.append(el('small','',t.file?'Файл':t.demo!=null?'Демо':'Аудио'))
+ const s=Math.floor(t.sc?.duration/1000)
+ if(s)row.append(el('time','',Math.floor(s/60)+':'+String(s%60).padStart(2,'0')))
+ if(record(t).muted)row.append(btn('refresh','Вернуть',()=>muteSong(t),'',true))
+ else{
+  row.append(btn(t.star?'star':'heart',t.like?'Убрать лайк':'Нравится',()=>rateSong(t),t.like?'on':''))
+  row.append(btn('more','Ещё',()=>songMenu(t)))
+ }
+ row.tabIndex=0;row.onkeydown=e=>{if(e.target===row&&e.key==='Enter')row.click()}
+ row.onclick=()=>record(t).muted?muteSong(t):pickSong(t,rows)
+ return row
+}
+let drawn=0
+function render(){
+ links.querySelectorAll('button').forEach(b=>b.classList.toggle('on',!q.value&&Number(b.dataset.n)===mode))
+ info(now,cur);paint(cover,cur);nowLike.classList.toggle('on',!!cur?.like);nowLike.hidden=moreNow.hidden=!cur
+ home.hidden=mode!==0||!!q.value.trim()
+ const rows=visible()
+ const first=home.hidden?0:Math.min(5,Math.max(0,rows.length-1))
+ cards.replaceChildren()
+ for(const t of rows.slice(0,first)){
+  const b=el('button','card'),img=new Image(),title=el('span'),coverBox=el('div','artbox'),symbol=el('i')
+  paint(img,t,true);img.alt='';info(title,t)
+  symbol.innerHTML=icon('play');coverBox.append(img,symbol);b.append(coverBox,title)
+  b.onclick=()=>pickSong(t,rows);cards.append(b)
+ }
+ cards.hidden=cards.previousElementSibling.hidden=!first
+ heading.textContent=q.value.trim()?'Поиск':mode===0?'Дальше в эфире':tabs[mode]
+ count.textContent='· '+(rows.length-first)
+ searchExtra.hidden=!q.value.trim()
+ if(!searchExtra.hidden)searchExtra.replaceChildren(btn('cloud',isSC(q.value)?'Открыть ссылку':'Искать в SoundCloud',()=>searchCloud(q.value),'',true))
+ shuffleBtn.hidden=rows.length<2||mode===6||mode===7
+ tracksEmpty.hidden=!!rows.length||!!q.value.trim()
+ emptyText.textContent=['Нет треков для этих настроек','Нажми сердечко у понравившейся песни','Добавь плейлист через «Импорт»','Добавь трек из SoundCloud','Добавь свои файлы или сохрани трек','Здесь появятся прослушанные треки','Нет скрытых треков','Выбери «Слушать следующим» в меню трека'][mode]
+ list.replaceChildren();drawn=first
+ function more(){
+  const end=Math.min(drawn+50,rows.length)
+  for(;drawn<end;drawn++)list.append(drawRow(rows[drawn],rows))
+  if(drawn<rows.length){let btnMore=el('button','','Показать ещё');btnMore.onclick=()=>{btnMore.remove();more()};list.append(btnMore)}
+ }
+ more()
+}
+function searchCloud(query){
+ const s=query.trim()
+ if(!s)return openSC()
+ if(isSC(s))return window.receiveLink(s)
+ if(nativeApp)return launchSearch(s)
+ openSC(null,s);scForm.requestSubmit()
+}
+function launchSearch(s){
+ if(playing)toggle()
+ if(window.desktop)window.desktop.search(s)
+ else location.href='volna://search?q='+encodeURIComponent(s.slice(0,200))
+}
+window.receiveLink=url=>{
+ const bindTo=box.open&&!scPanel.hidden?targetTrack:null
+ openSC(bindTo,url);scForm.requestSubmit()
+}
+window.desktop?.onSong(window.receiveLink)
+searchBox.onsubmit=e=>{e.preventDefault();searchCloud(q.value)}
+window.backInPlayer=()=>{
+ if(sheet.open){sheet.close();return true}
+ if(box.open){box.close();return true}
+ if(document.body.classList.contains('opened')){menu(false);return true}
+ if(mode||q.value){filterBy(0);return true}
+ return false
+}
+miniBtn.hidden=!window.desktop
+miniBtn.onclick=async()=>document.documentElement.classList.toggle('mini',await window.desktop.mini())
+clipFull.onclick=()=>{clipsOn=false;clipFull.hidden=true;toast('Продолжаем с этого места')}
+if('mediaSession' in navigator){
+ for(const [action,fn] of Object.entries({play:()=>{if(!playing)toggle()},pause:()=>{if(playing)toggle()},nexttrack:()=>step(1),previoustrack:()=>step(-1)})){
+  try{navigator.mediaSession.setActionHandler(action,fn)}catch{}
+ }
+}
+window.addEventListener('keydown',e=>{
+ if(box.open||sheet.open||e.target.matches('input,textarea')||e.ctrlKey||e.altKey||e.metaKey)return
+ if(e.key===' '&&!e.target.matches('button')){e.preventDefault();toggle()}
+ if(e.key==='/'){e.preventDefault();q.focus()}
+ if(e.key==='ArrowRight')step(1)
+ if(e.key==='ArrowLeft')step(-1)
+ if(e.key.toLowerCase()==='l'&&cur)rateSong(cur)
+ if(e.key==='Escape')window.backInPlayer()
+})
+function synth(k){
+ let rate=22050,n=rate*32,b=new ArrayBuffer(44+n*2),d=new DataView(b)
+ for(let [i,v] of [[0,'RIFF'],[8,'WAVEfmt '],[36,'data']])for(let j=0;j<v.length;j++)d.setUint8(i+j,v.charCodeAt(j))
+ for(let [i,v] of [[4,b.byteLength-8],[16,16],[20,65537],[24,rate],[28,2*rate],[32,1048578],[40,n*2]])d.setUint32(i,v,true)
+ for(let i=0;i<n;i++){
+ let t=i/rate,x=t%.5,y=t%4,f=6.283185*110*2**(([0,-4,3,-2][Math.floor(t/4)%4]+k)/12),a=[0,7,12,15,19,15,12,7][(Math.floor(t*2)+k)%8]
+ let v=4000*Math.sin(f*y)*Math.exp(-y*.65)+5200*Math.sin(f*2**(1+a/12)*x)*Math.exp(-6*x)+3500*Math.sin(310*x+14*(1-Math.exp(-45*x)))*Math.exp(-15*x)
+ d.setInt16(44+i*2,v*Math.min(1,x*120,(.5-x)*100,32-t),true)}
+ return new Blob([b],{type:'audio/wav'})
+}
+const SC_HOSTS=['soundcloud.com','m.soundcloud.com','www.soundcloud.com']
+const SHORT_HOSTS=['on.soundcloud.com','soundcloud.app.goo.gl']
+function asURL(value){
+ try{
+  const s=value.trim()
+  const u=new URL(/^https?:\/\//i.test(s)?s:'https://'+s)
+  return u.username||u.password||u.port?null:u
+ }catch{return null}
+}
+function isSC(value){
+ const u=asURL(value)
+ return !!u&&[...SC_HOSTS,...SHORT_HOSTS,'api.soundcloud.com'].includes(u.hostname)
+}
+function canonical(value){
+ const u=asURL(value)
+ if(!u)return null
+ const path=u.pathname.replace(/\/+$/,'')
+ if(u.hostname==='api.soundcloud.com'&&/^\/(tracks|playlists)\/\d+$/.test(path))return 'https://api.soundcloud.com'+path
+ if(!SC_HOSTS.includes(u.hostname)||!/^\/[\w-]+\/(sets\/)?[\w-]+$/i.test(path)||/^\/(search|discover|you|charts)\//i.test(path))return null
+ return 'https://soundcloud.com'+path
+}
+function fromSound(sound){
+ const id=String(sound?.id||sound?.urn?.split(':').pop()||'')
+ const url=canonical(sound?.permalink_url)||(/^\d+$/.test(id)?'https://api.soundcloud.com/tracks/'+id:null)
+ if(!url||sound?.embeddable_by==='none'||sound?.access==='blocked')return null
+ const title=String(sound.title||'Трек №'+id),artist=String(sound.user?.username||'SoundCloud')
+ const coverURL=asURL(sound.artwork_url||sound.user?.avatar_url||'')
+ const image=coverURL?.protocol==='https:'&&coverURL.hostname.endsWith('.sndcdn.com')?coverURL.href:null
+ return {title,artist,sc:{url,image,artist,title,id,pending:!sound.title,genre:String(sound.genre||''),duration:Number(sound.duration)||0}}
+}
+// Keep each official Widget API instance and its message handlers inside its own frame.
+async function mountWidget(host,url){
+ const shell=document.createElement('iframe')
+ shell.title='Плеер SoundCloud'
+ shell.allow='autoplay; encrypted-media'
+ host.replaceChildren(shell)
+ const doc=shell.contentDocument
+ doc.body.style.margin=0
+ const frame=doc.createElement('iframe')
+ frame.title='SoundCloud'
+ frame.allow=shell.allow
+ frame.style.cssText='display:block;width:100%;height:100vh;border:0'
+ frame.src='https://w.soundcloud.com/player/?url='+encodeURIComponent(url)+'&color=%23ff713d&show_comments=false&show_reposts=false&show_teaser=false&buying=false&auto_play=false'
+ const js=doc.createElement('script')
+ js.src='https://w.soundcloud.com/player/api.js'
+ await new Promise((resolve,reject)=>{
+  const fail=()=>{clearTimeout(timer);reject(Error('Не удалось загрузить виджет SoundCloud. Проверь подключение.'))}
+  const timer=setTimeout(fail,15000)
+  js.onerror=fail
+  js.onload=()=>{clearTimeout(timer);resolve()}
+  doc.head.append(js)
+  doc.body.append(frame)
+ })
+ const api=shell.contentWindow?.SC?.Widget
+ if(!api)throw Error('Не удалось подключиться к SoundCloud.')
+ return {frame:shell,player:api(frame),events:api.Events}
+}
+function syncForm(){
+ const val=scInput.value.trim()
+ const isLink=isSC(val)||/^https?:/i.test(val)
+ scLabel.textContent=targetTrack?'Ссылка на трек или поисковый запрос':'Ссылка на трек, плейлист или поисковый запрос'
+ scAdd.textContent=(!val||isLink)?(targetTrack?'Привязать трек':'Добавить в коллекцию'):(apiSearch?'Найти треки':'Найти на SoundCloud ↗')
+ hint.textContent=(!val||isLink)?'Подойдут открытые ссылки SoundCloud. Музыка играет через официальный виджет, для неё нужен интернет.':apiSearch?'Выбери нужную запись из результатов поиска.':'Поиск откроется на сайте SoundCloud. Скопируй ссылку на трек и вставь её сюда вместо запроса.'
+ if(nativeApp&&val&&!isLink){
+  scAdd.textContent='Найти в SoundCloud'
+  hint.textContent='Открой трек по названию и нажми «В Волну». Можно также вставить ссылку на трек, плейлист или профиль.'
+ }
+}
+function cancelImport(){
+ importSession++
+ loader.replaceChildren();results.replaceChildren();msg.textContent=''
+ scAdd.disabled=false;scInput.disabled=false;importButton.disabled=false
+}
+box.onclose=cancelImport
+function openSC(t=null,initial=''){
+ cancelImport();targetTrack=t
+ filePanel.hidden=true;scPanel.hidden=false
+ dialogTitle.textContent=t?'Найти версию':'SoundCloud'
+ matchName.hidden=!t;matchName.textContent=t?t.artist+' — '+t.title:''
+ examples.hidden=!!t
+ scInput.value=initial||(t?t.artist+' '+t.title:q.value.trim())
+ syncForm()
+ if(!box.open)box.showModal()
+ scInput.focus();scInput.select()
+}
+function openFiles(){
+ cancelImport();targetTrack=null
+ filePanel.hidden=false;scPanel.hidden=true
+ dialogTitle.textContent='Импорт музыки'
+ if(!box.open)box.showModal()
+}
+scInput.oninput=()=>{cancelImport();syncForm()}
+function example(slug){scInput.value='https://soundcloud.com/forss/'+slug;scForm.requestSubmit()}
+function showResults(items,query){
+ results.replaceChildren()
+ const external=externalLink('https://soundcloud.com/search/sounds?q='+encodeURIComponent(query),'Все результаты на SoundCloud ↗')
+ results.append(external)
+ for(const item of items){
+  const row=document.createElement('div')
+  row.className='result'
+  const img=new Image(),name=document.createElement('span'),choose=document.createElement('button')
+  img.alt='';paint(img,item);info(name,item)
+  const link=externalLink(item.sc.url,'↗');link.title='Открыть на SoundCloud'
+  choose.textContent=targetTrack?'Привязать':'Добавить'
+  choose.onclick=()=>{try{finishCloud([item])}catch(e){msg.textContent=e.message}}
+  row.append(img,name,link,choose);results.append(row)
+ }
+}
+function finishCloud(items){
+ const added=add(items,targetTrack)
+ box.close()
+ if(added[0]){toast('В коллекции · '+added.length);window.scrollTo(0,0)}
+}
+async function resolveSC(value){
+ const u=asURL(value)
+ if(SHORT_HOSTS.includes(u?.hostname)){
+  const note='Открой короткую ссылку и скопируй полный адрес из браузера.'
+  if(!localServer&&!nativeApp)throw Error(note)
+  const res=await fetch('/sc/expand?url='+encodeURIComponent('https://'+u.hostname+u.pathname))
+  if(!res.ok)throw Error(note)
+  value=(await res.json()).link
+ }
+ const profileLink=SC_HOSTS.includes(u?.hostname)&&/^\/[\w-]+\/?$/.test(u.pathname)&&!targetTrack
+ const url=profileLink?'https://soundcloud.com'+u.pathname:canonical(value)
+ if(!url)throw Error('Нужна публичная ссылка на трек или плейлист SoundCloud.')
+ if(targetTrack&&/\/(sets|playlists)\//.test(url))throw Error('Выбери один трек из плейлиста.')
+ return url
+}
+async function readSounds(url,session){
+ const {frame,player,events}=await mountWidget(loader,url)
+ if(importSession!==session)return []
+ return new Promise((resolve,reject)=>{
+  let done=false,started,last=[]
+  const end=(error)=>{
+   if(done)return
+   done=true;clearTimeout(timer);frame.remove()
+   if(error)reject(Error(error))
+   else resolve(last.map(fromSound).filter(Boolean))
+  }
+  const timer=setTimeout(()=>end(last.length?null:'SoundCloud долго не отвечает. Проверь ссылку и попробуй снова.'),22000)
+  const read=()=>{
+   if(done||session!==importSession)return end()
+   player.getSounds(sounds=>{
+    if(done||session!==importSession)return end()
+    if(!Array.isArray(sounds)||!sounds.length)return end('SoundCloud не вернул треки. Проверь доступ к записи.')
+    last=sounds
+    const n=sounds.filter(s=>s?.title&&s.permalink_url).length
+    msg.textContent='Получены названия · '+n+' из '+sounds.length
+    if(n===sounds.length||Date.now()-started>6000)return end()
+    setTimeout(read,500)
+   })
+  }
+  player.bind(events.READY,()=>{started=Date.now();read()})
+  player.bind(events.PLAY,()=>player.pause())
+  player.bind(events.ERROR,()=>end('Запись недоступна для встраивания. Попробуй другую ссылку.'))
+ })
+}
+scForm.onsubmit=async e=>{
+ e.preventDefault()
+ const val=scInput.value.trim()
+ if(!val)return
+ const query=!isSC(val)&&!/^https?:/i.test(val)
+ const externalURL='https://soundcloud.com/search/sounds?q='+encodeURIComponent(val)
+ if(query&&nativeApp){launchSearch(val);return}
+ if(query&&!apiSearch){window.open(externalURL,'_blank','noopener,noreferrer');scInput.select();return}
+ cancelImport()
+ const session=importSession
+ scAdd.disabled=true;scInput.disabled=true
+ msg.textContent=query?'Ищем треки…':'Получаем треки из SoundCloud…'
+ try{
+  await libraryReady
+  if(session!==importSession)return
+  if(query){
+   const res=await fetch('/sc/search?q='+encodeURIComponent(val),{headers:{'X-Volna':'1'}})
+   if(session!==importSession)return
+   if(!res.ok){showResults([],val);throw Error('Поиск API недоступен. Открой результаты на сайте и вставь ссылку.')}
+   const songs=(await res.json()).map(fromSound).filter(Boolean)
+   if(session!==importSession)return
+   msg.textContent=songs.length?'':'Не нашлось доступных записей.'
+   showResults(songs,val)
+  }else{
+   const url=await resolveSC(val)
+   if(session!==importSession)return
+   const items=await readSounds(url,session)
+   if(session===importSession)finishCloud(items)
+  }
+ }catch(err){
+  if(session===importSession){loader.replaceChildren();msg.textContent=err.message}
+ }finally{
+  if(session===importSession){scAdd.disabled=false;scInput.disabled=false}
+ }
+}
+new ResizeObserver(()=>{document.body.style.paddingBottom=(playerBar.offsetHeight+36)+'px';document.body.style.setProperty('--bar',playerBar.offsetHeight+'px')}).observe(playerBar)
+function setPlaying(value){
+ playing=value
+ playIcon.setAttribute('d',value?'M5 4h5v16H5zM14 4h5v16h-5z':'M6 4v16l14-8Z')
+ play.setAttribute('aria-label',value?'Пауза':'Воспроизвести')
+}
+function progress(seconds,ratio){
+ trackTime(seconds,ratio)
+ const s=Math.floor(seconds||0)
+ clock.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')
+ seek.value=ratio*1000||0
+}
+function resetPlayer(){
+ playSession++;active=null;widget=null;scDuration=0
+ audio.pause();audio.removeAttribute('src');audio.load()
+ if(blobUrl){URL.revokeObjectURL(blobUrl);blobUrl=null}
+ embed.replaceChildren();notice.replaceChildren();dock.hidden=true
+ setPlaying(false);progress(0,0)
+}
+function cloudNotice(text,url){
+ notice.textContent=text+' '
+ notice.append(externalLink(url,'Открыть в SoundCloud ↗'))
+}
+let failures=0,requestedPause=false
+async function startCloud(song,session){
+ requestedPause=false
+ let progressed=false,waiting=false
+ const unavailable=()=>{
+  if(session!==playSession||progressed||requestedPause||waiting)return
+  waiting=true
+  logFor(song).failure=Date.now();storePrefs()
+  if(!wave||failures>=3){
+   cloudNotice('Не удалось запустить эту запись. Попробуй другую или нажми ▶ на виджете.',song.sc.url)
+   return
+  }
+  cloudNotice('Запись недоступна. Включаем следующий трек…',song.sc.url)
+  setTimeout(()=>{
+   if(session!==playSession||requestedPause||progressed)return
+   failures++;step(1,true)
+  },1300)
+ }
+
+ const url=song.sc.url
+ dock.hidden=false
+ notice.textContent='Подключаем SoundCloud…'
+ let mounted
+ try{mounted=await mountWidget(embed,url)}catch(e){
+  if(session===playSession)cloudNotice('Используй кнопку ▶ на самом виджете.',url)
+  return
+ }
+ if(session!==playSession)return
+ const {player:w,events:ev}=mounted
+ const bind=(event,callback)=>w.bind(event,data=>{if(session===playSession)callback(data)})
+ const timer=setTimeout(unavailable,17000)
+ bind(ev.READY,()=>{
+  widget=w;w.setVolume(+vol.value)
+  w.getDuration(d=>{if(session===playSession)scDuration=d})
+  if(song.sc.pending)w.getCurrentSound(data=>{
+   const full=fromSound(data)
+   if(session===playSession&&full&&!full.sc.pending){Object.assign(song,full);save()}
+  })
+  notice.textContent='Если музыка не началась, нажми ▶ на виджете.'
+  w.play()
+ })
+ bind(ev.PLAY,()=>{notice.textContent='';setPlaying(true)})
+ bind(ev.PAUSE,()=>{
+  setPlaying(false)
+  if(!progressed&&!requestedPause)setTimeout(()=>{if(!playing)unavailable()},2500)
+ })
+ bind(ev.PLAY_PROGRESS,data=>{
+  if(data.currentPosition>0&&!progressed){
+   clearTimeout(timer);progressed=true;failures=0;notice.textContent=''
+  }
+  progress(data.currentPosition/1000,data.relativePosition)
+ })
+ bind(ev.SEEK,data=>progress(data.currentPosition/1000,data.relativePosition))
+ bind(ev.FINISH,()=>step(1,true))
+ bind(ev.ERROR,()=>{clearTimeout(timer);setPlaying(false);if(progressed)cloudNotice('Воспроизведение прервано.',url);else unavailable()})
+}
+function start(t){
+ if(!t)return openSC()
+ onStart(t);resetPlayer();cur=t;active=t;if(wave)recalc();render()
+ if(t.sc&&!t.file&&!t.url)return startCloud(t,playSession)
+ audio.src=(!t.file&&t.url)||(blobUrl=URL.createObjectURL(t.file||synth(t.demo)))
+ resumeTrack()
+}
+function resumeTrack(){
+ const session=playSession
+ audio.play().catch(e=>{
+  if(session===playSession&&e.name!=='AbortError'){
+   dock.hidden=false;notice.textContent='Не удалось воспроизвести. Проверь ссылку и формат аудио.'
+  }
+ })
+}
+function toggle(){
+ if(!active){if(!mode&&!q.value.trim())return waveStart(false);return start(cur)}
+ if(!dock.hidden&&embed.childElementCount){
+  if(!widget)return start(cur)
+  requestedPause=playing
+  return playing?widget.pause():widget.play()
+ }
+ audio.paused?resumeTrack():audio.pause()
+}
+function mix(){
+ wave=clipsOn=false;upNext=[]
+ queue=visible().filter(can)
+ for(let i=queue.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[queue[i],queue[j]]=[queue[j],queue[i]]}
+ start(queue[0])
+}
+audio.onended=()=>step(1,true)
+audio.onpause=()=>{if(audio.src&&!widget)setPlaying(false)}
+audio.onplay=()=>{if(audio.src&&!widget)setPlaying(true)}
+audio.ontimeupdate=()=>{if(audio.src&&!widget)progress(audio.currentTime,audio.currentTime/audio.duration)}
+seek.oninput=()=>{
+ if(widget)widget.seekTo(scDuration*seek.value/1000)
+ else if(isFinite(audio.duration))audio.currentTime=seek.value*audio.duration/1000
+}
+audio.volume=.8
+vol.oninput=()=>{audio.volume=vol.value/100;if(widget)widget.setVolume(+vol.value)}
+async function importData(){
+ const s=src.value.trim()
+ if(isSC(s)){src.value='';openSC(null,s);scForm.requestSubmit();return}
+ const session=importSession
+ try{
+  await libraryReady
+  let data
+  importButton.disabled=true;msg.textContent='Загрузка…'
+  if(/^https:\/\/music\.yandex\./i.test(s)){
+   if(!nativeApp&&!localServer)throw Error('Открой плеер через server.py для импорта по ссылке из Яндекса.')
+   const res=await fetch('/import?url='+encodeURIComponent(s))
+   if(!res.ok)throw Error('Яндекс недоступен или плейлист закрыт ('+res.status+'). Можно вставить JSON.')
+   data=await res.json()
+  }else if(/^https:\/\//i.test(s)){
+   const res=await fetch(s,{credentials:'omit'})
+   if(!res.ok)throw Error('Ошибка загрузки JSON.')
+   data=await res.json()
+  }else data=JSON.parse(s)
+  if(session!==importSession)return
+  data=data.result??data
+  const rows=data.tracks??data.collection??data
+  if(!Array.isArray(rows))throw Error('Ожидается список треков')
+  add(rows.flatMap(r=>{
+   const t=r?.track??r
+   if(!t?.title)return []
+   const scURL=canonical(t.permalink_url||t.url)
+   if(scURL){
+    if(/\/(sets|playlists)\//.test(scURL))return []
+    const parsed=fromSound({...t,permalink_url:scURL,user:t.user||{username:t.artist}})
+    return parsed?[parsed]:[]
+   }
+   const item={title:String(t.title),artist:String(t.artist||t.artists?.map(a=>a.name).join(', ')||'Неизвестный исполнитель')}
+   if(/^https:\/\//i.test(t.url)&&!/^https:\/\/music\.yandex\./i.test(t.url)&&!isSC(t.url))item.url=t.url
+   const id=String(t.id).split(':')[0]
+   if(/^\d+$/.test(id))item.ya='https://music.yandex.ru/track/'+id
+   return item.url||item.ya?[item]:[]
+  }))
+  src.value=''
+ }catch(e){if(session===importSession)msg.textContent=e instanceof SyntaxError?'Проверь JSON или ссылку HTTPS':e.message}
+ finally{if(session===importSession)importButton.disabled=false}
+}
+</script></html>

@@ -1,0 +1,18 @@
+Исходные файлы версии 3.0
+Volna.html — автономный интерфейс с логикой воспроизведения и рекомендаций. Используется
+в обоих клиентах. В браузере по ссылке на страницу SoundCloud открывается отдельная вкладка.
+Локальный сервер server.py необязателен. Он нужен для импорта ссылок Яндекса из браузера.
+
+Windows — каталог desktop. Скопируй Volna.html в desktop при изменении общего интерфейса.
+Зависимость — Electron 45.8.2. При наличии Node.js выполни в каталоге desktop
+npm install
+npm start
+Для портативной сборки используй официальный Electron для Windows x64, помести
+файлы desktop в resources/app и переименуй electron.exe в Volna.exe. Не распространяй
+default_app.asar. Сохрани лицензии Electron и Chromium.
+
+Android — каталог android. Скрипт android/build.sh запускается в Linux с Java 21.
+В каталог sdk рядом с каталогом android нужны Android Build Tools 35.0.0
+в sdk/android-15, платформа API 35 в sdk/android-35 и компилятор Eclipse ECJ 3.39
+в sdk/ecj.jar. Нужны zip и openssl. Скрипт создаёт свой ключ подписи при первом запуске.
+Не публикуй signing.p12 и pass. Сборка с новым ключом не обновляет APK с другой подписью.

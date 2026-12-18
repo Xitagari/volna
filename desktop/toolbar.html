@@ -1,0 +1,4 @@
+<!doctype html><meta charset="utf-8"><style>*{font:14px Arial;box-sizing:border-box}body{display:flex;align-items:center;margin:0;height:62px;background:#17171b;color:white;gap:12px;padding:0 12px}button{background:#323238;border:0;color:white;border-radius:20px;cursor:pointer;padding:10px 14px}b{margin-right:auto;color:#c4c4ca;font-size:13px}#add{background:#ffa478;color:#18181b;font-weight:bold}</style>
+<button onclick="desktop.action('back')">←</button><b id=message>Открой трек по названию или нажми на него правой кнопкой.</b>
+<button id=add onclick="desktop.action('add')">＋ В Волну</button><button onclick="desktop.action('close')">Закрыть</button>
+<script>desktop.onSong(s=>message.textContent=s)</script>
