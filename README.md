@@ -6,10 +6,10 @@
 
 | Платформа | Файл | Как запустить |
 | --- | --- | --- |
-| Windows 11 x64 | [Скачать ZIP · 167 МБ](https://github.com/Xitagari/Volna/releases/download/v3.0.0/Volna-Windows11-x64.zip) | Распакуй архив целиком и открой `Volna.exe`. |
-| Android 8 и новее | [Скачать APK · 61 КБ](https://github.com/Xitagari/Volna/releases/download/v3.0.0/Volna-Android.apk) | Открой APK на телефоне. Нужен актуальный Android System WebView. |
+| Windows 11 x64 | [Скачать ZIP · 167 МБ](https://github.com/Xitagari/volna/releases/download/v3.0.0/Volna-Windows11-x64.zip) | Распакуй архив целиком и открой `Volna.exe`. |
+| Android 8 и новее | [Скачать APK · 61 КБ](https://github.com/Xitagari/volna/releases/download/v3.0.0/Volna-Android.apk) | Открой APK на телефоне. Нужен актуальный Android System WebView. |
 
-[Все релизы](https://github.com/Xitagari/Volna/releases) · [Инструкция](README.txt) · [Сборка из исходников](BUILD.txt)
+[Все релизы](https://github.com/Xitagari/volna/releases) · [Инструкция](README.txt) · [Сборка из исходников](BUILD.txt)
 
 Версия для Windows без цифровой подписи издателя. APK подписан локальным ключом. В разделе Releases доступны контрольные суммы SHA-256. Встроенный плеер проверен в Chromium и Electron под Linux. На устройствах Windows и Android сборки пока не тестировались.
 
