@@ -29,6 +29,14 @@ async function local(req){
    }
    return Response.json(results)
   }
+  if(url.pathname==='/ya/tracks'){
+   const ids=url.searchParams.get('ids')||''
+   if(!/^\d{1,15}(,\d{1,15}){0,49}$/.test(ids)||req.headers.get('X-Volna')!=='1')return new Response(null,{status:400})
+   return await net.fetch('https://api.music.yandex.net/tracks',{
+    method:'POST',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(12000),
+    headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'track-ids='+ids
+   })
+  }
   const link=new URL(url.searchParams.get('url'))
   if(url.pathname==='/import'&&/^music\.yandex\.(ru|com|kz|by)$/.test(link.host)){
    let p=link.pathname.replace(/\/$/,'')

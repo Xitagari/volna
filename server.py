@@ -129,6 +129,13 @@ class Player(BaseHTTPRequestHandler):
                 mime = 'text/html'
             elif u.path == '/import':
                 body = json.dumps(playlist(args['url'][0])).encode()
+            elif u.path == '/ya/tracks':
+                ids = args['ids'][0]
+                if self.headers.get('X-Volna') != '1' or not re.fullmatch(r'[0-9]{1,15}(,[0-9]{1,15}){0,49}', ids):
+                    return self.send_error(400)
+                req = Request('https://api.music.yandex.net/tracks', data=('track-ids=' + ids).encode())
+                with http.open(req, timeout=12) as result:
+                    body = result.read(4000000)
             elif u.path == '/sc/config':
                 body = json.dumps({'search': bool(CLIENT and SECRET)}).encode()
             elif u.path == '/sc/expand':

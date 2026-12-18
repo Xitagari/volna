@@ -51,6 +51,7 @@ public class MainActivity extends Activity {
     try{
      if("/index.html".equals(u.getPath()))return new WebResourceResponse("text/html","utf-8",getAssets().open("Volna.html"));
      if("/sc/find".equals(u.getPath()))return json(trackSearch(u.getQueryParameter("q")));
+     if("/ya/tracks".equals(u.getPath())&&r.getRequestHeaders().entrySet().stream().anyMatch(h->"X-Volna".equalsIgnoreCase(h.getKey())&&"1".equals(h.getValue())))return json(trackDetails(u.getQueryParameter("ids")));
      String link=u.getQueryParameter("url");
      if(link!=null&&"/import".equals(u.getPath()))return json(yandex(link));
      if(link!=null&&"/sc/expand".equals(u.getPath()))return json(expand(link));
@@ -112,6 +113,20 @@ public class MainActivity extends Activity {
     if(valid("https://soundcloud.com"+m.group(1)))results.put(new org.json.JSONArray().put(m.group(1)).put(m.group(2)));
    }
    return results.toString();
+  }finally{c.disconnect();}
+ }
+ String trackDetails(String ids)throws Exception{
+  if(ids==null||!ids.matches("[0-9]{1,15}(,[0-9]{1,15}){0,49}"))throw new IOException();
+  HttpURLConnection c=connect("https://api.music.yandex.net/tracks");
+  try{
+   c.setRequestMethod("POST");c.setDoOutput(true);
+   c.setRequestProperty("Content-Type","application/x-www-form-urlencoded");
+   try(OutputStream out=c.getOutputStream()){out.write(("track-ids="+ids).getBytes(StandardCharsets.UTF_8));}
+   try(InputStream in=c.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){
+    byte[] buf=new byte[8192];int n;
+    while((n=in.read(buf))!=-1){if(out.size()+n>4000000)throw new IOException();out.write(buf,0,n);}
+    return out.toString("UTF-8");
+   }
   }finally{c.disconnect();}
  }
  String yandex(String link)throws Exception{
