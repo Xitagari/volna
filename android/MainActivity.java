@@ -219,7 +219,7 @@ public class MainActivity extends Activity {
   if(!Intent.ACTION_SEND.equals(i.getAction()))return;
   String s=i.getStringExtra(Intent.EXTRA_TEXT);
   if(s==null)return;
-  Matcher m=Pattern.compile("https://((www[.]|m[.]|on[.])?soundcloud[.]com|soundcloud[.]app[.]goo[.]gl)/[^\\s]+").matcher(s);
+  Matcher m=Pattern.compile("https://((www[.]|m[.]|on[.])?soundcloud[.]com|soundcloud[.]app[.]goo[.]gl|(www[.])?audius[.]co)/[^\\s]+").matcher(s);
   if(m.find()){closeSite();pending=m.group();deliver();}
  }
  void deliver(){

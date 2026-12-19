@@ -83,7 +83,7 @@ function from(e,w){return w&&!w.isDestroyed()&&e.sender===w.webContents&&e.sende
 function lock(w){
  w.webContents.on('will-navigate',e=>e.preventDefault())
  w.webContents.setWindowOpenHandler(({url})=>{
-  if(sc(url)||/^https:\/\/music\.yandex\.ru\/track\/\d+$/.test(url))shell.openExternal(url)
+  if(sc(url)||/^https:\/\/audius\.co\/[\w.-]+\/[^/?#\s]+$/.test(url)||/^https:\/\/music\.yandex\.ru\/track\/\d+$/.test(url))shell.openExternal(url)
   return {action:'deny'}
  })
 }

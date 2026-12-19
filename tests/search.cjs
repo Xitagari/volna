@@ -7,7 +7,7 @@ const html=fs.readFileSync(path.join(__dirname,'../Volna.html'),'utf8')
 assert.equal(html,fs.readFileSync(path.join(__dirname,'../desktop/Volna.html'),'utf8'))
 const core=html.slice(html.indexOf('const normalizeName='),html.indexOf('const isImported='))
 const search=html.slice(html.indexOf('function similarity('),html.indexOf('let searchDelay'))
-const context={record:t=>t.muted?{muted:true}:{},genre:()=>''}
+const context={sourceMode:'sc',supportedSearch:true,record:t=>t.muted?{muted:true}:{},genre:()=>''}
 vm.runInNewContext(core+search,context)
 const {bestVersion,rankForQuery}=context
 const song=(artist,title,extra={})=>({artist,title,sc:{artist,title,url:'https://soundcloud.com/'+artist+'/song',...extra}})
@@ -133,6 +133,50 @@ async function fallback(){
  const transliterated=await context.versionsFor(ru,'Кино Группа крови',()=>true)
  assert.equal(bestVersion(ru,transliterated)?.title,'Gruppa krovi')
 
+
+ // An unavailable service must not prevent a match from the other catalog.
+ const sameRelease=vm.runInNewContext(urlHelpers+';sameRelease',context)
+ const item={id:'AbC3q',title:'Faded',user:{name:'Alan Walker',handle:'alan'},
+  duration:212,permalink:'/alan/faded',is_streamable:true,is_stream_gated:false,
+  access:{stream:true},isrc:'NOG841549010'}
+ const au=context.fromAudius(item)
+ assert.equal(au.au.duration,212000)
+ assert.equal(au.au.url,'https://audius.co/alan/faded')
+ assert.equal(context.allowed(au,'au'),true)
+ assert.equal(context.allowed(au,'sc'),false)
+ assert.equal(context.allowed(correct,'au'),false)
+ assert.equal(context.allowed({file:true},'local'),true)
+ assert.equal(context.catalogIds('local').length,0)
+ assert.equal(sameRelease(au,faded),false)
+ assert.equal(sameRelease(au,context.fromAudius(item)),true)
+ for(const override of [{access:{stream:false}},{is_stream_gated:true},{is_streamable:false},
+   {is_unlisted:true},{is_available:false},{permalink:'//example.net/song'},{id:'12/other'}]){
+  assert.equal(context.fromAudius({...item,...override}),null)
+ }
+ assert.equal(context.audiusLink('https://audius.co/alan/faded?x=1'),au.au.url)
+ assert.equal(context.audiusLink('https://audius.co.example.org/alan/faded'),'')
+ assert.equal(context.audioLink('http://example.org/song.mp3'),'')
+ assert.equal(context.audioLink('https://example.org/song.mp3?x=1'),'https://example.org/song.mp3?x=1')
+ let auCalls=0,scCalls=0
+ context.findSC=async()=>{scCalls++;throw Error('offline')}
+ context.fetch=async (url,options)=>{
+  assert.ok(url.startsWith('https://api.audius.co/v1/tracks/search?'))
+  assert.equal(options.credentials,'omit')
+  auCalls++
+  return {ok:true,json:async()=>({data:[item,{...item,is_stream_gated:true}]})}
+ }
+ const find=mode=>context.versionsFor(ya,'Alan Walker Faded',()=>true,false,mode)
+ const only=await find('au')
+ assert.equal(bestVersion(ya,only).au.id,item.id)
+ assert.equal(scCalls,0)
+ assert.equal(auCalls,1)
+ assert.equal(bestVersion(ya,await find('all')).au.id,item.id)
+ assert.equal(scCalls,1)
+ assert.equal(auCalls,2)
+ context.fetch=async()=>{throw Error('offline')}
+ context.findSC=async()=>[second]
+ assert.equal(bestVersion(ya,await find('all')).sc.url,second.sc.url)
+ await assert.rejects(find('au'),/Сервисы не ответили/)
  console.log('Matching and search tests passed.')
 }
 fallback().catch(err=>{console.error(err);process.exitCode=1})

@@ -735,6 +735,27 @@ button.hot,button.hot:hover,#importButton{background:#a568f6;color:white}
 #box #scInput:focus{outline:2px solid #ba8df1;outline-offset:1px}
 #results .result a{display:grid;place-items:center}
 #results .result a svg{width:15px;height:15px}
+/* One catalog switch for the search, recommendations and automatic import. */
+#searchBox{padding-right:7px;gap:10px}
+#sourcePick{position:relative;display:flex;flex:none;align-items:center;gap:6px;margin:0;font-size:13px;line-height:1.3;color:#e0cafe;background:#bd99ff16;border:1px solid #d5baff12;padding:7px 10px;border-radius:10px;cursor:pointer;letter-spacing:0}
+#sourcePick:hover{background:#bd99ff24}
+#sourcePick:focus-within{outline:2px solid #d6adff}
+#sourcePick select{position:absolute;inset:0;height:100%;width:100%;opacity:0;cursor:pointer}
+#sourcePick option,#versionSource option{color:#f3eef9;background:#241e32}
+#sourceLabel{font-size:13px;font-weight:550;white-space:nowrap;line-height:1.2}
+#catalogLine{display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:14px;color:#c7c0d0;margin:6px 0 14px}
+#versionSource{border-radius:11px;padding:8px 11px;background:#ffffff0b;border:1px solid #ffffff21;color:#ead6ff;font:inherit;cursor:pointer}
+#results .matchReason{line-height:1.4}
+.card .srcTag{position:absolute;left:8px;bottom:8px;color:#f5eefc;border-radius:8px;padding:4px 7px;font:550 11px/1.15 Arial,sans-serif;background:#14121dd9;letter-spacing:0;pointer-events:none}
+#sourcePick .sourceGlobe{color:#d5a5ff}
+#cards .artbox,#list.gallery .artbox{position:relative}
+#list article .service{font-size:12px;flex-shrink:0}
+#cards .emptySources{grid-column:span 4;color:#c1b6cf;font-size:15px;line-height:1.45}
+#now .srcName{font-style:normal;color:#d9b8ff}
+@media(max-width:1020px){#sourcePick{padding:7px;gap:4px}#sourcePick .sourceGlobe{display:none}#searchBox{gap:7px}}
+@media(max-width:570px){#sourceLabel{font-size:12px}#searchBox{padding:0 6px 0 10px;gap:5px}#sourcePick{padding:7px 6px}#searchBox #q{font-size:13px}#cards .emptySources{grid-column:span 2}}
+@media(max-width:405px){#searchBox button{display:none}#searchBox #q{font-size:12px}#sourceLabel{font-size:11px}#sourcePick{padding:6px 5px}}
+@media(max-width:680px){#now .srcName{display:none}}
 </style>
 <div class="ambient" aria-hidden="true"><img id=backgroundArt alt=""></div>
 <canvas id=art width=1600 height=460 hidden></canvas>
@@ -751,7 +772,15 @@ button.hot,button.hot:hover,#importButton{background:#a568f6;color:white}
   <button data-ic="left" title="Назад" onclick="travel(-1)" id=backBtn></button>
   <button data-ic="right" title="Вперёд" onclick="travel(1)" id=forwardBtn></button>
  </div>
- <form id=searchBox><button data-ic="search" title="Найти"></button><input id=q type=search placeholder="Трек или исполнитель" aria-label="Поиск музыки" autocomplete=off maxlength=200><kbd>Ctrl K</kbd></form>
+ <form id=searchBox><button data-ic="search" title="Найти"></button><input id=q type=search placeholder="Трек или исполнитель" aria-label="Поиск музыки" autocomplete=off maxlength=200><label id=sourcePick title="Источник музыки">
+ <svg class=sourceGlobe width=16 height=16 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width="1.7" aria-hidden=true><circle cx=12 cy=12 r=9/><ellipse cx=12 cy=12 rx=4 ry=9/><path d="M3 12h18"/></svg>
+ <span id=sourceLabel>Все</span>
+ <svg width=12 height=12 viewBox="0 0 12 12" fill=none stroke=currentColor stroke-width="1.5" aria-hidden=true><path d="m2 4 4 4 4-4"/></svg>
+ <select id=sourceSelect aria-label="Источник музыки">
+  <option value=all>Все источники</option><option value=au>Audius</option><option value=sc>SoundCloud</option><option value=local>Свои файлы</option>
+ </select>
+</label>
+</form>
  <div class=tools>
   <button id=importTop onclick="openFiles(mode===2)" data-ic="plus" title="Импорт музыки">Импорт</button>
   <button id=miniBtn title="Мини-плеер" data-ic="mini" hidden></button>
@@ -873,6 +902,11 @@ button.hot,button.hot:hover,#importButton{background:#a568f6;color:white}
 <button class=close aria-label="Закрыть" onclick="box.close()">×</button><h2 id=dialogTitle>Импорт музыки</h2>
 <div id=scPanel hidden>
 <p id=matchName hidden></p>
+<label id=catalogLine hidden>Где искать
+ <select id=versionSource aria-label="Где искать версию">
+  <option value=all>Все сервисы</option><option value=au>Audius</option><option value=sc>SoundCloud</option>
+ </select>
+</label>
 <form id=scForm>
 <label for=scInput id=scLabel>Ссылка на трек или плейлист</label>
 <input type=text id=scInput placeholder="https://soundcloud.com/…" autocomplete=off required>
@@ -893,14 +927,14 @@ button.hot,button.hot:hover,#importButton{background:#a568f6;color:white}
   <button id=localTab data-ic="library" onclick="selectImport('files')">Свои файлы</button>
  </div>
  <div id=onlinePane>
-  <label for=src>Яндекс Музыка · трек, плейлист или «Мне нравится»</label>
-  <textarea id=src rows=3 placeholder="Вставь ссылку из «Поделиться» или список песен"></textarea>
+  <label for=src>Ссылка или список треков</label>
+  <textarea id=src rows=3 placeholder="Ссылка из Яндекса, Audius, SoundCloud, ссылка на аудиофайл или список песен"></textarea>
   <details class=importHelp><summary>Как перенести все лайки из Яндекса?</summary>
   <p>Открой «Коллекция» → «Мне нравится» → «…» → «Поделиться». Вставь сюда ссылку на открытый плейлист. Личная страница коллекции не подходит.</p>
   <p>Чтобы оставить плейлист закрытым, вставь список по одному треку на строку в формате «Исполнитель — Название» или JSON с названиями и исполнителями.</p></details>
   <label class=checkRow><input id=makeLikes type=checkbox>Добавить все треки в любимые</label>
-  <label class=checkRow><input id=autoVersions type=checkbox checked>Умный подбор на SoundCloud</label>
-  <small>Для подбора отправим названия и исполнителей в поиск SoundCloud. Спорные совпадения оставим на выбор.</small>
+  <label class=checkRow><input id=autoVersions type=checkbox checked><span id=autoLabel>Умный подбор</span></label>
+  <small>Для подбора отправим название и исполнителя в выбранные сервисы. Спорные совпадения оставим на выбор.</small>
   <button class="hot full" id=importButton onclick="importData()">Перенести</button>
   <button class=secondary onclick="openSC()">Добавить из SoundCloud →</button>
  </div>
@@ -941,14 +975,15 @@ const libraryReady=new Promise(resolve=>{
     if(t&&!tracks.some(s=>sameSC(s.sc,t.sc)))tracks.push({...t,discovery:true,seed:true})
    }
    recalc()
-   cur=plan[0]?.t||tracks.find(t=>can(t)&&!record(t).muted);render();resolve()
+   cur=plan[0]?.t||tracks.find(t=>can(t)&&allowed(t)&&!record(t).muted)
+   render();resolve();loadAudiusFeed()
   }
  }
 })
 function save(){
  persistTracks();render()
 }
-function can(t){return !!(t&&(t.sc||t.file||t.url||t.demo!=null))}
+function can(t){return !!(t&&(t.sc||t.au||t.file||t.url||t.demo!=null))}
 function info(el,t){
  el.textContent=t?.title||'Выбери трек'
  const s=document.createElement('small')
@@ -956,10 +991,10 @@ function info(el,t){
  el.title=[t?.artist,t?.title].filter(Boolean).join(' — ')
  el.append(s)
 }
-function paint(el,t,big=false){
- const img=t?.sc?.image
+function paint(el,t,big=false,source=sourceMode){
+ const img=allowed(t,source)&&recording(t)?.image
  el.onerror=img?()=>{el.onerror=null;el.src=pic}:null
- const url=img&&big?img.replace('-large.', '-t500x500.'):img
+ const url=img&&big&&t?.sc?img.replace('-large.', '-t500x500.'):img
  if(url&&el.getAttribute('src')===url)return
  if(img)el.onerror=()=>{el.onerror=()=>{el.onerror=null;el.src=pic};el.src=img}
  el.src=url||pic
@@ -987,10 +1022,12 @@ function add(items,match=null,favor=false){
  for(const item of items){
   let old=match||(item.ya&&byYa.get(item.ya))||byName.get(key(item))
   if(!match&&item.ya&&old?.ya&&item.ya!==old.ya)old=null
+  if(!match&&item.file&&recording(old))old=null
+  if(!match&&item.url)old=tracks.find(t=>t.url===item.url)||fresh.find(t=>t.url===item.url)
   // A name alone is not enough to merge a new import with a SoundCloud upload.
-  if(!match&&isImported(item)&&old?.sc&&!isImported(old))old=null
-  if(item.sc){
-   const existing=[...tracks,...fresh].find(t=>sameSC(t.sc,item.sc))
+  if(!match&&isImported(item)&&recording(old)&&!isImported(old))old=null
+  if(recording(item)){
+   const existing=[...tracks,...fresh].find(t=>sameRelease(t,item))
    if(match&&existing&&existing!==match){
     if(isImported(existing))throw Error('Эта версия уже привязана к другому треку из Яндекса.')
     match.like=match.like||existing.like
@@ -1001,10 +1038,11 @@ function add(items,match=null,favor=false){
      tracks=tracks.filter(t=>t!==existing)
     }
    }
+   if(match){if(item.au)delete match.sc;else delete match.au}
    if(!match)old=existing||(old&&isImported(old)&&!can(old)?old:null)
   }
   if(old){
-   for(const field of ['ya','yaList','yaDuration','yaArtist','yaArtists','yaIsrc','file','url','sc'])if(item[field])old[field]=item[field]
+   for(const field of ['ya','yaList','yaDuration','yaArtist','yaArtists','yaIsrc','file','url','sc','au'])if(item[field])old[field]=item[field]
   }else{old=item;fresh.push(item);byName.set(key(item),item)}
   if(old.ya)byYa.set(old.ya,old)
   if(match){
@@ -1018,15 +1056,17 @@ function add(items,match=null,favor=false){
   if(record(old).muted)logFor(old).muted=false
   added.push(old)
  }
- tracks=[...new Set(added.concat(tracks))];storePrefs();recalc();if(!active)queue=[];q.value='';mode=match?2:items.every(t=>t.sc)?3:4
- if(!active)cur=added.find(can)||cur
+ tracks=[...new Set(added.concat(tracks))];storePrefs();recalc();if(!active)queue=[];q.value='';mode=match?2:items.every(t=>recording(t))?3:4
+ if(!active)cur=added.find(t=>can(t)&&allowed(t))||cur
  save()
  msg.textContent='Обработано треков — '+items.length+'. Новых — '+fresh.length+'. Доступно в плеере из импорта — '+added.filter(can).length
  return added
 }
 files.onchange=async()=>{
  await libraryReady
- if(files.files.length){add([...files.files].map(file=>{
+ if(files.files.length){
+  if(sourceMode!=='all'&&sourceMode!=='local')switchSource('local')
+  add([...files.files].map(file=>{
   const p=file.name.replace(/\.[^.]*$/,'').split(/\s+[-–—]\s+/)
   return {file,artist:p.length>1?p.shift():'Неизвестный исполнитель',title:p.join(' - ')}
  }));box.close();toast('Добавлено файлов · '+files.files.length)}
@@ -1040,11 +1080,68 @@ prefs.genre??=''
 prefs.log??={}
 prefs.seed??=47
 const storePrefs=()=>localStorage.setItem('wave3',JSON.stringify(prefs))
-const idOf=t=>t.sc?'sc:'+t.sc.url:t.ya||t.url||key(t)
+let sourceMode=['all','sc','au','local'].includes(prefs.source)?prefs.source:'all'
+const sourceLabels={all:'Все',sc:'SoundCloud',au:'Audius',local:'Файлы'}
+let fetchingFeed=false,feedError=false
+function sourceCaption(){
+ sourceSelect.value=sourceMode
+ sourceLabel.textContent=sourceLabels[sourceMode]
+ sourcePick.title='Источник музыки · '+sourceLabels[sourceMode]
+ q.placeholder=sourceMode==='all'?'Трек или исполнитель':sourceMode==='local'?'Поиск по файлам':'Поиск'
+}
+sourceCaption()
+sourceSelect.onchange=()=>switchSource(sourceSelect.value)
+function switchSource(value){
+ if(sourceMode===value)return
+ unavailableUntil=0
+ if(yaJob?.running)stopBatch()
+ sourceMode=prefs.source=value;storePrefs();sourceCaption()
+ clearQuery();setPanel('');menu(false)
+ if(active&&(!allowed(active)||retryingSession===playSession)){
+  resetPlayer();cur=null;clipFull.hidden=true
+ }
+ onDeck=[];queue=queue.filter(t=>allowed(t));upNext=upNext.filter(t=>allowed(t))
+ historyStack=historyStack.filter(t=>allowed(t))
+ if(preloadSlot&&!allowed(preloadSlot.t)){preloadSlot.host.remove();preloadSlot=null}
+ recalc()
+ if(!active){cur=plan[0]?.t||null;lastPosition=0;progressRatio=0}
+ render()
+ if(q.value.trim()&&!box.open)searchCloud(q.value,false)
+ loadAudiusFeed()
+}
+async function loadAudiusFeed(force=false){
+ if(fetchingFeed||!catalogIds(sourceMode).includes('au'))return
+ if(!force&&tracks.some(t=>t.auFeed)&&Date.now()-(prefs.auFetched||0)<3*3600000)return
+ fetchingFeed=true;feedError=false
+ try{
+  const fresh=(await audiusRequest('tracks/trending?limit=45')).filter(t=>t.au.duration>=45000&&t.au.duration<900000)
+  if(!fresh.length)throw Error()
+  if(!catalogIds(sourceMode).includes('au'))return
+  const keep=new Set([cur,active,...queue,...historyStack,...upNext,...online,...fresh.map(t=>t.au.id)])
+  tracks=tracks.filter(t=>!t.auFeed||!t.discovery||isImported(t)||t.like||record(t).last||record(t).muted||keep.has(t)||keep.has(t.au.id))
+  for(const item of fresh){
+   if(!tracks.some(t=>sameRelease(t,item)))tracks.push({...item,auFeed:true,discovery:true})
+  }
+  prefs.auFetched=Date.now();storePrefs();persistTracks()
+  recalc()
+  if(!cur&&!active)cur=plan[0]?.t
+ }catch{feedError=true}
+ finally{
+  fetchingFeed=false
+  if(!q.value&&!panel&&(mode===0||mode===3))render()
+ }
+}
+function sourceNotice(){
+ if(sourceMode==='local')return 'Добавь музыку через «Импорт → Свои файлы».'
+ if(sourceMode==='au'&&fetchingFeed)return 'Загружаем музыку Audius…'
+ if(sourceMode==='au'&&feedError)return 'Audius не ответил. Нажми «Обновить волну» или выбери другой источник.'
+ return 'Попробуй изменить настройки волны.'
+}
+const idOf=t=>t.au?'au:'+t.au.id:t.sc?'sc:'+t.sc.url:t.ya||t.url||key(t)
 const record=t=>prefs.log[idOf(t)]||{}
 const profile=t=>t.artist.trim().toLowerCase()
 function genre(t){
- const g=t.sc?.genre||t.genre||''
+ const g=recording(t)?.genre||t.genre||''
  for(const [re,s] of [[/chill|lo.?fi|jazz|ambient/i,'Чилл'],[/hip|rap|trap|phonk/i,'Хип-хоп'],[/pop|r&b|soul/i,'Поп и R&B'],[/metal|rock|alternative|punk/i,'Рок'],[/house|dance|edm|techno/i,'Танцевальная'],[/electro|wave|bass|dubstep/i,'Электроника']])if(re.test(g))return s
  return g?g.slice(0,32):''
 }
@@ -1064,14 +1161,14 @@ function noise(s){
 function recommend(){
  const artists=new Map(),genres=new Map(),seen=new Set(),recent=new Set()
  const put=(m,k,n)=>{if(k&&n)m.set(k,(m.get(k)||0)+n)}
- const all=tracks.filter(t=>can(t)&&t.demo==null)
+ const all=tracks.filter(t=>can(t)&&allowed(t)&&t.demo==null)
  for(const t of tracks){
   const n=scoreEvent(t)
   put(artists,profile(t),n);put(genres,genre(t),n)
   if(record(t).last||t.like)seen.add(profile(t))
  }
  all.filter(t=>record(t).last).sort((a,b)=>record(b).last-record(a).last).slice(0,10).forEach(t=>recent.add(idOf(t)))
- const options=(all.length?all:tracks.filter(can)).filter(t=>!record(t).muted&&(!prefs.unseen||!record(t).last)&&(!prefs.noLikes||!t.like)&&(!prefs.genre||genre(t)===prefs.genre))
+ const options=(all.length?all:tracks.filter(t=>can(t)&&allowed(t))).filter(t=>!record(t).muted&&(!prefs.unseen||!record(t).last)&&(!prefs.noLikes||!t.like)&&(!prefs.genre||genre(t)===prefs.genre))
  const scored=options.map(t=>{
   const r=record(t),g=genre(t),a=profile(t),m=prefs.mix
   const affinity=Math.tanh((artists.get(a)||0)/6)
@@ -1089,7 +1186,8 @@ function recommend(){
  while(scored.length&&picked.length<45){
   let k=0,best=-Infinity
   scored.forEach((v,i)=>{
-   const s=v.score-(aCount.get(v.a)||0)*1.85-(gCount.get(v.g)||0)*.35-(blocked.has(v.a)?18:0)-(v.g&&v.g===picked.at(-1)?.g?1.8:0)-(active&&v.a===profile(active)&&!picked.length?6:0)
+   const repeatedSource=sourceMode==='all'&&recording(v.t)&&picked.length&&sourceOf(picked.at(-1).t)===sourceOf(v.t)
+   const s=v.score-(repeatedSource?1.8:0)-(aCount.get(v.a)||0)*1.85-(gCount.get(v.g)||0)*.35-(blocked.has(v.a)?18:0)-(v.g&&v.g===picked.at(-1)?.g?1.8:0)-(active&&v.a===profile(active)&&!picked.length?6:0)
    if(s>best){k=i;best=s}
   })
   const v=scored.splice(k,1)[0]
@@ -1108,7 +1206,7 @@ function trackTime(s,ratio){
  const delta=s-(lastPosition??s)
  lastPosition=s
  if(delta>0&&delta<3)heard+=delta
- const duration=scDuration/1000||audio.duration||active.sc?.duration/1000
+ const duration=scDuration/1000||audio.duration||recording(active)?.duration/1000
  if(clipsOn&&!previewMoved&&duration>45){
   previewMoved=true
   const pos=Math.min(duration*.32,duration-33)
@@ -1134,21 +1232,26 @@ function onStart(t){
  started=credited=previewMoved=false;heard=0;lastPosition=null
  clipFull.hidden=!clipsOn
  if('mediaSession' in navigator){
-  navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.artist,artwork:t.sc?.image?[{src:t.sc.image}]:[]})
+  navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.artist,artwork:recording(t)?.image?[{src:recording(t).image}]:[]})
  }
 }
 function waveStart(short){
  failures=0
  wave=true;clipsOn=short;queue=[];onDeck=[];excluded.clear();upNext=upNext.filter(t=>pinned.has(t));shuffleOn=false
  recalc(!!active)
- if(!plan.length){toast('Выбери другой жанр или верни скрытые треки');settings();return}
+ if(!plan.length){
+  if(sourceMode==='local')return openFiles()
+  if(sourceMode==='au'&&feedError)return loadAudiusFeed(true)
+  toast(sourceNotice());return
+ }
  start(plan[0].t)
 }
 function pickSong(t,rows){
- if(!can(t))return chooseVersion(t)
+ if(!can(t)||!allowed(t))return chooseVersion(t)
  if(t===active)return toggle()
+ failures=0
  wave=mode===0&&!q.value.trim();clipsOn=false;excluded.clear();onDeck=[];upNext=upNext.filter(t=>pinned.has(t));shuffleOn=false
- queue=rows.filter(v=>can(v)&&!record(v).muted)
+ queue=rows.filter(v=>can(v)&&allowed(v)&&!record(v).muted)
  upNext=upNext.filter(x=>x!==t)
  start(t)
 }
@@ -1168,7 +1271,7 @@ function step(n,automatic=false){
   if(next){prefs.seed++;storePrefs();return start(next)}
   resetPlayer();clipFull.hidden=true;return toast('В этой подборке закончились треки')
  }
- if(!queue.length)queue=visible().filter(can)
+ if(!queue.length)queue=visible().filter(t=>can(t)&&allowed(t))
  queue=queue.filter(arrival)
  if(!queue.length||(queue.length===1&&queue[0]===cur&&excluded.size)){
   resetPlayer();render();return toast('Очередь пуста')
@@ -1181,7 +1284,7 @@ function upcoming(){
  const rest=wave||!active?[...onDeck,...plan.map(v=>v.t)]:queue.slice(i+1).concat(queue.slice(0,Math.max(0,i)))
  const seen=new Set(cur?[idOf(cur)]:[])
  return [...upNext,...rest].filter(t=>{
-  if(!arrival(t)||seen.has(idOf(t)))return false
+  if(!arrival(t)||wave&&skipSource(t)||seen.has(idOf(t)))return false
   seen.add(idOf(t));return true
  })
 }
@@ -1211,10 +1314,11 @@ function muteSong(t){
 function refresh(){
  onDeck=[];recalc(true)
  if(!active&&plan.length){cur=plan[0].t;lastPosition=0}
- render();cards.scrollLeft=0;const liked=tracks.filter(t=>t.like&&t.sc).sort((a,b)=>noise(idOf(a))-noise(idOf(b)));if(liked.length)expandArtist(liked[0])}
+ render();cards.scrollLeft=0;loadAudiusFeed();const liked=tracks.filter(t=>t.like&&t.sc&&allowed(t)).sort((a,b)=>noise(idOf(a))-noise(idOf(b)));if(liked.length)expandArtist(liked[0])}
 // Public artist feeds enrich the local pool. No listening history is sent to SoundCloud.
 let feedBusy=false
 async function expandArtist(t){
+ if(!allowed(t))return
  const author=t?.sc?.url.match(/^https:\/\/soundcloud\.com\/([\w-]+)\//)?.[1]
  if(!author||feedBusy||prefs.expand===false)return
  prefs.checked??={}
@@ -1232,7 +1336,7 @@ async function expandArtist(t){
    },2900))
    player.bind(events.ERROR,()=>{clearTimeout(limit);resolve([])})
   })
-  if(!t.like||prefs.expand===false)return
+  if(!t.like||prefs.expand===false||!allowed(t))return
   let n=0
   for(const s of data){
    if(!s?.title||!s.permalink_url||s.duration>900000||s.duration<45000)continue
@@ -1281,7 +1385,7 @@ function btn(ic,label,fn,cl='',show=false){
  x.onclick=e=>{e.stopPropagation();fn()}
  return x
 }
-const tabs=['Главная','Любимые','Яндекс','SoundCloud','Моя музыка','История','Скрытые','Очередь']
+const tabs=['Главная','Любимые','Яндекс','Онлайн','Моя музыка','История','Скрытые','Очередь']
 for(const n of [0,1,5,4,3,2,6]){
  if(n===4)links.append(el('label','','КОЛЛЕКЦИЯ'))
  const b=btn(['home','heart','music','cloud','library','clock','hide','queue'][n],tabs[n],()=>filterBy(n),'',true)
@@ -1307,14 +1411,14 @@ q.oninput=typeSearch
 function visible(){
  const s=q.value.toLowerCase().trim()
  if(s){
-  const local=rankForQuery(tracks,s)
+  const local=rankForQuery(tracks.filter(t=>allowed(t)),s)
   const combined=[...new Set([...local,...(onlineTerm.toLowerCase()===s?online:[])])]
   return rankForQuery(combined,s,true)
  }
  if(mode===0)return plan.map(v=>v.t)
  if(mode===7)return upcoming()
  if(mode===2&&yaSubset)return tracks.filter(pendingYa)
- const out=tracks.filter(t=>mode===6?record(t).muted:!record(t).muted&&[false,t.like,isImported(t),t.sc,!t.discovery||t.like,record(t).last][mode])
+ const out=tracks.filter(t=>mode===6?record(t).muted:!record(t).muted&&[false,t.like,isImported(t),recording(t)&&allowed(t),!t.discovery||t.like,record(t).last][mode])
  if(mode===5)out.sort((a,b)=>record(b).last-record(a).last)
  if(mode===3)out.sort((a,b)=>Number(!!a.discovery)-Number(!!b.discovery))
  return out
@@ -1389,18 +1493,20 @@ function songMenu(t){
  if(t!==cur&&matchMedia('(hover:none)').matches)item('heart',t.like?'Убрать из любимых':'В любимые',()=>rateSong(t))
  item('star',t.star?'Убрать суперлайк':'Суперлайк ×3',()=>rateSong(t,true))
  if(t.sc&&t===active&&liveSlot)item('cloud','Виджет SoundCloud',()=>showProvider(true))
- if(can(t)&&t!==active)item('queue','Слушать следующим',()=>promote(t))
+ if(can(t)&&allowed(t)&&t!==active)item('queue','Слушать следующим',()=>promote(t))
  if(panel!=='queue'&&upcoming().includes(t))item('queue','Убрать из очереди',()=>queueChange(t,'remove'))
  if(t.discovery)item('plus','Сохранить в мою музыку',()=>{remember(t);t.discovery=false;save();toast('Сохранено в «Моя музыка»')})
  if(t.sc){
   const author=t.sc.url.match(/^https:\/\/soundcloud\.com\/([\w-]+)\//)
-  if(author)item('cloud','Ещё от автора · '+t.sc.artist,()=>{openSC(null,'https://soundcloud.com/'+author[1]);scForm.requestSubmit()})
+  if(author&&allowed(t))item('cloud','Ещё от автора · '+t.sc.artist,()=>{openSC(null,'https://soundcloud.com/'+author[1]);scForm.requestSubmit()})
   sheetBody.append(externalLink(t.sc.url,'Открыть в SoundCloud ↗'))
  }
+ if(t.au)sheetBody.append(externalLink(t.au.url,'Открыть в Audius ↗'))
+ if(!isImported(t)&&can(t))item('search','Другие версии',()=>chooseVersion(t))
  if(isImported(t)){
   if(t.yaAuto&&t.yaReason)sheetBody.append(el('p','whyMatch','Умный подбор · '+t.yaReason))
   if(pendingYa(t)&&t.yaReview)sheetBody.append(el('p','whyMatch',t.yaReview))
-  item('search','Подобрать версию SoundCloud',()=>chooseVersion(t))
+  item('search','Подобрать версию',()=>chooseVersion(t))
   if(t.ya)sheetBody.append(externalLink(t.ya,'Открыть в Яндекс Музыке ↗'))
  }
  item('hide','Больше не предлагать',()=>muteSong(t))
@@ -1410,7 +1516,7 @@ function songMenu(t){
   else tracks=tracks.filter(x=>x!==t)
   t.like=t.star=false;pinned.delete(t)
   for(const a of [queue,upNext,historyStack])for(let i=a.length-1;i>=0;i--)if(a[i]===t)a.splice(i,1)
-  if(cur===t){resetPlayer();cur=tracks.find(x=>can(x)&&!record(x).muted);clipFull.hidden=true}
+  if(cur===t){resetPlayer();cur=tracks.find(x=>can(x)&&allowed(x)&&!record(x).muted);clipFull.hidden=true}
   recalc();save()
  })
 }
@@ -1420,16 +1526,16 @@ function drawRow(t,rows){
  name.classList.toggle('on',active===t);row.append(im,name)
  if(panel==='queue'&&wave)row.append(el('small','reason',plan.find(v=>v.t===t)?.reason))
  if(pendingYa(t)&&t.yaReview)row.append(el('small','reviewText',t.yaReview))
- if(!can(t)||(isImported(t)&&record(t).failure>Date.now()-900000))row.append(btn('search','Найти',()=>chooseVersion(t),'find',true))
- else if(t.sc){
+ if(!can(t)||!allowed(t)||(isImported(t)&&record(t).failure>Date.now()-900000))row.append(btn('search','Найти',()=>chooseVersion(t),'find',true))
+ else if(recording(t)){
   if(t.yaAuto){
    const label=el('small','autoVersion',t.yaReason==='Совпадает код ISRC'?'Совпал ISRC':'Подобрано')
    label.title=t.yaReason||'Автоматический подбор';row.append(label)
   }
-  row.append(externalLink(t.sc.url,'SoundCloud ↗'))
+  const service=externalLink(recording(t).url,sourceName(t)+' ↗');service.className='service';row.append(service)
  }
  else row.append(el('small','',t.file?'Файл':t.demo!=null?'Демо':'Аудио'))
- const s=Math.floor((t.sc?.duration||t.yaDuration)/1000)
+ const s=Math.floor((recording(t)?.duration||t.yaDuration)/1000)
  if(s)row.append(el('time','',Math.floor(s/60)+':'+String(s%60).padStart(2,'0')))
  if(record(t).muted)row.append(btn('refresh','Вернуть',()=>muteSong(t),'',true))
  else if(t!==cur){
@@ -1445,12 +1551,12 @@ let online=[],onlineTerm='',onlineBusy=false,onlineHint='',lookup=0
 let pinned=new Set(),excluded=new Set(),trail=[0],atPage=0
 let onDeck=[],preloadSlot=null,liveSlot=null,preloadTimer
 const supportedSearch=nativeApp||localServer
-const arrival=t=>t&&!record(t).muted&&!(record(t).failure>Date.now()-900000)&&!excluded.has(idOf(t))
+const arrival=t=>t&&allowed(t)&&!record(t).muted&&!(record(t).failure>Date.now()-900000)&&!excluded.has(idOf(t))
 function displayTime(n){
  n=Math.max(0,Math.floor(Number.isFinite(n)?n:0))
  return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')
 }
-function secondsTotal(){return scDuration/1000||audio.duration||cur?.sc?.duration/1000||0}
+function secondsTotal(){return scDuration/1000||audio.duration||recording(cur)?.duration/1000||0}
 let peakData=[],progressRatio=0,paintedRatio=-1,previousVolume=80,seekPreview=null
 const brush=signal.getContext('2d')
 function drawSignal(t,points){
@@ -1628,6 +1734,7 @@ function artCard(t,rows,large=false){
  const wrap=el('div','card'),b=el('button','artbox'),img=new Image(),title=el('span')
  img.loading='lazy';img.alt='';paint(img,t,true);info(title,t)
  b.append(img);b.title=t.title+' — '+t.artist
+ if(recording(t)&&sourceMode==='all')b.append(el('i','srcTag',sourceName(t)))
  const playIt=()=>pickSong(t,rows)
  b.onclick=playIt;title.onclick=playIt
  const vote=btn('heart',t.like?'Убрать лайк':'Нравится',()=>rateSong(t),'vote'+(t.like?' on':''))
@@ -1676,7 +1783,7 @@ function drawCenter(){
  heartBtn.title=cur?.like?'Убрать из любимых':'Нравится'
  heartBtn.setAttribute('aria-label',heartBtn.title)
  heartBtn.setAttribute('aria-pressed',String(!!cur?.like))
- provider.hidden=!cur?.sc
+ provider.hidden=!cur?.sc||!allowed(cur)
  updateButtons()
 }
 function drawHome(){
@@ -1690,12 +1797,17 @@ function drawHome(){
  if(cur&&plan.some(v=>v.t===cur))songs.push(cur)
  cards.replaceChildren()
  for(const t of songs.slice(0,24))cards.append(artCard(t,songs,true))
- if(!songs.length)cards.append(el('small','','Попробуй изменить настройки волны.'))
+ if(!songs.length)cards.append(el('small','emptySources',cur?'Сейчас в плеере единственный трек.':sourceNotice()))
+ artistShelf.hidden=!songs.length
+ if(!songs.length&&!cur){
+  waveBtn.textContent=sourceMode==='local'?'Добавить файлы':fetchingFeed?'Загрузка…':'Обновить волну'
+  waveBtn.onclick=()=>sourceMode==='local'?(openFiles(),selectImport('files')):sourceMode==='au'?loadAudiusFeed(true):settings()
+ }
  const artists=new Map()
  const featured=new Set(songs.slice(0,7).map(profile))
  for(const t of [...songs.slice(7),...tracks,...songs.slice(0,7)]){
   if(tracks.length>20&&artists.size<8&&featured.has(profile(t)))continue
-  if(t.artist&&!record(t).muted&&!artists.has(profile(t)))artists.set(profile(t),t)
+  if(allowed(t)&&t.artist&&!record(t).muted&&!artists.has(profile(t)))artists.set(profile(t),t)
   if(artists.size>=24)break
  }
  artistsRow.replaceChildren()
@@ -1727,7 +1839,9 @@ function changeView(){prefs.tiles=!prefs.tiles;storePrefs();render()}
 function render(){
  updateImportPanel()
  links.querySelectorAll('button').forEach(b=>b.classList.toggle('on',!panel&&!q.value&&Number(b.dataset.n)===mode))
- info(now,cur);paint(cover,cur);heartBtn.hidden=moreNow.hidden=!cur
+ info(now,cur);paint(cover,cur)
+ if(recording(cur))now.querySelector('small').append(el('i','srcName',' · '+sourceName(cur)))
+ heartBtn.hidden=moreNow.hidden=!cur
  home.hidden=!!panel||mode!==0||!!q.value.trim()
  libraryPage.hidden=!home.hidden||panel==='lyrics'||panel==='art'
  document.body.classList.toggle('front',!home.hidden)
@@ -1745,14 +1859,14 @@ function render(){
  if(term){
   if(onlineHint)searchExtra.append(el('small','',onlineHint))
   if(isSC(term))searchExtra.append(btn('cloud','Открыть ссылку',()=>searchCloud(term),'',true))
-  else if(!supportedSearch)searchExtra.append(btn('cloud','Искать в SoundCloud',()=>searchCloud(term),'',true))
-  if(nativeApp&&onlineTerm===term&&!onlineBusy&&!online.length)searchExtra.append(btn('search','На сайте',()=>launchSearch(term),'',true))
+  else if(audiusLink(term)||audioLink(term))searchExtra.append(btn('plus','Добавить',()=>searchCloud(term),'',true))
+  if(sourceMode==='sc'&&nativeApp&&onlineTerm===term&&!onlineBusy&&!online.length)searchExtra.append(btn('search','На сайте',()=>launchSearch(term),'',true))
  }
  viewSwitch.hidden=inQueue||mode===6||!rows.length||!rows.every(can)
  const gallery=prefs.tiles!==false&&!viewSwitch.hidden&&rows.every(can)
  viewSwitch.innerHTML=icon(gallery?'lines':'grid')
  tracksEmpty.hidden=!!rows.length||!!term||mode===2&&!inQueue
- emptyText.textContent=['Нет треков для этих настроек','Нажми сердечко у понравившейся песни','Добавь плейлист через «Импорт»','Добавь трек из SoundCloud','Добавь свои файлы или сохрани трек','Здесь появятся прослушанные треки','Нет скрытых треков','Выбери «Слушать следующим» в меню трека'][inQueue?7:mode]
+ emptyText.textContent=['Нет треков для этих настроек','Нажми сердечко у понравившейся песни','Добавь плейлист через «Импорт»','Выбери онлайн-источник или найди трек через поиск','Добавь свои файлы или сохрани трек','Здесь появятся прослушанные треки','Нет скрытых треков','Выбери «Слушать следующим» в меню трека'][inQueue?7:mode]
  list.classList.toggle('gallery',gallery);list.replaceChildren()
  let drawn=0
  function more(){
@@ -1799,7 +1913,7 @@ async function findSC(term){
  return hits
 }
 async function coversFor(songs,session){
- const jobs=songs.filter(t=>t.remote&&!t.sc.image)
+ const jobs=songs.filter(t=>t.remote&&t.sc&&!t.sc.image)
  async function worker(){
   while(jobs.length&&session===lookup){
    const t=jobs.shift()
@@ -1820,6 +1934,26 @@ async function coversFor(songs,session){
  }
  await Promise.all([worker(),worker(),worker()])
 }
+async function searchSCVariants(s,session){
+ let result=await findSC(s)
+ const corrected=stripCredits(s)
+ if(session!==lookup)return []
+ if(!result.length&&corrected.length>=3&&corrected!==s)result=await findSC(corrected)
+ if(!result.length&&session===lookup){
+  const suggestion=rankForQuery(tracks.filter(t=>t.sc),s)[0]
+  const retry=suggestion&&(suggestion.artist+' '+suggestion.title).slice(0,200)
+  if(retry&&fold(retry)!==fold(s))result=await findSC(retry)
+  if(!result.length&&!suggestion){
+   const words=fold(s).split(' ').filter(x=>x.length>=4)
+   for(const word of new Set([words[0],words.at(-1)])){
+    if(session!==lookup||!word||word===fold(s))break
+    result=rankForQuery(await findSC(word),s)
+    if(result.length)break
+   }
+  }
+ }
+ return result
+}
 async function searchCloud(query,manual=true){
  clearTimeout(searchDelay)
  const s=query.trim()
@@ -1830,38 +1964,34 @@ async function searchCloud(query,manual=true){
   q.value='';clearQuery();openFiles(false);src.value=s;importHint();return
  }
  if(isSC(s))return window.receiveLink(s)
- if(!supportedSearch){openSC(null,s);scForm.requestSubmit();return}
- const session=++lookup
- online=[];onlineTerm=s;onlineBusy=true;onlineHint='Ищем в SoundCloud…';render()
- try{
-  let result=await findSC(s)
-  if(session!==lookup)return
-  const corrected=stripCredits(s)
-  if(!result.length&&corrected.length>=3&&corrected!==s)result=await findSC(corrected)
-  if(!result.length&&session===lookup){
-   const suggestion=rankForQuery(tracks,s)[0]
-   const retry=suggestion&&(suggestion.artist+' '+suggestion.title).slice(0,200)
-   if(retry&&fold(retry)!==fold(s))result=await findSC(retry)
-   if(!result.length&&!suggestion){
-    // If the whole phrase failed, search one distinctive word and keep close matches.
-    const words=fold(s).split(' ').filter(x=>x.length>=4)
-    for(const word of new Set([words[0],words.at(-1)])){
-     if(session!==lookup||!word||word===fold(s))break
-     result=rankForQuery(await findSC(word),s)
-     if(result.length)break
-    }
+ if(audiusLink(s)||audioLink(s)){openFiles(false);src.value=s;importHint();return}
+ const ids=catalogIds(sourceMode)
+ if(!ids.length){render();return}
+ const session=++lookup,byService={},failed=[],pending=new Set(ids)
+ online=[];onlineTerm=s;onlineBusy=true;onlineHint='Поиск…';render()
+ // Each catalog updates the results independently. A slow service cannot block the other.
+ await Promise.all(ids.map(async id=>{
+  try{
+   const found=id==='au'?await findAU(s):await searchSCVariants(s,session)
+   if(session!==lookup)return
+   byService[id]=found.map(t=>{
+    const existing=tracks.find(x=>sameRelease(x,t))
+    if(existing)return existing
+    t.remote=true;t.discovery=true;return t
+   }).filter(t=>!record(t).muted)
+   if(id==='sc')coversFor(byService.sc,session)
+  }catch{failed.push(sourceLabels[id])}
+  finally{
+   if(session===lookup){
+    pending.delete(id)
+    online=interleave(byService.sc,byService.au)
+    onlineBusy=!!pending.size
+    onlineHint=onlineBusy?'Ещё ищем в '+sourceLabels[[...pending][0]]+'…':failed.length?
+     'Нет ответа от '+failed.join(' и '):online.length?'':'В выбранных сервисах ничего не найдено.'
+    render()
    }
   }
-  if(session!==lookup)return
-  online=result.map(t=>{
-   const existing=tracks.find(x=>sameSC(x.sc,t.sc))
-   if(existing)return existing
-   t.remote=true;t.discovery=true;return t
-  })
-  onlineHint=online.length?'':'В SoundCloud ничего не найдено.'
-  coversFor(online,session)
- }catch(e){if(session===lookup)onlineHint='Не удалось получить результаты SoundCloud. Можно вставить ссылку.'}
- finally{if(session===lookup){onlineBusy=false;render()}}
+ }))
 }
 function soundPanel(){if(liveSlot)showProvider();else if(cur?.sc){start(cur);showProvider(true)}else openSC()}
 function launchSearch(s){
@@ -1903,7 +2033,7 @@ window.addEventListener('keydown',e=>{
   e.preventDefault();if(focusMode)focusPlayer(false);q.focus();q.select();return
  }
  if(e.key==='Escape'&&!volumeBox.hidden){volumeOpen(false);return}
- if(box.open||sheet.open||e.target.matches('input,textarea')||e.ctrlKey||e.altKey||e.metaKey)return
+ if(box.open||sheet.open||e.target.matches('input,textarea,select')||e.ctrlKey||e.altKey||e.metaKey)return
  if(e.key===' '&&!e.repeat&&!e.target.matches('button:focus-visible')){e.preventDefault();toggle()}
  if(e.key==='/'){e.preventDefault();if(focusMode)focusPlayer(false);q.focus()}
  if(e.key==='ArrowRight')step(1)
@@ -1980,13 +2110,14 @@ async function mountWidget(host,url){
 }
 function syncForm(){
  const val=scInput.value.trim()
- const isLink=isSC(val)||/^https?:/i.test(val)
+ const isLink=isSC(val)||!!audiusLink(val)||/^https?:/i.test(val)
  scLabel.textContent=targetTrack?'Ссылка на трек или поисковый запрос':'Ссылка на трек, плейлист или поисковый запрос'
  scAdd.textContent=(!val||isLink)?(targetTrack?'Привязать трек':'Добавить в коллекцию'):(apiSearch?'Найти треки':'Найти на SoundCloud ↗')
  hint.textContent=(!val||isLink)?'Подойдут открытые ссылки SoundCloud. Музыка играет через официальный виджет, для неё нужен интернет.':apiSearch?'Выбери нужную запись из результатов поиска.':'Поиск откроется на сайте SoundCloud. Скопируй ссылку на трек и вставь её сюда вместо запроса.'
- if(supportedSearch&&val&&!isLink){
-  scAdd.textContent=targetTrack?'Найти':'Найти в SoundCloud'
-  hint.textContent='Результаты появятся в плеере. Можно также вставить ссылку на трек, плейлист или профиль.'
+ if(audiusLink(val)||!val&&targetTrack)hint.textContent='Подойдёт ссылка на открытый трек Audius или SoundCloud.'
+ if((supportedSearch||catalogIds(versionSource.value).length)&&val&&!isLink){
+  scAdd.textContent='Найти'
+  hint.textContent='Результаты появятся в плеере.'
  }
 }
 function cancelImport(){
@@ -1998,11 +2129,14 @@ function cancelImport(){
 box.onclose=()=>{if(!box.open)cancelImport()}
 function openSC(t=null,initial=''){
  cancelImport();targetTrack=t
- filePanel.hidden=true;scPanel.hidden=false
- dialogTitle.textContent=t?'Подбор записи':'SoundCloud'
+ catalogLine.hidden=!t
+ versionSource.value=sourceMode==='local'?'all':sourceMode
+ versionSource.querySelector('[value=sc]').disabled=!supportedSearch
+  filePanel.hidden=true;scPanel.hidden=false
+ dialogTitle.textContent=t?'Подбор записи':audiusLink(initial)?'Audius':'SoundCloud'
  matchName.hidden=!t;matchName.replaceChildren()
  if(t){
-  const source='Яндекс Музыка'+(t.yaDuration?' · '+displayTime(t.yaDuration/1000):'')
+  const source=(isImported(t)?'Яндекс Музыка':sourceName(t))+(t.yaDuration?' · '+displayTime(t.yaDuration/1000):'')
   matchName.append(el('small','',source),t.artist+' — '+t.title)
  }
  examples.hidden=!!t
@@ -2018,14 +2152,19 @@ function openFiles(liked=false){
  dialogTitle.textContent='Импорт музыки'
  if(!box.open)box.showModal()
  likeChoice=false;src.dataset.liked=liked?'1':''
- autoVersions.disabled=!supportedSearch;autoVersions.checked=supportedSearch
+ autoVersions.disabled=!catalogIds(sourceMode).length;autoVersions.checked=!autoVersions.disabled
+ autoLabel.textContent='Умный подбор · '+(sourceMode==='all'?(supportedSearch?'SoundCloud и Audius':'Audius'):sourceMode==='local'?'выбери онлайн-источник':sourceLabels[sourceMode])
  selectImport('link',liked)
 }
 scInput.oninput=()=>{cancelImport();syncForm()}
 function example(slug){scInput.value='https://soundcloud.com/forss/'+slug;scForm.requestSubmit()}
 function chooseVersion(t){
  openSC(t)
- if(supportedSearch)scForm.requestSubmit()
+ if(catalogIds(versionSource.value).length)scForm.requestSubmit()
+}
+versionSource.onchange=()=>{
+ cancelImport()
+ if(targetTrack){scInput.value=targetTrack.artist+' '+targetTrack.title;syncForm();scForm.requestSubmit()}
 }
 function showResults(items,query){
  results.replaceChildren()
@@ -2038,24 +2177,24 @@ function showResults(items,query){
  const codes=new Set()
  for(const item of items){
   const row=el('div','result'),img=new Image(),name=el('span'),choose=el('button')
-  img.alt='';paint(img,item);info(name,item)
-  const link=externalLink(item.sc.url,' ↗');link.title='Открыть на SoundCloud'
-  link.setAttribute('aria-label','Открыть на SoundCloud · '+item.title)
-  choose.textContent=target?'Выбрать':'Добавить'
+  img.alt='';paint(img,item,false,target?versionSource.value:sourceMode);info(name,item)
+  const link=externalLink(recording(item).url,' ↗');link.title='Открыть · '+sourceName(item)
+  link.setAttribute('aria-label','Открыть · '+sourceName(item)+' · '+item.title)
+  choose.textContent=target?(isImported(target)?'Выбрать':'Слушать'):'Добавить'
   if(target){
-   const sc=item.sc,m=matchDetails(target,item)
+   const sc=recording(item),m=matchDetails({...target,yaDuration:target.yaDuration||recording(target)?.duration},item)
    const duration=sc.preview?sc.duration:sc.fullDuration||sc.duration
    const code=recordingCode(sc.isrc)
    const duplicate=code&&codes.has(code)&&m.accept
    if(m.accept&&code)codes.add(code)
-   const detail=duplicate?'Та же запись':m.reason
+   const detail=sourceName(item)+' · '+(duplicate?'Та же запись':m.reason)
    const line=name.querySelector('small'),profileName=uploader(sc)
    if(duration)line.append(' · '+displayTime(duration/1000))
-   if(profileName&&!best&&m.accept)line.append(' · @'+profileName)
+   if(profileName&&!best&&m.accept)line.append(' · @'+(sc.handle||profileName))
    name.append(el('small','matchReason',detail))
    row.classList.toggle('recommended',best===item)
-   if(sameSC(target.sc,sc)){choose.disabled=true;choose.textContent='Выбрано'}
-   else if(tracks.some(t=>t!==target&&isImported(t)&&sameSC(t.sc,sc))){
+   if(sameRelease(target,item)){choose.disabled=true;choose.textContent='Выбрано'}
+   else if(isImported(target)&&tracks.some(t=>t!==target&&isImported(t)&&sameRelease(t,item))){
     choose.disabled=true;choose.textContent='Занято'
     choose.title='Уже привязано к другой песне из Яндекса'
    }
@@ -2064,9 +2203,16 @@ function showResults(items,query){
   row.append(img,name,link,choose);results.append(row)
  }
  const external=externalLink('https://soundcloud.com/search/sounds?q='+encodeURIComponent(query),'Все результаты на SoundCloud ↗')
- results.append(external)
+ if(versionSource.value!=='au')results.append(external)
 }
 function finishCloud(items){
+ const candidate=items[0]
+ if(candidate&&!allowed(candidate))switchSource(sourceOf(candidate))
+ if(targetTrack&&!isImported(targetTrack)&&candidate){
+  const found=tracks.find(t=>sameRelease(t,candidate))||candidate
+  if(!tracks.includes(found)){found.remote=true;found.discovery=true}
+  box.close();pickSong(found,[found,...upcoming()]);return
+ }
  const added=add(items,targetTrack)
  box.close()
  if(added[0]){toast('В коллекции · '+added.length);window.scrollTo(0,0)}
@@ -2119,23 +2265,29 @@ scForm.onsubmit=async e=>{
  e.preventDefault()
  const val=scInput.value.trim()
  if(!val)return
- const query=!isSC(val)&&!/^https?:/i.test(val)
+ const query=!isSC(val)&&!audiusLink(val)&&!/^https?:/i.test(val)
  const externalURL='https://soundcloud.com/search/sounds?q='+encodeURIComponent(val)
- if(query&&!targetTrack&&supportedSearch){box.close();q.value=val;searchCloud(val);return}
- if(query&&!supportedSearch){window.open(externalURL,'_blank','noopener,noreferrer');scInput.select();return}
+ if(query&&!targetTrack&&catalogIds(sourceMode).length){box.close();q.value=val;searchCloud(val);return}
+ if(query&&!catalogIds(versionSource.value).length){window.open(externalURL,'_blank','noopener,noreferrer');scInput.select();return}
  cancelImport()
  const session=importSession
  scAdd.disabled=true;scInput.disabled=true
- msg.textContent=query&&targetTrack?'Сравниваем записи…':query?'Ищем треки…':'Получаем треки из SoundCloud…'
+ msg.textContent=query&&targetTrack?'Сравниваем записи…':query?'Ищем треки…':audiusLink(val)?'Получаем трек из Audius…':'Получаем треки из SoundCloud…'
  try{
   await libraryReady
   if(session!==importSession)return
   if(query){
-   const songs=targetTrack?await versionsFor(targetTrack,val,()=>session===importSession,val!==targetTrack.artist+' '+targetTrack.title):await findSC(val)
+   const songs=targetTrack?await versionsFor(targetTrack,val,()=>session===importSession,
+    val!==targetTrack.artist+' '+targetTrack.title,versionSource.value):await findSC(val)
    if(session!==importSession)return
    msg.textContent=songs.length?'':'Не нашлось доступных записей.'
    showResults(songs,val)
   }else{
+   if(audiusLink(val)){
+    const item=await linkedAudius(audiusLink(val))
+    if(session===importSession)finishCloud([item])
+    return
+   }
    const url=await resolveSC(val)
    if(session!==importSession)return
    const items=await readSounds(url,session)
@@ -2154,7 +2306,68 @@ function setPlaying(value){
 function progress(seconds,ratio){
  drawProgress(seconds,ratio);syncLyric(seconds);trackTime(seconds,ratio)
 }
+let retryingSession=-1,audioTimer,unavailableSource='',unavailableUntil=0
+function skipSource(t){
+ return sourceMode==='all'&&Date.now()<unavailableUntil&&sourceOf(t)===unavailableSource
+}
+function failedStream(t){
+ dock.hidden=false
+ notice.textContent=sourceName(t)+' · Запись недоступна. '
+ notice.prepend(btn('close','Закрыть сообщение',()=>{dock.hidden=true},'noticeClose'))
+ notice.append(btn('search','Другие версии',()=>chooseVersion(t),'',true))
+}
+async function recoverPlayback(song,session){
+ if(session!==playSession||retryingSession===session||!song)return
+ clearTimeout(audioTimer)
+ retryingSession=session
+ loadingSong=false;setPlaying(false)
+ logFor(song).failure=Date.now();storePrefs()
+ const source=sourceOf(song)
+ if(sourceMode==='all'&&recording(song)){
+  const alternative=source==='au'?'sc':'au'
+  const alive=()=>session===playSession&&song===active&&!playing&&sourceMode==='all'&&!requestedPause
+  if(wave){
+   // Move radio playback away from an unresponsive service, retaining all saved tracks.
+   const next=upcoming().find(t=>sourceOf(t)!==source)
+   if(next&&failures<3){
+    unavailableSource=source;unavailableUntil=Date.now()+120000;failures++
+    toast(sourceName(song)+' недоступен. Продолжаем в другом источнике.')
+    start(next);return
+   }
+  }else if(!heard&&catalogIds(alternative).length){
+   loadingSong=true;updateButtons()
+   toast('Проверяем запись в '+sourceLabels[alternative]+'…')
+   const target={...song,yaDuration:song.yaDuration||recording(song).duration,yaIsrc:song.yaIsrc||recording(song).isrc}
+   let done=false,timeout
+   const candidates=await Promise.race([
+    versionsFor(target,song.artist+' '+song.title,()=>!done&&alive(),false,alternative).catch(()=>[]),
+    new Promise(resolve=>{timeout=setTimeout(()=>resolve([]),7000)})
+   ])
+   done=true;clearTimeout(timeout)
+   if(!alive())return
+   loadingSong=false;updateButtons()
+   const found=bestVersion(target,candidates)
+   if(found){
+    const replacement=tracks.find(t=>sameRelease(t,found))||found
+    if(!tracks.includes(replacement)){replacement.remote=true;replacement.discovery=true}
+    queue=queue.map(t=>t===song?replacement:t)
+    toast('Нашли эту запись в '+sourceName(replacement))
+    start(replacement);return
+   }
+  }
+ }
+ if(session!==playSession||playing)return
+ if(wave&&failures<3&&upcoming().length){
+  failures++;toast('Трек недоступен. Включаем следующий.')
+  step(1,true);return
+ }
+ if(song.sc){
+  cloudNotice('Не удалось запустить запись.',song.sc.url)
+  if(liveSlot)showProvider(true)
+ }else failedStream(song)
+}
 function resetPlayer(){
+ clearTimeout(audioTimer);audio.onerror=null;audio.onplaying=null;requestedPause=false
  playSession++;active=null;widget=null;scDuration=0;seekPreview=null;seekHint.hidden=true
  audio.pause();audio.removeAttribute('src');audio.load()
  if(blobUrl){URL.revokeObjectURL(blobUrl);blobUrl=null}
@@ -2165,7 +2378,7 @@ function cloudNotice(text,url){
  dock.hidden=false
  notice.textContent=text+' '
  notice.prepend(btn('close','Закрыть сообщение',()=>{dock.hidden=true},'noticeClose'))
- if(active&&isImported(active)){
+ if(active&&recording(active)){
   const target=active
   notice.append(btn('search','Другая версия',()=>{showProvider(false);openSC(target);scForm.requestSubmit()},'',true))
  }
@@ -2187,7 +2400,7 @@ function prepareNext(){
  clearTimeout(preloadTimer)
  const next=active?upcoming()[0]:cur
  if(preloadSlot&&preloadSlot.t!==next){preloadSlot.host.remove();preloadSlot=null}
- if(preloadSlot||loadingSong||navigator.connection?.saveData||!cloudTrack(next)||prefs.preload===false)return
+ if(preloadSlot||loadingSong||skipSource(next)||navigator.connection?.saveData||!cloudTrack(next)||prefs.preload===false)return
  preloadTimer=setTimeout(()=>{preloadSlot=makeSlot(next)},active?650:180)
 }
 async function signalFromCloud(song,session,data){
@@ -2217,20 +2430,10 @@ async function startCloud(song,session){
  const slot=liveSlot,url=song.sc.url
  const unavailable=()=>{
   if(session!==playSession||progressed||requestedPause||waiting)return
-  waiting=true;loadingSong=false;setPlaying(false)
-  logFor(song).failure=Date.now();storePrefs()
-  if(!wave||failures>=3){
-   cloudNotice('Не удалось запустить запись. Выбери другую или нажми ▶ в виджете.',url)
-   showProvider(true)
-   return
-  }
-  cloudNotice('Запись недоступна. Включаем следующий трек…',url)
-  setTimeout(()=>{
-   if(session!==playSession||requestedPause||progressed)return
-   failures++;step(1,true)
-  },1300)
+  waiting=true
+  recoverPlayback(song,session)
  }
- const timer=setTimeout(unavailable,18000)
+ const timer=setTimeout(unavailable,sourceMode==='all'?9500:18000)
  const mounted=await slot.promise
  if(session!==playSession)return
  if(!mounted){clearTimeout(timer);return unavailable()}
@@ -2238,6 +2441,7 @@ async function startCloud(song,session){
  const bind=(event,callback)=>w.bind(event,data=>{if(session===playSession)callback(data)})
  bind(ev.PLAY,()=>{
   loadingSong=false;notice.textContent='';setPlaying(true)
+  if(unavailableSource==='sc')unavailableUntil=0
  })
  bind(ev.PAUSE,()=>{
   loadingSong=false;setPlaying(false)
@@ -2271,8 +2475,8 @@ async function startCloud(song,session){
  else bind(ev.READY,ready)
 }
 function start(t){
- if(!t)return openSC()
- if(!can(t))return openSC(t)
+ if(!t)return openFiles()
+ if(!can(t)||!allowed(t))return chooseVersion(t)
  pinned.delete(t);upNext=upNext.filter(x=>x!==t)
  remember(t)
  onStart(t);resetPlayer();cur=t;active=t
@@ -2284,19 +2488,36 @@ function start(t){
  if(wave)recalc()
  render()
  if(liveSlot)return startCloud(t,playSession)
- audio.src=(!t.file&&t.url)||(blobUrl=URL.createObjectURL(t.file||synth(t.demo)))
+ const session=playSession
+ audio.onerror=()=>{if(session===playSession&&audio.error)recoverPlayback(t,session)}
+ audio.onplaying=()=>{
+  if(session!==playSession)return
+  clearTimeout(audioTimer);failures=0;loadingSong=false
+  if(unavailableSource===sourceOf(t))unavailableUntil=0
+  setPlaying(true)
+ }
+ if(t.au||t.url){
+  loadingSong=true;updateButtons()
+  audioTimer=setTimeout(()=>{
+   if(session===playSession&&loadingSong){audio.pause();recoverPlayback(t,session)}
+  },14000)
+ }
+ audio.src=t.au?audiusStream(t.au.id):(!t.file&&t.url)||(blobUrl=URL.createObjectURL(t.file||synth(t.demo)))
  resumeTrack()
 }
 function resumeTrack(){
  const session=playSession
  audio.play().catch(e=>{
   if(session===playSession&&e.name!=='AbortError'){
-   dock.hidden=false;notice.textContent='Не удалось воспроизвести. Проверь ссылку и формат аудио.'
+   clearTimeout(audioTimer)
+   if(e.name==='NotAllowedError'){loadingSong=false;setPlaying(false);toast('Нажми ▶ для воспроизведения.')}
+   else recoverPlayback(active,session)
   }
  })
 }
 function toggle(){
  if(loadingSong){resetPlayer();render();return}
+ if(retryingSession===playSession&&active&&!playing)return start(active)
  if(!active){
   wave=!queue.length;clipsOn=wave&&!!prefs.clips
   if(!cur)return waveStart(!!prefs.clips)
@@ -2311,7 +2532,7 @@ function toggle(){
 }
 audio.onended=ended
 audio.onpause=()=>{if(audio.src&&!widget)setPlaying(false)}
-audio.onplay=()=>{if(audio.src&&!widget)setPlaying(true)}
+audio.onplay=()=>{if(audio.src&&!widget&&!loadingSong)setPlaying(true)}
 audio.ontimeupdate=()=>{if(audio.src&&!widget)progress(audio.currentTime,audio.currentTime/audio.duration)}
 // Normalize names for matching, keeping version words such as "live" or "remix".
 const normalizeName=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/ё/g,'е')
@@ -2341,7 +2562,7 @@ function yaSource(s){
 function importHint(){
  const s=src.value.trim(),likes=isLikesLink(s)
  if(!likeChoice)makeLikes.checked=likes||!!src.dataset.liked||/"kind"\s*:\s*"?3"?\s*[,}]/.test(s)
- importButton.textContent=yaTrackId(s)&&autoVersions.checked?'Подобрать трек':makeLikes.checked?'Перенести в любимые':'Перенести'
+ importButton.textContent=audiusLink(s)||audioLink(s)?'Добавить трек':yaTrackId(s)&&autoVersions.checked?'Подобрать трек':makeLikes.checked?'Перенести в любимые':'Перенести'
 }
 function selectImport(tab,liked=false){
  const local=tab==='files'
@@ -2411,6 +2632,84 @@ function similarity(a,b){
  }
  return 1-prev[b.length]/longest
 }
+// Service identities are separate. A matching title is not a shared track ID.
+const recording=t=>t?.au||t?.sc
+const sourceOf=t=>t?.file||t?.demo!=null?'local':t?.url?'link':t?.au?'au':t?.sc?'sc':''
+const sourceName=t=>({au:'Audius',sc:'SoundCloud',local:'На устройстве',link:'Аудио'})[sourceOf(t)]||'Яндекс'
+const sameRelease=(a,b)=>a?.au||b?.au?!!(a?.au&&b?.au&&a.au.id===b.au.id):sameSC(a?.sc,b?.sc)
+function allowed(t,source=sourceMode){
+ const kind=sourceOf(t)
+ return source==='all'||kind===source
+}
+function catalogIds(source){
+ if(source==='local')return []
+ return ['sc','au'].filter(id=>(source==='all'||source===id)&&(id!=='sc'||supportedSearch))
+}
+const audiusAPI='https://api.audius.co/v1/'
+function fromAudius(item){
+ if(!item||item.is_delete||item.is_unlisted||item.is_scheduled_release||item.is_stream_gated||
+    item.is_available===false||item.is_streamable!==true||item.access?.stream===false||item.stream_conditions)return null
+ const id=String(item.id||''),user=item.user||{},path=item.permalink
+ if(!/^[A-Za-z0-9]{2,40}$/.test(id)||typeof path!=='string'||!/^\/[\w.-]+\/[^/\s?#\\]+$/u.test(path))return null
+ const title=String(item.title||'').trim().slice(0,320),artist=String(user.name||user.handle||'').trim().slice(0,200)
+ const duration=Math.round(Number(item.duration)*1000)
+ if(!title||!artist||!Number.isFinite(duration)||duration<=0)return null
+ const art=String(item.artwork?.['480x480']||item.artwork?.['150x150']||'')
+ const image=/^https:\/\/[\w.-]+\/content\/[\w-]+\/(?:480x480|150x150)\.(?:png|webp|jpg)$/i.test(art)?art:null
+ return {title,artist,au:{id,title,artist,url:'https://audius.co'+path,
+  handle:String(user.handle||''),image,duration,genre:String(item.genre||'').slice(0,60),isrc:recordingCode(item.isrc)}}
+}
+const audiusStream=id=>audiusAPI+'tracks/'+encodeURIComponent(id)+'/stream?app_name=Volna'
+async function audiusRequest(endpoint){
+ const res=await fetch(audiusAPI+endpoint+(endpoint.includes('?')?'&':'?')+'app_name=Volna',{
+  credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(8500)})
+ if(!res.ok)throw Error('Audius недоступен')
+ const data=(await res.json()).data
+ if(!data)throw Error('Нет записи в Audius')
+ return (Array.isArray(data)?data:[data]).map(fromAudius).filter(Boolean)
+}
+async function findAU(term){
+ return audiusRequest('tracks/search?query='+encodeURIComponent(term.trim().slice(0,200))+'&limit=16')
+}
+function audiusLink(value){
+ const u=asURL(value)
+ if(!u||u.protocol!=='https:'||!['audius.co','www.audius.co'].includes(u.hostname))return ''
+ const path=u.pathname.replace(/\/$/,'')
+ return /^\/[\w.-]+\/[^/\s?#\\]+$/u.test(path)?'https://audius.co'+path:''
+}
+async function linkedAudius(link){
+ const list=await audiusRequest('resolve?url='+encodeURIComponent(link))
+ if(!list.length)throw Error('Нет открытой записи по этой ссылке Audius.')
+ return list[0]
+}
+function interleave(a=[],b=[]){
+ const rows=[]
+ for(let i=0;i<Math.max(a.length,b.length);i++){
+  if(a[i])rows.push(a[i])
+  if(b[i])rows.push(b[i])
+ }
+ return rows
+}
+async function lookupVersions(term,source,offline){
+ const ids=catalogIds(source).filter(id=>!offline.has(id))
+ if(!ids.length)throw Error('Нет доступных источников')
+ const found=await Promise.allSettled(ids.map(id=>id==='au'?findAU(term):findSC(term)))
+ for(let i=0;i<ids.length;i++)if(found[i].status==='rejected')offline.add(ids[i])
+ if(found.every(r=>r.status==='rejected'))throw Error('Сервисы не ответили')
+ return interleave(...found.map(r=>r.value||[]))
+}
+function audioLink(value){
+ const u=asURL(value)
+ if(!u||u.protocol!=='https:'||!/\.(mp3|m4a|ogg|opus|wav|flac|aac|webm)$/i.test(u.pathname))return ''
+ return u.href
+}
+function directSong(url){
+ const u=new URL(url)
+ let filename=u.pathname.split('/').pop()
+ try{filename=decodeURIComponent(filename)}catch{}
+ const parts=filename.replace(/\.[^.]+$/,'').split(/\s+[-–—]\s+/)
+ return {artist:parts.length>1?parts.shift():u.hostname,title:parts.join(' - ')||'Аудио',url}
+}
 const stripCredits=s=>String(s||'').replace(/\s*[(\[]?\s*(?:\bfeat(?:uring)?\b|\bft\b|\bprod(?:uced by)?\b|при уч\.)[\s\S]*$/i,'')
  .replace(/\s*[(\[]?\s*(?:official(?:\s+(?:music|video|audio|visualizer))*(?:\s*4k)?|lyrics?(?:\s+video)?|audio|visualizer|текст песни|премьера (?:клипа|трека)(?:\s+\d+)?)\s*[)\]]?\s*$/i,'').trim()
 const fold=s=>normalizeName(String(s||'').replace(/[ёЁ]/g,'е').normalize('NFD').replace(/([a-z])\p{M}+/giu,'$1').normalize('NFC'))
@@ -2452,6 +2751,7 @@ function songScore(a,b){
 // Never use profile history to make an ineligible candidate eligible.
 const knownSources=new WeakMap()
 function uploader(sc){
+ if(sc?.handle)return 'au:'+sc.handle.toLowerCase()
  return sc?.url?.match(/^https:\/\/soundcloud\.com\/([\w-]+)\//i)?.[1]?.toLowerCase()||''
 }
 function rememberArtistSource(target,library){
@@ -2460,17 +2760,17 @@ function rememberArtistSource(target,library){
  if(!artist||artist===latin('Неизвестный исполнитель'))return
  const sources=new Set()
  for(const song of library){
-  if(!song.yaManual||song===target||!song.sc||record(song).muted)continue
+  if(!song.yaManual||song===target||!recording(song)||record(song).muted)continue
   if(latin(song.yaArtist||song.artist)!==artist)continue
-  const source=uploader(song.sc)
+  const source=uploader(recording(song))
   if(source&&matchDetails(song,song).accept)sources.add(source)
  }
  if(sources.size===1)knownSources.set(target,[...sources][0])
 }
 function matchDetails(target,hit){
  const skip={score:0,accept:false,reason:'Запись недоступна'}
- if(!hit?.sc||record(hit).muted||record(hit).failure>Date.now()-900000)return skip
- const sc=hit.sc,full=sc.title||hit.title,name=cleanLabel(full),base=cleanLabel(target.title)
+ if(!recording(hit)||record(hit).muted||record(hit).failure>Date.now()-900000)return skip
+ const sc=recording(hit),full=sc.title||hit.title,name=cleanLabel(full),base=cleanLabel(target.title)
  const a=recordingCode(target.yaIsrc),b=recordingCode(sc.isrc)
  const sameCode=!!a&&a===b,conflict=!!a&&!!b&&a!==b
  const duration=Number(sc.fullDuration||sc.duration)||0
@@ -2532,15 +2832,15 @@ function rankedMatches(t,candidates){
 function bestVersion(t,candidates){
  const ranked=rankedMatches(t,candidates).filter(v=>v.accept)
  if(!ranked.length)return null
- const first=ranked[0],code=recordingCode(first.x.sc.isrc)
+ const first=ranked[0],code=recordingCode(recording(first.x).isrc)
  // Several uploads of the same recording count as one choice.
- const rival=ranked.slice(1).find(v=>!code||recordingCode(v.x.sc.isrc)!==code)
+ const rival=ranked.slice(1).find(v=>!code||recordingCode(recording(v.x).isrc)!==code)
  if(rival&&first.score-rival.score<3.5)return null
  return first.x
 }
 function mergeCandidates(a,b){
  const map=new Map()
- for(const x of [...a,...b])if(!map.has(x.sc.url))map.set(x.sc.url,x)
+ for(const x of [...a,...b])if(!map.has(recording(x).url))map.set(recording(x).url,x)
  return [...map.values()]
 }
 // Look up only the leading candidates. All requests go to public track pages.
@@ -2567,6 +2867,7 @@ async function soundInfo(url){
  return data
 }
 async function inspectCandidate(hit){
+ if(!hit.sc)return hit
  const data=await soundInfo(hit.sc.url)
  if(!data)return hit
  const sc={...hit.sc}
@@ -2598,19 +2899,20 @@ function queryVariants(t,query){
  }
  return [...queries.values()].slice(0,4)
 }
-async function versionsFor(t,query,alive,custom=false){
+async function versionsFor(t,query,alive,custom=false,source=sourceMode){
+ const offline=new Set()
  if(typeof tracks!=='undefined')rememberArtistSource(t,tracks)
  let pool=[],budget=4,answered=false,lastError
  const seen=new Set()
  for(const term of custom?[query.slice(0,200)]:queryVariants(t,query)){
   if(!alive())return []
   let hits
-  try{hits=await findSC(term);answered=true}
+  try{hits=await lookupVersions(term,source,offline);answered=true}
   catch(e){lastError=e;break}
   if(!alive())return []
   pool=mergeCandidates(pool,hits)
   const ranked=rankedMatches(t,pool)
-  const inspect=ranked.filter(v=>!seen.has(v.x.sc.url)&&(v.score>=36||t.yaIsrc||v===ranked[0]))
+  const inspect=ranked.filter(v=>v.x.sc&&!seen.has(v.x.sc.url)&&(v.score>=36||t.yaIsrc||v===ranked[0]))
    .slice(0,Math.min(3,budget))
   for(const {x} of inspect)seen.add(x.sc.url)
   budget-=inspect.length
@@ -2625,16 +2927,16 @@ async function versionsFor(t,query,alive,custom=false){
  if(!answered&&lastError)throw lastError
  // When the first choices were eliminated by metadata, verify their replacement.
  const winner=bestVersion(t,pool)
- if(winner&&!seen.has(winner.sc.url)&&alive()){
+ if(winner?.sc&&!seen.has(winner.sc.url)&&alive()){
   const checked=await inspectCandidate(winner)
   if(!alive())return []
   pool=mergeCandidates([checked],pool)
  }
- return rankedMatches(t,pool).filter(v=>!v.x.sc.blocked).map(v=>v.x)
+ return rankedMatches(t,pool).filter(v=>!recording(v.x).blocked).map(v=>v.x)
 }
 const indexCache=new WeakMap()
 function indexTrack(t){
- const raw=[t.artist,t.title,t.sc?.artist,t.sc?.title,genre(t)].join(' ')
+ const raw=[t.artist,t.title,recording(t)?.artist,recording(t)?.title,genre(t)].join(' ')
  let data=indexCache.get(t)
  if(data?.raw===raw)return data
  const flat=fold(raw)
@@ -2671,7 +2973,7 @@ let searchDelay
 function typeSearch(){
  setPanel('');clearQuery();render();window.scrollTo(0,0)
  const term=q.value.trim()
- if(term.length>=3&&supportedSearch&&!isSC(term)&&!/^music\.yandex\./i.test(term)&&!/^https?:/i.test(term)){
+ if(term.length>=3&&catalogIds(sourceMode).length&&!isSC(term)&&!/^music\.yandex\./i.test(term)&&!/^https?:/i.test(term)){
   searchDelay=setTimeout(()=>searchCloud(term,false),600)
  }
 }
@@ -2688,7 +2990,7 @@ function updateImportPanel(){
  yaMeter.hidden=!all.length
  yaMeter.max=work?yaJob.items.length:all.length||1
  yaMeter.value=work?yaJob.done:matched
- yaRun.hidden=!work&&(!missing||!supportedSearch)
+ yaRun.hidden=!work&&(!missing||!catalogIds(sourceMode).length)
  yaRun.textContent=work?'Приостановить':yaJob?.paused?'Продолжить подбор':'Умный подбор'
  yaAllLike.hidden=!all.some(t=>!t.like)
  unresolved.hidden=!all.length||(!missing&&!yaSubset)
@@ -2717,19 +3019,21 @@ function runOrPause(){
 }
 function installVersion(t,found){
  if(!found||!pendingYa(t)||!tracks.includes(t))return false
- const known=tracks.find(x=>x!==t&&sameSC(x.sc,found.sc))
+ const known=tracks.find(x=>x!==t&&sameRelease(x,found))
  if(known){
   // Keep the live player, play history and ratings when a match is already in the library.
   if(isImported(known)||known.file||known.url||record(known).muted)return false
   if(known.myLyrics&&t.myLyrics&&t.myLyrics!==known.myLyrics)return false
   for(const key of ['ya','yaList','yaDuration','yaArtist','yaArtists','yaIsrc','myLyrics','like','star'])if(t[key])known[key]=t[key]
-  known.sc={...known.sc,...found.sc}
+  if(found.au)known.au={...known.au,...found.au}
+  else known.sc={...known.sc,...found.sc}
   known.discovery=false;known.yaAuto=true
   known.yaReason=matchDetails(t,found).reason
   tracks=tracks.filter(x=>x!==known).map(x=>x===t?known:x)
   return known
  }
- t.sc={...found.sc}
+ if(found.au)t.au={...found.au}
+ else t.sc={...found.sc}
  t.yaAuto=true
  t.yaReason=matchDetails(t,found).reason
  return t
@@ -2742,7 +3046,7 @@ function refreshMatchedRow(t){
  }
 }
 async function startBatch(items,offer=false){
- if(!supportedSearch)return toast('Открой приложение или запусти server.py для подбора.')
+ if(!catalogIds(sourceMode).length)return toast('Выбери онлайн-источник рядом с поиском.')
  if(yaJob?.running)stopBatch()
  const remaining=[...new Set(items.filter(pendingYa))]
  if(!remaining.length){yaJob=null;updateImportPanel();return}
@@ -2757,7 +3061,7 @@ async function startBatch(items,offer=false){
    const results=await versionsFor(t,t.artist+' '+t.title,()=>yaJob===job&&job.running)
    if(yaJob!==job||!job.running)return
    found=bestVersion(t,results)
-   if(found&&!found.sc.image&&!tracks.includes(found)){
+   if(found?.sc&&!found.sc.image&&!tracks.includes(found)){
     await fetchArtwork(found)
     found=bestVersion(t,results)
    }
@@ -2774,7 +3078,7 @@ async function startBatch(items,offer=false){
    if(yaJob!==job||!job.running)return
    if(pendingYa(t))t.yaReview='Ошибка поиска'
    if(++failed>=3){
-    stopBatch();transferNote='SoundCloud не отвечает. Продолжи подбор позже.';updateImportPanel();return
+    stopBatch();transferNote='Сервисы не ответили. Продолжи подбор позже.';updateImportPanel();return
    }
   }
   if(yaJob!==job||!job.running)return
@@ -2827,13 +3131,22 @@ async function fillDetails(rows,session){
 async function importData(){
  const s=src.value.trim()
  if(!s){msg.textContent='Вставь ссылку или список песен.';src.focus();return}
- if(isSC(s)){src.value='';openSC(null,s);scForm.requestSubmit();return}
+ if(isSC(s)){if(!catalogIds(sourceMode).includes('sc'))switchSource('sc');src.value='';openSC(null,s);scForm.requestSubmit();return}
  const session=importSession,liked=makeLikes.checked,auto=autoVersions.checked
  try{
   await libraryReady
   if(session!==importSession)return
   let data
   importButton.disabled=true;msg.textContent='Загружаем плейлист…'
+  const auLink=audiusLink(s),direct=audioLink(s)
+  if(auLink||direct){
+   msg.textContent='Открываем запись…'
+   const incoming=auLink?await linkedAudius(auLink):directSong(direct)
+   if(session!==importSession)return
+   if(!allowed(incoming))switchSource(incoming.au?'au':'all')
+   const added=add([incoming],null,liked)
+   box.close();src.value='';filterBy(4);toast('В коллекции · '+added[0].title);return
+  }
   const yaLink=/^(?:https?:\/\/)?music\.yandex\./i.test(s)
   if(yaLink){
    if(!supportedSearch)throw Error('Для импорта по ссылке запусти приложение или server.py.')
@@ -2872,7 +3185,7 @@ async function importData(){
    importReport.textContent=missed?'Не хватает данных для '+missed+' треков. Проверь исходный список.':''
    filterBy(2)
    toast(transferNote)
-   if(auto&&supportedSearch)startBatch(added,!!yaTrackId(s))
+   if(auto&&catalogIds(sourceMode).length)startBatch(added,!!yaTrackId(s))
   }else toast('Добавлено · '+added.length)
  }catch(e){if(session===importSession)msg.textContent=e instanceof SyntaxError?'Не удалось разобрать JSON. Проверь формат.':e.message}
  finally{if(session===importSession)importButton.disabled=false}
@@ -2959,7 +3272,7 @@ async function loadLyrics(t,force=false){
   if(!res.ok)throw Error()
   const songs=await res.json()
   if(session!==lyricGeneration||cur!==t)return
-  const duration=(t.sc?.duration||t.yaDuration)/1000||audio.duration||0
+  const duration=(recording(t)?.duration||t.yaDuration)/1000||audio.duration||0
   const diff=x=>duration?Math.abs(Number(x.duration||0)-duration):0
   const hits=songs.filter(x=>normalizeName(x.trackName)===normalizeName(name)&&
    compactName(x.artistName)===compactName(artist)&&(x.syncedLyrics||x.plainLyrics))
