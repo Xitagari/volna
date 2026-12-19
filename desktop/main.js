@@ -11,7 +11,9 @@ async function desktopCatalog(req,url){
  if(req.method!=='GET'||req.headers.get('X-Volna')!=='1')return new Response(null,{status:403})
  const kind=url.searchParams.get('kind'),id=url.searchParams.get('id')||'',q=(url.searchParams.get('q')||'').trim()
  let route
- if((kind==='catalog'||kind==='tracks')&&q&&q.length<=200){
+ if(kind==='vibe'&&q&&q.length<=200){
+  route='/search/vibe?limit=48&q='+encodeURIComponent(q)
+ }else if((kind==='catalog'||kind==='tracks')&&q&&q.length<=200){
   route=(kind==='catalog'?'/search/db/tracks':'/tracks')+'?limit=20&page=0&q='+encodeURIComponent(q)
  }else if((kind==='stream'||kind==='related')&&/^[1-9]\d{0,14}$/.test(id)){
   route='/tracks/'+encodeURIComponent('soundcloud:tracks:'+id)+(kind==='stream'?'/stream?quality=sq':'/related?limit=20&page=0')
@@ -46,7 +48,7 @@ async function local(req){
   if(url.pathname==='/sc/desktop')return await desktopCatalog(req,url)
   if(url.pathname==='/sc/meta'){
    const part=url.searchParams.get('path')||''
-   if(req.headers.get('X-Volna')!=='1'||!/^\/[\w-]{1,120}\/[\w-]{1,255}$/.test(part))return new Response(null,{status:400})
+   if(req.headers.get('X-Volna')!=='1'||!/^\/[\w-]{1,120}\/(?:sets\/)?[\w-]{1,255}$/.test(part))return new Response(null,{status:400})
    const link='https://soundcloud.com'+part
    const response=await net.fetch(link,{credentials:'omit',redirect:'error',signal:AbortSignal.timeout(7000)})
    if(!response.ok)return new Response(null,{status:502})
@@ -58,11 +60,11 @@ async function local(req){
    }
    const page=Buffer.concat(buffers).toString('utf8')
    const source=/window\.__sc_hydration\s*=\s*(\[[\s\S]*?\])\s*;?\s*<\/script>/.exec(page)
-   const obj=source&&JSON.parse(source[1]).find(x=>x.hydratable==='sound')?.data
+   const obj=source&&JSON.parse(source[1]).find(x=>x.hydratable===(part.split('/').length===4?'playlist':'sound'))?.data
    if(!obj||obj.permalink_url!==link||obj.sharing!=='public')return Response.json({})
    const p=obj.publisher_metadata||{}
    return Response.json({
-    id:obj.id,title:obj.title,artist:obj.user?.username,credit:p.artist,isrc:p.isrc,
+    album:obj.is_album,count:obj.track_count,id:obj.id,title:obj.title,artist:obj.user?.username,credit:p.artist,isrc:p.isrc,
     duration:obj.duration,fullDuration:obj.full_duration,image:obj.artwork_url,
     policy:obj.policy,embed:obj.embeddable_by,streamable:obj.streamable
    })
@@ -70,14 +72,17 @@ async function local(req){
   if(url.pathname==='/sc/find'){
    const query=(url.searchParams.get('q')||'').trim()
    if(!query||query.length>200)return new Response(null,{status:400})
-   const response=await net.fetch('https://soundcloud.com/search/sounds?q='+encodeURIComponent(query),
+   const kind=url.searchParams.get('kind')||'sounds'
+   if(!['sounds','sets','people'].includes(kind))return new Response(null,{status:400})
+   const response=await net.fetch('https://soundcloud.com/search/'+kind+'?q='+encodeURIComponent(query),
      {credentials:'omit',redirect:'error',signal:AbortSignal.timeout(12000)})
    if(!response.ok)return new Response(null,{status:502})
    const html=await response.text()
    const results=[]
-   const pattern=/<h2>\s*<a href="(\/[\w-]+\/[\w-]+)"[^>]*>([^<]+)<\/a>/gi
+   const pattern=/<h2>\s*<a href="(\/[\w-]+(?:\/(?:sets\/)?[\w-]+)?)"[^>]*>([^<]+)<\/a>/gi
    for(const [,path,title] of html.matchAll(pattern)){
-    if(valid('https://soundcloud.com'+path))results.push([path,title.slice(0,320)])
+    if(kind==='people'?!/^\/[\w-]+$/.test(path):!valid('https://soundcloud.com'+path)||(kind==='sets')!==path.includes('/sets/'))continue
+    results.push([path,title.slice(0,320)])
     if(results.length>=20)break
    }
    return Response.json(results)

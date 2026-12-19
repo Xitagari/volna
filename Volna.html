@@ -756,6 +756,116 @@ button.hot,button.hot:hover,#importButton{background:#a568f6;color:white}
 @media(max-width:570px){#sourceLabel{font-size:12px}#searchBox{padding:0 6px 0 10px;gap:5px}#sourcePick{padding:7px 6px}#searchBox #q{font-size:13px}#cards .emptySources{grid-column:span 2}}
 @media(max-width:405px){#searchBox button{display:none}#searchBox #q{font-size:12px}#sourceLabel{font-size:11px}#sourcePick{padding:6px 5px}}
 @media(max-width:680px){#now .srcName{display:none}}
+/* Search shares the player and preserves the user's place in the library. */
+#q::-webkit-search-cancel-button{display:none}
+#searchBox #clearFind{display:inline-flex;align-items:center;justify-content:center;flex:none;width:29px;height:29px;border-radius:50%;color:#bbb3d1}
+#clearFind:hover,#finder .changeLayout:hover,#libraryMenu:hover{background:#ffffff12}
+#clearFind svg{width:16px;height:16px}
+#rail #links button{margin-bottom:5px}
+#playerBar .trackLeft #nowView,#playerBar .trackLeft #nowView:not(.on){width:auto;height:auto;background:none;border:0;border-radius:14px;padding:0;box-shadow:none}
+#playerBar .trackLeft #cover{cursor:pointer;transition:opacity .2s}
+#playerBar #nowView:hover #cover{opacity:.78}
+#libraryMenu{background:none;color:#b9b2ca;padding:8px;display:grid;place-items:center}
+#libraryPage.finding{padding-top:22px}
+#finder{color:#f7f5fc;margin-bottom:12px;min-width:0}
+#finder button{border:0;font:inherit;cursor:pointer;background:none;min-width:0;font-size:14px;font-weight:550;color:inherit}
+#finder button:focus-visible,#finder .keyPick,#list .keyPick{outline:2px solid #d59afe;outline-offset:-2px}
+#finder svg{width:17px;height:17px;flex-shrink:0}
+.modeLine,#findTools,#modes,#modes button,#kinds,#finder .groupHead,.recentRow,.pastChip,#finder button.pastQuery,#finder .moodChip,#finder .entityTile.compact,.performers{display:flex;align-items:center}
+.modeLine{justify-content:space-between;gap:12px;flex-wrap:wrap}
+#modes{background:#ffffff08;border:1px solid #ffffff0f;border-radius:28px;padding:4px;gap:2px}
+#finder #modes button{color:#bfb9d0;border-radius:24px;padding:0 17px;height:36px;font-size:14px;gap:8px;justify-content:center}
+#finder #modes [aria-pressed=true]{color:white;background:linear-gradient(115deg,#51406d,#493361);box-shadow:inset 0 0 0 1px #e1bcff22}
+#finder #modes [aria-pressed=true] svg{color:#d8afff}
+#findTools{gap:9px}
+#findTools #sourcePick{border-radius:24px;padding:9px 13px;color:#dcd4ed;background:#ffffff09;border:1px solid #ffffff10}
+#findTools #sourceLabel{font-size:13px;font-weight:500}
+#finder .changeLayout,#finder .returnSearch,#finder .forget{display:grid;place-items:center;height:36px;width:36px;border-radius:50%;color:#c3bcd4;padding:0}
+#finder .changeLayout{border:1px solid #ffffff14}
+#finder .groupHead{margin:30px 0 15px;gap:12px}
+#finder h2{font-size:21px;line-height:1.28;letter-spacing:-.4px;margin:0;overflow-wrap:anywhere}
+#finder .subtle{font-weight:500;color:#b6adc9;font-size:13px;padding:6px;margin-left:auto}
+#finder .subtle:hover,#finder #modes button:hover,#finder #kinds button:hover,#finder .forget:hover{color:white}
+.vibes,.recentRow{display:flex;gap:9px;flex-wrap:wrap}
+#finder .moodChip,.pastChip{border-radius:22px;background:#ffffff09;border:1px solid #ffffff0c;gap:9px;height:37px}
+#finder .moodChip{padding:0 16px;font-weight:500;color:#e3def2}
+#finder .moodChip::before{content:'';border-radius:50%;width:7px;height:7px;background:var(--swatch);box-shadow:0 0 13px var(--swatch)}
+#finder .moodChip:hover,.pastChip:hover,#finder .entityTile.compact:hover{background:#ffffff14}
+#finder .moodChip:hover{border-color:var(--swatch)}
+#finder .pastChip{max-width:100%;gap:0}
+#finder .pastQuery{gap:9px;padding:0 0 0 13px;color:#e7e4f2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:450}
+#finder .pastQuery svg,#finder .forget svg{color:#a099b4;width:14px;height:14px}
+#finder .forget{flex:none}
+.recents,.entityGrid{display:grid;gap:18px 16px;grid-template-columns:repeat(6,minmax(0,1fr))}
+#finder .recents .card .artbox{padding:0;width:100%}
+#finder .recents .card .vote,#finder .recents .card .cardMenu{background:#18142ac4}
+#kinds{gap:25px;border-bottom:1px solid #ffffff10;margin-top:18px}
+#finder #kinds button{border-radius:0;color:#a49eb7;padding:12px 0;position:relative;font-size:14px}
+#finder #kinds [aria-pressed=true]{color:#e6c6ff}
+#kinds [aria-pressed=true]::after{content:'';height:2px;background:#cc8bff;border-radius:2px;position:absolute;inset:auto 0 -1px}
+#findMessage{font-size:14px;color:#bbb3d1;padding:13px 0 1px}
+#findMessage:empty,#findTools:empty,#landing:empty,#searchHead:empty{display:none}
+#finder .openLink,#finder .lyricHit{border-radius:14px;color:#efdfff;background:#bd86ff15;display:flex;align-items:center;gap:9px;padding:12px}
+.performers{gap:10px;overflow-x:auto;scrollbar-width:none;padding-top:18px}
+#finder .entityTile{padding:0;text-align:left;overflow:hidden;display:block;min-width:0}
+.entityTile .entityArt{position:relative;background:linear-gradient(135deg,hsl(var(--tone) 55% 52%),hsl(calc(var(--tone) + 52) 46% 22%));border-radius:16px;aspect-ratio:1;display:grid;place-items:center;font-size:30px;color:white}
+.entityTile.artists .entityArt{border-radius:50%}
+.entityArt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+#finder .entityArt svg{height:30%;width:30%;opacity:.65}
+.entityTile .entityLabel,.entityTile small{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;margin-top:9px;font-size:14px}
+.entityTile small{color:#ada6bf;font-weight:400;font-size:13px;margin-top:4px}
+#finder .entityTile:hover .entityArt{filter:brightness(1.13)}
+#finder .entityTile.compact{gap:9px;width:auto;max-width:200px;background:#ffffff08;border:1px solid #ffffff09;padding:4px 14px 4px 4px;flex:none;border-radius:36px}
+#finder .compact .entityArt{width:32px;flex:none;font-size:15px}
+#finder .compact .entityLabel{margin:0;font-size:13px}
+.entityGrid{margin-top:24px}
+.finding #list:not(.gallery){margin-top:5px}
+.finding #list article{padding:8px 11px;gap:13px}
+.finding #list article img{height:48px;width:48px;border-radius:10px}
+.finding #list article .service{font-size:12px;color:#afa7c3}
+.finding #list article .service svg{display:none}
+.finding #list .moreResults{grid-column:1/-1;background:#ffffff0b;justify-self:center;margin:15px auto;padding:10px 22px}
+@media(max-width:1080px){.entityGrid,.recents{grid-template-columns:repeat(4,minmax(0,1fr))}.recents .card:nth-child(n+5){display:none}}
+@media(max-width:790px){
+ #libraryPage.finding{padding-top:14px}
+ #finder .groupHead{margin:23px 0 13px}#finder h2{font-size:19px}
+ #finder #modes button{font-size:13px;padding:0 12px;gap:6px;height:32px}
+ #finder #kinds{gap:18px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+ #finder #kinds button{font-size:13px;flex:none}
+ #findTools #sourcePick{padding:7px 10px}
+ #finder .changeLayout{width:31px;height:31px}
+ #finder .moodChip{font-size:13px;height:34px;padding:0 12px;gap:7px}
+ #finder .vibes{gap:7px}.finding #list article{padding:7px 1px;gap:9px}
+ .finding #list article img{height:43px;width:43px}
+}
+@media(max-width:570px){
+ #finder .modeLine{display:block;position:relative}
+ #modes{width:100%;justify-content:space-between}
+ #finder #modes button{flex:auto}
+ #findTools{margin:12px 0 0;justify-content:space-between}
+ #findTools:has(> [hidden]:only-child){display:none}
+ #finder .entityGrid,#finder .recents{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px 11px}
+ #finder .recents .card:nth-child(n+4){display:none}
+ #finder .entityTile .entityLabel{font-size:12px}
+ #finder .groupHead h2{font-size:18px}
+ #finder .entityTile small{font-size:11px}
+ #finder .pastQuery{font-size:13px}#finder .subtle{font-size:12px}
+ #finder .groupHead{margin-top:21px}
+ .performers{padding-top:13px;gap:7px}
+ #finder #kinds{gap:0;justify-content:space-between}
+ .finding #list article a.service{display:none}
+}
+@media(max-width:390px){
+ #finder #modes button{padding:0 7px;font-size:12px;gap:5px}
+ #finder #kinds button{font-size:12px}
+ #finder #modes svg{width:14px;height:14px}
+}
+#searchBox #clearFind{order:6}
+#finder .modeLine{min-height:44px}
+.finding #list article:focus-visible{outline:2px solid #cf97fb}
+#finder .groupHead .returnSearch{flex-shrink:0;background:#ffffff0b}
+#finder .entityArt{overflow:hidden}
+
 </style>
 <div class="ambient" aria-hidden="true"><img id=backgroundArt alt=""></div>
 <canvas id=art width=1600 height=460 hidden></canvas>
@@ -763,7 +873,7 @@ button.hot,button.hot:hover,#importButton{background:#a568f6;color:white}
 <div id=rail>
  <div id=brand role=img aria-label="Волна"><svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="white" stroke-width="3.3" stroke-linecap="round"><path d="M4 14v5M10 9v14M16 4v24M22 11v11M28 14v4"/></svg><span id=brandName>Волна</span></div>
  <nav id=links></nav>
- <div id=railBottom><button onclick="report();menu(false)" data-ic="chart" title="Статистика" aria-label="Статистика">Статистика</button></div>
+
 </div>
 <main>
 <header>
@@ -772,7 +882,7 @@ button.hot,button.hot:hover,#importButton{background:#a568f6;color:white}
   <button data-ic="left" title="Назад" onclick="travel(-1)" id=backBtn></button>
   <button data-ic="right" title="Вперёд" onclick="travel(1)" id=forwardBtn></button>
  </div>
- <form id=searchBox><button data-ic="search" title="Найти"></button><input id=q type=search placeholder="Трек или исполнитель" aria-label="Поиск музыки" autocomplete=off maxlength=200><label id=sourcePick title="Источник музыки">
+ <form id=searchBox><button data-ic="search" title="Найти"></button><input id=q type=search placeholder="Трек или исполнитель" aria-label="Поиск музыки" autocomplete=off maxlength=200><button type=button id=clearFind data-ic="close" title="Закрыть поиск" hidden></button><label id=sourcePick title="Источник музыки">
  <svg class=sourceGlobe width=16 height=16 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width="1.7" aria-hidden=true><circle cx=12 cy=12 r=9/><ellipse cx=12 cy=12 rx=4 ry=9/><path d="M3 12h18"/></svg>
  <span id=sourceLabel>Все</span>
  <svg width=12 height=12 viewBox="0 0 12 12" fill=none stroke=currentColor stroke-width="1.5" aria-hidden=true><path d="m2 4 4 4 4-4"/></svg>
@@ -783,7 +893,7 @@ button.hot,button.hot:hover,#importButton{background:#a568f6;color:white}
 </form>
  <div class=tools>
   <button id=importTop onclick="openFiles(mode===2)" data-ic="plus" title="Импорт музыки">Импорт</button>
-  <button id=miniBtn title="Мини-плеер" data-ic="mini" hidden></button>
+
  </div>
 </header>
 <div id=home>
@@ -831,7 +941,22 @@ button.hot,button.hot:hover,#importButton{background:#a568f6;color:white}
  </section>
 </div>
 <div id=libraryPage hidden>
- <div class=headline><h2 id=heading></h2><small id=count></small><button id=viewSwitch title="Изменить вид" onclick="changeView()" data-ic="grid"></button></div>
+ <div id=finder aria-label="Поиск музыки" hidden>
+  <div class=modeLine>
+   <div id=modes role=group aria-label="Режим поиска">
+    <button data-ic="dbicon" data-find="catalog" title="Поиск по названию и исполнителю">Каталог</button>
+    <button data-ic="spark" data-find="vibe" title="Найти музыку под настроение">Вайб</button>
+    <button data-ic="cloud" data-find="cloud" title="Результаты в порядке SoundCloud">SoundCloud</button>
+   </div>
+   <div id=findTools></div>
+  </div>
+  <div id=landing></div>
+  <div id=kinds role=group aria-label="Тип результата" hidden></div>
+  <div id=searchHead></div>
+  <div id=findMessage role=status></div>
+ </div>
+
+ <div class=headline id=libTitle><h2 id=heading></h2><small id=count></small><button id=libraryMenu onclick="libraryTools()" title="Управление библиотекой" data-ic="more" hidden></button><button id=viewSwitch title="Изменить вид" onclick="changeView()" data-ic="grid"></button></div>
  <div id=yaPanel hidden>
   <div class=yaOverview><div class=yaCopy><strong id=yaSummary></strong><div id=yaDetail></div></div>
    </div>
@@ -843,7 +968,6 @@ button.hot,button.hot:hover,#importButton{background:#a568f6;color:white}
    <button id=unresolved onclick="yaSubset=!yaSubset;render()">Без версии</button>
   </div>
  </div>
- <div id=searchExtra hidden></div>
  <div id=list></div>
  <div id=tracksEmpty hidden><p id=emptyText></p></div>
 </div>
@@ -859,7 +983,7 @@ button.hot,button.hot:hover,#importButton{background:#a568f6;color:white}
 <div id=playerBar role=region aria-label="Плеер">
  <div class=transport>
   <div class=trackLeft>
-   <img id=cover alt="">
+   <button id=nowView title="Сейчас играет" onclick="panelView('art')"><img id=cover alt=""></button>
    <span id=now></span>
    <button id=heartBtn title="Нравится" data-ic="heart" onclick="if(cur)rateSong(cur)"></button>
    <button id=moreNow title="Меню трека" data-ic="more" onclick="songMenu(cur)"></button>
@@ -873,7 +997,6 @@ button.hot,button.hot:hover,#importButton{background:#a568f6;color:white}
   </div>
   <div class=trackTools>
    <button id=clipFull hidden>Целиком</button>
-   <button id=nowView title="Сейчас играет" data-ic="mix" onclick="panelView('art')"></button>
    <button id=lyricsBtn title="Текст песни" data-ic="mic" onclick="panelView('lyrics')"></button>
    <button id=queueBtn title="Очередь" data-ic="queue" onclick="panelView('queue')"></button>
    <div id=volumePanel>
@@ -915,11 +1038,7 @@ button.hot,button.hot:hover,#importButton{background:#a568f6;color:white}
 <p id=hint>Вставь публичную ссылку. Для прослушивания нужен интернет.</p>
 <div id=loader></div>
 <div id=results></div>
-<div id=examples>
-<small>Попробуй на примере</small>
-<button onclick="example('flickermood')">Трек · Flickermood</button><button onclick="example('sets/soulhack')">Плейлист · Soulhack</button>
-</div>
-<button class=secondary onclick="openFiles()">Из файлов, Яндекса или JSON →</button>
+
 </div>
 <div id=filePanel>
  <div class=importTabs>
@@ -936,7 +1055,7 @@ button.hot,button.hot:hover,#importButton{background:#a568f6;color:white}
   <label class=checkRow><input id=autoVersions type=checkbox checked><span id=autoLabel>Умный подбор</span></label>
   <small>Для подбора отправим название и исполнителя в выбранные сервисы. Спорные совпадения оставим на выбор.</small>
   <button class="hot full" id=importButton onclick="importData()">Перенести</button>
-  <button class=secondary onclick="openSC()">Добавить из SoundCloud →</button>
+
  </div>
  <div id=devicePane hidden>
   <label for=files>Аудиофайлы с устройства</label><input type=file multiple accept="audio/*" id=files>
@@ -992,7 +1111,7 @@ function info(el,t){
  el.append(s)
 }
 function paint(el,t,big=false,source=sourceMode){
- const img=allowed(t,source)&&recording(t)?.image
+ const img=(allowed(t,source)||isFinding()&&searchMode==='cloud'&&t?.sc)&&recording(t)?.image
  el.onerror=img?()=>{el.onerror=null;el.src=pic}:null
  const url=img&&big&&t?.sc?img.replace('-large.', '-t500x500.'):img
  if(url&&el.getAttribute('src')===url)return
@@ -1013,6 +1132,7 @@ function externalLink(url,label){
 const key=t=>(t.artist+'|'+t.title).trim().toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ')
 function sameSC(a,b){return !!(a&&b&&(a.url===b.url||(a.id&&a.id===b.id)))}
 function add(items,match=null,favor=false){
+ finding=false;searchMode='catalog';searchKind='songs'
  setPanel('');clearQuery()
  if(!items.length)throw Error('Нет подходящих треков')
  if(match&&items.length!==1)throw Error('Для привязки выбери один трек.')
@@ -1056,7 +1176,7 @@ function add(items,match=null,favor=false){
   if(record(old).muted)logFor(old).muted=false
   added.push(old)
  }
- tracks=[...new Set(added.concat(tracks))];storePrefs();recalc();if(!active)queue=[];q.value='';mode=match?2:items.every(t=>recording(t))?3:4
+ tracks=[...new Set(added.concat(tracks))];storePrefs();recalc();if(!active)queue=[];q.value='';mode=match?2:4
  if(!active)cur=added.find(t=>can(t)&&allowed(t))||cur
  save()
  msg.textContent='Обработано треков — '+items.length+'. Новых — '+fresh.length+'. Доступно в плеере из импорта — '+added.filter(can).length
@@ -1091,12 +1211,13 @@ function sourceCaption(){
  sourceSelect.value=sourceMode
  sourceLabel.textContent=sourceLabels[sourceMode]
  sourcePick.title='Источник музыки · '+sourceLabels[sourceMode]
- q.placeholder=sourceMode==='all'?'Трек или исполнитель':sourceMode==='local'?'Поиск по файлам':'Поиск'
+ q.placeholder=sourceMode==='local'?'Поиск по файлам':'Трек, артист или настроение'
 }
 sourceCaption()
 sourceSelect.onchange=()=>switchSource(sourceSelect.value)
 function switchSource(value){
  if(sourceMode===value)return
+ searchKind='songs'
  unavailableUntil=0
  const changedRoute=(value==='sd')!==(sourceMode==='sd')
  if(value==='sd'){sdRetry.clear();desktopNoticeAt=0}
@@ -1253,10 +1374,14 @@ function waveStart(short){
  start(plan[0].t)
 }
 function pickSong(t,rows){
+ if(isFinding()){
+  rememberTerm(q.value)
+  if(searchMode==='cloud'&&t?.sc&&!allowed(t))switchSource('sc')
+ }
  if(!can(t)||!allowed(t))return chooseVersion(t)
  if(t===active)return toggle()
  failures=0
- wave=mode===0&&!q.value.trim();clipsOn=false;excluded.clear();onDeck=[];upNext=upNext.filter(t=>pinned.has(t));shuffleOn=false
+ wave=mode===0&&!isFinding();clipsOn=false;excluded.clear();onDeck=[];upNext=upNext.filter(t=>pinned.has(t));shuffleOn=false
  queue=rows.filter(v=>can(v)&&allowed(v)&&!record(v).muted)
  upNext=upNext.filter(x=>x!==t)
  start(t)
@@ -1369,6 +1494,8 @@ async function expandArtist(t){
  }catch{}finally{host.remove();feedBusy=false}
 }
 const paths={
+ dbicon:'M3 5.5C3 1 21 1 21 5.5S3 10 3 5.5ZM3 5.5v13c0 4.5 18 4.5 18 0v-13M3 12c0 4.5 18 4.5 18 0',
+ spark:'M10 3c1 6 2 8 8 9-6 1-7 3-8 9-1-6-2-8-8-9 6-1 7-3 8-9ZM19 2v6m-3-3h6',
  mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0ZM5 11v1a7 7 0 0 0 14 0v-1M12 19v3M9 22h6',
  mute:'M3 9h4l5-5v16l-5-5H3zM16 9l6 6M22 9l-6 6',
  left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',up:'M5 15l7-7 7 7',down:'M5 9l7 7 7-7',close:'M6 6l12 12M18 6 6 18',
@@ -1405,20 +1532,21 @@ function btn(ic,label,fn,cl='',show=false){
  x.onclick=e=>{e.stopPropagation();fn()}
  return x
 }
-const tabs=['Главная','Любимые','Яндекс','Онлайн','Моя музыка','История','Скрытые','Очередь']
-for(const n of [0,1,5,4,3,2,6]){
- if(n===4)links.append(el('label','','КОЛЛЕКЦИЯ'))
- const b=btn(['home','heart','music','cloud','library','clock','hide','queue'][n],tabs[n],()=>filterBy(n),'',true)
+const tabs=['Моя волна','Любимые','Яндекс','Онлайн','Моя музыка','История','Скрытые','Очередь']
+for(const n of [0,1,4,2]){
+ const b=btn(['mix','heart','music','cloud','library','clock','hide','queue'][n],tabs[n],()=>filterBy(n),'',true)
  b.dataset.n=n;links.append(b)
 }
 function menu(on){document.body.classList.toggle('opened',on);shadeMenu.hidden=!on}
 let toastTimer
 function toast(text){const node=document.getElementById('toast');node.textContent=text;node.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>node.hidden=true,3200)}
 function clearQuery(){
+ collection=null;sideResults=null;collectionSession++;searchLimit=24;focusedResult=-1
  clearTimeout(searchDelay)
  online=[];onlineTerm=onlineHint='';onlineBusy=false;lookup++
 }
 function filterBy(n,fromHistory=false){
+ finding=false;searchMode='catalog';searchKind='songs';q.blur()
  setPanel('')
  if(!fromHistory&&trail[atPage]!==n){trail.splice(atPage+1);trail.push(n);atPage++}
  if(!widgetPanel.hidden)showProvider(false)
@@ -1430,11 +1558,7 @@ function filterBy(n,fromHistory=false){
 q.oninput=typeSearch
 function visible(){
  const s=q.value.toLowerCase().trim()
- if(s){
-  const local=rankForQuery(tracks.filter(t=>allowed(t)),s)
-  const combined=[...new Set([...local,...(onlineTerm.toLowerCase()===s?online:[])])]
-  return rankForQuery(combined,s,true)
- }
+ if(s&&isFinding())return collection?.rows||searchTracks(q.value.trim())
  if(mode===0)return plan.map(v=>v.t)
  if(mode===7)return upcoming()
  if(mode===2&&yaSubset)return tracks.filter(pendingYa)
@@ -1483,6 +1607,12 @@ function settings(){
   options(name,auto,auto[Number(!prefs[k])],v=>{prefs[k]=v===auto[0];apply()})
  }
 }
+function libraryTools(){
+ showPanel('Моя музыка')
+ item('clock','История прослушиваний',()=>filterBy(5))
+ item('hide','Скрытые треки',()=>filterBy(6))
+ item('chart','Статистика',report)
+}
 function report(){
  showPanel('Статистика')
  const counts={}
@@ -1496,7 +1626,7 @@ function report(){
  sheetBody.lastChild.id='summary'
  sheetBody.append(el('label','','Чаще всего слушаешь'))
  const artists=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,5)
- for(const [a,n] of artists)item('music',a.slice(1)+' · '+n,()=>{q.value=a.slice(1);render()})
+ for(const [a,n] of artists)item('music',a.slice(1)+' · '+n,()=>{useTerm(a.slice(1),'catalog')})
  sheetBody.append(el('p','','История и предпочтения хранятся на этом устройстве.'))
  item('refresh','Сбросить историю и оценки прослушиваний',()=>{
   if(confirm('Удалить историю и статистику? Лайки и скрытые треки сохранятся.')){
@@ -1511,8 +1641,7 @@ function songMenu(t){
  sheetBody.append(el('p','',[t.artist,genre(t),plan.find(x=>x.t===t)?.reason].filter(Boolean).join(' · ')))
  if(record(t).muted){item('refresh','Вернуть в подборку',()=>muteSong(t));return}
  if(t!==cur&&matchMedia('(hover:none)').matches)item('heart',t.like?'Убрать из любимых':'В любимые',()=>rateSong(t))
- item('star',t.star?'Убрать суперлайк':'Суперлайк ×3',()=>rateSong(t,true))
- if(t.sc&&t===active&&liveSlot)item('cloud','Виджет SoundCloud',()=>showProvider(true))
+ if(t.star)item('star','Убрать суперлайк',()=>rateSong(t,true))
  if(can(t)&&allowed(t)&&t!==active)item('queue','Слушать следующим',()=>promote(t))
  if(panel!=='queue'&&upcoming().includes(t))item('queue','Убрать из очереди',()=>queueChange(t,'remove'))
  if(t.discovery)item('plus','Сохранить в мою музыку',()=>{remember(t);t.discovery=false;save();toast('Сохранено в «Моя музыка»')})
@@ -1546,7 +1675,7 @@ function drawRow(t,rows){
  name.classList.toggle('on',active===t);row.append(im,name)
  if(panel==='queue'&&wave)row.append(el('small','reason',plan.find(v=>v.t===t)?.reason))
  if(pendingYa(t)&&t.yaReview)row.append(el('small','reviewText',t.yaReview))
- if(!can(t)||!allowed(t)||(isImported(t)&&record(t).failure>Date.now()-900000))row.append(btn('search','Найти',()=>chooseVersion(t),'find',true))
+ if(!can(t)||(!allowed(t)&&!(isFinding()&&searchMode==='cloud'&&t.sc))||(isImported(t)&&record(t).failure>Date.now()-900000))row.append(btn('search','Найти',()=>chooseVersion(t),'find',true))
  else if(recording(t)){
   if(t.yaAuto){
    const label=el('small','autoVersion',t.yaReason==='Совпадает код ISRC'?'Совпал ISRC':'Подобрано')
@@ -1699,7 +1828,8 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 window.desktop?.onExit(()=>{if(focusMode)focusPlayer(false,true)})
 function travel(n){
  if(panel){panelView(panel);return}
- if(q.value||focusMode){if(focusMode)focusPlayer(false);filterBy(mode,true);return}
+ if(isFinding()&&collection){returnToResults();return}
+ if(isFinding()||focusMode){if(focusMode)focusPlayer(false);filterBy(mode,true);return}
  const idx=atPage+n
  if(idx<0||idx>=trail.length)return
  atPage=idx;filterBy(trail[idx],true)
@@ -1753,7 +1883,7 @@ function artCard(t,rows,large=false){
  const wrap=el('div','card'),b=el('button','artbox'),img=new Image(),title=el('span')
  img.loading='lazy';img.alt='';paint(img,t,true);info(title,t)
  b.append(img);b.title=t.title+' — '+t.artist
- if(recording(t)&&sourceMode==='all')b.append(el('i','srcTag',sourceName(t)))
+ if(recording(t)&&sourceMode==='all'&&!isFinding())b.append(el('i','srcTag',sourceName(t)))
  const playIt=()=>pickSong(t,rows)
  b.onclick=playIt;title.onclick=playIt
  const vote=btn('heart',t.like?'Убрать лайк':'Нравится',()=>rateSong(t),'vote'+(t.like?' on':''))
@@ -1806,7 +1936,7 @@ function drawCenter(){
  updateButtons()
 }
 function drawHome(){
- const launched=wave||(!active&&!!cur&&cur===plan[0]?.t)
+ const launched=wave&&!!active
  waveBtn.innerHTML=icon(launched?'refresh':'play')
  waveBtn.append(launched?'Обновить волну':'Слушать волну')
  waveBtn.onclick=()=>launched?refresh():waveStart(!!prefs.clips)
@@ -1834,7 +1964,7 @@ function drawHome(){
   const b=el('button','artistTile'),img=new Image()
   img.loading='lazy';img.alt='';paint(img,t,true)
   b.append(img,el('span','',t.artist));b.title=t.artist
-  b.onclick=()=>{q.value=t.artist;q.oninput()}
+  b.onclick=()=>useTerm(t.artist,'catalog')
   artistsRow.append(b)
  }
 }
@@ -1856,31 +1986,33 @@ function drawRibbon(){
 drawRibbon()
 function changeView(){prefs.tiles=!prefs.tiles;storePrefs();render()}
 function render(){
+ const searching=isFinding()
+ finder.hidden=!searching;libTitle.hidden=searching
+ libraryMenu.hidden=searching||!!panel||mode!==4
+ libraryPage.classList.toggle('finding',searching)
+ if(!searching){
+  clearFind.hidden=true;sourcePick.hidden=false
+  if(sourcePick.parentElement!==searchBox)searchBox.append(sourcePick)
+  sourceCaption()
+ }
  updateImportPanel()
- links.querySelectorAll('button').forEach(b=>b.classList.toggle('on',!panel&&!q.value&&Number(b.dataset.n)===mode))
+ links.querySelectorAll('button').forEach(b=>b.classList.toggle('on',!panel&&!searching&&Number(b.dataset.n)===mode))
  info(now,cur);paint(cover,cur)
  if(recording(cur))now.querySelector('small').append(el('i','srcName',' · '+(cur?.sc&&sourceMode==='sd'&&!liveSlot?'SC Desktop':sourceName(cur))))
  heartBtn.hidden=moreNow.hidden=!cur
- home.hidden=!!panel||mode!==0||!!q.value.trim()
+ home.hidden=!!panel||mode!==0||searching
  libraryPage.hidden=!home.hidden||panel==='lyrics'||panel==='art'
  document.body.classList.toggle('front',!home.hidden)
- backBtn.disabled=!panel&&!q.value&&atPage===0;forwardBtn.disabled=atPage===trail.length-1||!!panel
+ backBtn.disabled=!panel&&!searching&&atPage===0;forwardBtn.disabled=atPage===trail.length-1||!!panel
  updateDeck()
  prepareNext()
  drawCenter()
  if(!home.hidden){drawHome();return}
  if(libraryPage.hidden)return
+ if(searching){renderResults();return}
  const inQueue=panel==='queue',rows=inQueue?upcoming():visible(),term=inQueue?'':q.value.trim()
  heading.textContent=inQueue?'Очередь':term?'Поиск':tabs[mode]
  count.textContent='· '+rows.length
- searchExtra.hidden=!term
- searchExtra.replaceChildren()
- if(term){
-  if(onlineHint)searchExtra.append(el('small','',onlineHint))
-  if(isSC(term))searchExtra.append(btn('cloud','Открыть ссылку',()=>searchCloud(term),'',true))
-  else if(audiusLink(term)||audioLink(term))searchExtra.append(btn('plus','Добавить',()=>searchCloud(term),'',true))
-  if((sourceMode==='sc'||sourceMode==='sd')&&nativeApp&&onlineTerm===term&&!onlineBusy&&!online.length)searchExtra.append(btn('search','На сайте',()=>launchSearch(term),'',true))
- }
  viewSwitch.hidden=inQueue||mode===6||!rows.length||!rows.every(can)
  const gallery=prefs.tiles!==false&&!viewSwitch.hidden&&rows.every(can)
  viewSwitch.innerHTML=icon(gallery?'lines':'grid')
@@ -1974,18 +2106,21 @@ async function searchSCVariants(s,session){
  }
  return result
 }
-async function searchCloud(query,manual=true){
+async function searchCloud(input,manual=true){
  clearTimeout(searchDelay)
- const s=query.trim()
+ const s=input.trim()
  if(!s){q.focus();return}
- if(manual)q.blur()
+ finding=true
+ if(manual){q.blur();rememberTerm(s)}
  if(onlineTerm===s&&(onlineBusy||online.length))return
  if(yaTrackId(s)||isLikesLink(s)){
-  q.value='';clearQuery();openFiles(false);src.value=s;importHint();return
+  finding=false;q.value='';clearQuery();openFiles(false);src.value=s;importHint();return
  }
  if(isSC(s))return window.receiveLink(s)
  if(audiusLink(s)||audioLink(s)){openFiles(false);src.value=s;importHint();return}
- const ids=catalogIds(sourceMode)
+ const ids=resultProviders()
+ const tab=searchMode
+ const query=(tab==='vibe'?vibeInfo(s).query:s).slice(0,200)
  if(!ids.length){render();return}
  let routeHint=''
  const session=++lookup,byService={},failed=[],pending=new Set(ids)
@@ -1993,9 +2128,15 @@ async function searchCloud(query,manual=true){
  // Each catalog updates the results independently. A slow service cannot block the other.
  await Promise.all(ids.map(async id=>{
   try{
-   const found=id==='au'?await findAU(s):await searchSCVariants(s,session)
+   let found
+   if(id==='au')found=await findAU(query)
+   else if(tab==='cloud')found=await findSC(s)
+   else if(tab==='vibe'&&sourceMode==='sd'){
+    found=await desktopRows('vibe',s).catch(()=>[])
+    if(!found.length&&session===lookup)found=await searchSCVariants(query,session)
+   }else found=await searchSCVariants(query,session)
    if(session!==lookup)return
-   if(sourceMode==='sd'&&found.length)routeHint=found.some(t=>t.sc?.desktop)?'Каталог SC Desktop':'Поиск через SoundCloud'
+   if(tab!=='cloud'&&sourceMode==='sd'&&found.length)routeHint=found.some(t=>t.sc?.desktop)?'Каталог SC Desktop':'Поиск через SoundCloud'
    byService[id]=found.map(t=>{
     const existing=tracks.find(x=>sameRelease(x,t))
     if(existing){
@@ -2012,7 +2153,7 @@ async function searchCloud(query,manual=true){
     online=interleave(byService.sc,byService.au)
     onlineBusy=!!pending.size
     onlineHint=onlineBusy?'Ещё ищем в '+sourceLabels[[...pending][0]]+'…':failed.length?
-     'Нет ответа от '+failed.join(' и '):online.length?routeHint:'В выбранных сервисах ничего не найдено.'
+     'Нет ответа от '+failed.join(' и '):online.length?routeHint:''
     render()
    }
   }
@@ -2038,14 +2179,9 @@ window.backInPlayer=()=>{
  if(focusMode){focusPlayer(false);return true}
  if(panel){panelView(panel);return true}
  if(document.body.classList.contains('opened')){menu(false);return true}
- if(mode||q.value){filterBy(0);return true}
+ if(isFinding()){if(collection)returnToResults();else endFinding();return true}
+ if(mode){filterBy(0);return true}
  return false
-}
-miniBtn.hidden=!window.desktop
-miniBtn.onclick=async()=>{
- if(!window.desktop)return
- volumeOpen(false);showProvider(false)
- document.documentElement.classList.toggle('mini',await window.desktop.mini())
 }
 clipFull.onclick=()=>{clipsOn=false;clipFull.hidden=true;updateButtons();toast('Продолжаем с этого места')}
 if('mediaSession' in navigator){
@@ -2057,6 +2193,7 @@ window.addEventListener('keydown',e=>{
  if(!box.open&&!sheet.open&&e.ctrlKey&&e.key.toLowerCase()==='k'){
   e.preventDefault();if(focusMode)focusPlayer(false);q.focus();q.select();return
  }
+ if(e.key==='Escape'&&isFinding()&&!sheet.open&&!box.open&&volumeBox.hidden&&e.target!==q){if(collection)returnToResults();else endFinding();return}
  if(e.key==='Escape'&&!volumeBox.hidden){volumeOpen(false);return}
  if(box.open||sheet.open||e.target.matches('input,textarea,select')||e.ctrlKey||e.altKey||e.metaKey)return
  if(e.key===' '&&!e.repeat&&!e.target.matches('button:focus-visible')){e.preventDefault();toggle()}
@@ -2164,7 +2301,6 @@ function openSC(t=null,initial=''){
   const source=(isImported(t)?'Яндекс Музыка':sourceName(t))+(t.yaDuration?' · '+displayTime(t.yaDuration/1000):'')
   matchName.append(el('small','',source),t.artist+' — '+t.title)
  }
- examples.hidden=!!t
  scInput.value=initial||(t?t.artist+' '+t.title:q.value.trim())
  syncForm()
  if(!box.open)box.showModal()
@@ -2182,7 +2318,6 @@ function openFiles(liked=false){
  selectImport('link',liked)
 }
 scInput.oninput=()=>{cancelImport();syncForm()}
-function example(slug){scInput.value='https://soundcloud.com/forss/'+slug;scForm.requestSubmit()}
 function chooseVersion(t){
  openSC(t)
  if(catalogIds(versionSource.value).length)scForm.requestSubmit()
@@ -2259,9 +2394,10 @@ async function resolveSC(value){
  if(targetTrack&&/\/(sets|playlists)\//.test(url))throw Error('Выбери один трек из плейлиста.')
  return url
 }
-async function readSounds(url,session){
- const {frame,player,events}=await mountWidget(loader,url)
- if(importSession!==session)return []
+async function readSounds(url,session,host=null){
+ const cancelled=()=>session!==(host?collectionSession:importSession)
+ const {frame,player,events}=await mountWidget(host||loader,url)
+ if(cancelled()){frame.remove();return []}
  return new Promise((resolve,reject)=>{
   let done=false,started,last=[]
   const end=(error)=>{
@@ -2272,13 +2408,13 @@ async function readSounds(url,session){
   }
   const timer=setTimeout(()=>end(last.length?null:'SoundCloud долго не отвечает. Проверь ссылку и попробуй снова.'),22000)
   const read=()=>{
-   if(done||session!==importSession)return end()
+   if(done||cancelled())return end()
    player.getSounds(sounds=>{
-    if(done||session!==importSession)return end()
+    if(done||cancelled())return end()
     if(!Array.isArray(sounds)||!sounds.length)return end('SoundCloud не вернул треки. Проверь доступ к записи.')
     last=sounds
     const n=sounds.filter(s=>s?.title&&s.permalink_url).length
-    msg.textContent='Получены названия · '+n+' из '+sounds.length
+    if(!host)msg.textContent='Получены названия · '+n+' из '+sounds.length
     if(n===sounds.length||Date.now()-started>6000)return end()
     setTimeout(read,500)
    })
@@ -2764,7 +2900,7 @@ function catalogSong(data){
 }
 async function desktopRequest(kind,value){
  if((sdRetry.get(kind)||0)>Date.now())throw Error('SC Desktop временно недоступен')
- const query=kind==='tracks'||kind==='catalog'
+ const query=kind==='tracks'||kind==='catalog'||kind==='vibe'
  const arg=query?'q='+encodeURIComponent(value.trim().slice(0,200)):'id='+trackNumber(value)
  const url='/sc/desktop?kind='+kind+'&'+arg
  const cached=sdCache.get(url)
@@ -2781,9 +2917,9 @@ async function desktopRequest(kind,value){
     if(!u||u.protocol!=='https:'||!/^([\w-]+\.)+(scnative\.dev|sndcdn\.com)$/.test(u.hostname))throw Error('Нет открытого потока')
     return u.href
    }
-   const rows=Array.isArray(data)?data:data?.collection
+   const rows=Array.isArray(data)?data:kind==='vibe'?data?.items:data?.collection
    if(!Array.isArray(rows))throw Error('Нет каталога')
-   return rows.slice(0,20)
+   return rows.slice(0,kind==='vibe'?48:20)
   }catch(error){
    sdCache.delete(url)
    sdRetry.set(kind,Date.now()+(kind==='stream'?30000:60000))
@@ -2833,13 +2969,16 @@ function fromAudius(item){
   handle:String(user.handle||''),image,duration,genre:String(item.genre||'').slice(0,60),isrc:recordingCode(item.isrc)}}
 }
 const audiusStream=id=>audiusAPI+'tracks/'+encodeURIComponent(id)+'/stream?app_name=Volna'
-async function audiusRequest(endpoint){
+async function audiusData(endpoint){
  const res=await fetch(audiusAPI+endpoint+(endpoint.includes('?')?'&':'?')+'app_name=Volna',{
   credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(8500)})
  if(!res.ok)throw Error('Audius недоступен')
  const data=(await res.json()).data
  if(!data)throw Error('Нет записи в Audius')
- return (Array.isArray(data)?data:[data]).map(fromAudius).filter(Boolean)
+ return Array.isArray(data)?data:[data]
+}
+async function audiusRequest(endpoint){
+ return (await audiusData(endpoint)).map(fromAudius).filter(Boolean)
 }
 async function findAU(term){
  return audiusRequest('tracks/search?query='+encodeURIComponent(term.trim().slice(0,200))+'&limit=16')
@@ -3144,15 +3283,403 @@ function rankForQuery(pool,s,includeAll=false){
  return pool.map(t=>[t,relevance(t,term,tokens)]).filter(([t,n])=>!record(t).muted&&(includeAll||n>=.73)).sort((a,b)=>b[1]-a[1]).map(x=>x[0])
 }
 let searchDelay
+// A search is a view over the library. It does not replace the current queue.
+let finding=false,searchMode='catalog',searchKind='songs',searchLimit=24
+let collection=null,collectionSession=0,sideResults=null,focusedResult=-1
+const modeButtons=[...modes.querySelectorAll('button')]
+const isFinding=()=>!panel&&(finding||!!q.value.trim())
+const queryIsLink=s=>!!(isSC(s)||yaTrackId(s)||isLikesLink(s)||audioLink(s)||audiusLink(s)||/^https?:/i.test(s))
+function recentTerms(){
+ return Array.isArray(prefs.recentSearch)?prefs.recentSearch.filter(s=>typeof s==='string'):[]
+}
+function rememberTerm(term){
+ term=term.trim()
+ if(!term||queryIsLink(term)||term.length>200)return
+ prefs.recentSearch=[term,...recentTerms().filter(x=>fold(x)!==fold(term))].slice(0,12)
+ storePrefs()
+}
+function startFinding(){
+ if(isFinding()&&!finder.hidden)return
+ finding=true;setPanel('');menu(false);render();window.scrollTo(0,0)
+}
+function endFinding(){
+ q.blur();finding=false;searchMode='catalog';searchKind='songs'
+ filterBy(mode,true)
+}
+function useTerm(value,tab=searchMode){
+ q.value=value;searchMode=tab;typeSearch()
+ if(value.trim())searchCloud(value,true)
+ else q.focus()
+}
+function chooseMode(tab){
+ if(tab===searchMode)return
+ const value=q.value.trim()
+ searchMode=tab;searchKind='songs';clearQuery()
+ sourceCaption();render();window.scrollTo(0,0)
+ if(value&&!queryIsLink(value))searchCloud(value,false)
+ else if(!value)q.focus()
+}
+for(const button of modeButtons){
+ button.onclick=()=>chooseMode(button.dataset.find)
+ if(button.dataset.find==='cloud'&&!supportedSearch)button.hidden=true
+}
+q.onfocus=startFinding
+q.onclick=startFinding
+q.onkeydown=e=>{
+ if(e.key==='Escape'){
+  e.preventDefault();e.stopPropagation()
+  if(q.value){q.value='';typeSearch()}else endFinding()
+  return
+ }
+ if(!['ArrowDown','ArrowUp','Enter'].includes(e.key))return
+ const targets=[...document.querySelectorAll('#landing .pastQuery,#searchHead .entityTile,#list .card .artbox,#list article')]
+ if(e.key==='Enter'){
+  if(focusedResult>=0&&targets[focusedResult]){
+   e.preventDefault();targets[focusedResult].click();q.blur()
+  }
+  return
+ }
+ if(!targets.length)return
+ e.preventDefault()
+ targets[focusedResult]?.classList.remove('keyPick')
+ focusedResult=focusedResult<0?(e.key==='ArrowDown'?0:targets.length-1):
+   (focusedResult+(e.key==='ArrowDown'?1:-1)+targets.length)%targets.length
+ const node=targets[focusedResult]
+ node.classList.add('keyPick');node.scrollIntoView({block:'nearest',inline:'nearest'})
+}
+clearFind.onclick=()=>{
+ if(!q.value)return endFinding()
+ q.value='';typeSearch();q.focus()
+}
+function plainButton(label,action,cl=''){
+ const b=el('button',cl,label);b.type='button';b.onclick=action;return b
+}
+function groupHeading(label){
+ const node=el('div','groupHead')
+ node.append(el('h2','',label));return node
+}
+const feels=[
+ ['Ночная поездка','night drive synthwave',/ноч|за рул|в дорог|машин|дрифт|night|driv/i,/synth|phonk|drift|wave|dark|night|ноч/i,'#b29aff'],
+ ['Для работы','lofi focus',/работ|уч[её]б|урок|концентр|study|focus|фон/i,/instrumental|lo.?fi|chill|ambient|piano/i,'#62d6e9'],
+ ['Грустно','sad songs',/тоск|груст|меланхо|расстав|разбит|sad|lonely/i,/sad|lost|tears|alone|heart|груст|дожд|боль|меланхо|глаз|alone|скуч/i,'#729fff'],
+ ['Вечеринка','dance party',/вечерин|тусов|танц|клуб|party|dance/i,/dance|house|club|funk|techno|disco|dancehall/i,'#ffb569'],
+ ['Спокойствие','chill ambient',/спокой|мягк|чилл|релакс|отдых|сон|сна|уснуть|тихо|тихая|chill|relax|sleep|calm/i,/ambient|chill|lo.?fi|acoustic|piano|jazz|calm/i,'#66ddbc'],
+ ['Тренировка','workout phonk',/энерг|заряд|тренир|спорт|бег|качал|зал|gym|workout|бодр/i,/edm|rock|phonk|bass|trap|metal|hard|gym|workout/i,'#fa7796'],
+ ['Романтика','romantic love',/любов|любл|романт|свидан|love|romantic/i,/love|люб|r&b|soul|романт|kiss/i,'#ef85d4'],
+ ['Лето','summer vibes',/летн|лето|мор[ея]|пляж|отпуск|summer|beach/i,/summer|tropic|sunn?y|disco|лето|reggae|пляж/i,'#ebd274']
+]
+const styles=['Phonk','Hip-Hop','Indie','House','Techno','Rock','Pop','Drum & Bass','Jazz','Ambient','R&B','Lo-fi']
+function vibeInfo(term){
+ const mood=feels.find(v=>v[2].test(term))
+ const style=styles.find(x=>term.toLowerCase().includes(x.toLowerCase()))
+ const styleRu=[[/фонк/,'phonk'],[/рэп|хип.?хоп/,'hip hop'],[/рок/,'rock'],[/джаз/,'jazz'],[/инди/,'indie'],[/техно/,'techno'],[/хаус/,'house']].find(x=>x[0].test(term.toLowerCase()))?.[1]
+ const genreTerm=style||styleRu||''
+ return {mood,query:[mood?.[1],genreTerm].filter(Boolean).join(' ')||term,genreTerm}
+}
+function vibeLocal(term){
+ const {mood,genreTerm}=vibeInfo(term)
+ const pool=tracks.filter(t=>can(t)&&allowed(t)&&!record(t).muted)
+ if(!mood&&!genreTerm)return rankForQuery(pool,term)
+ return pool.map(t=>{
+  const data=[t.artist,t.title,recording(t)?.genre,genre(t)].join(' ')
+  const score=(mood&&mood[3].test(data)?2:0)+(genreTerm&&fold(data).includes(fold(genreTerm))?3:0)
+  return [t,score]
+ }).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]||scoreEvent(b[0])-scoreEvent(a[0])).map(x=>x[0])
+}
+function searchTracks(term){
+ const remote=onlineTerm===term?online:[]
+ if(searchMode==='cloud')return remote
+ if(searchMode==='vibe')return [...new Set([...remote,...vibeLocal(term)])]
+ const local=rankForQuery(tracks.filter(t=>allowed(t)),term)
+ return rankForQuery([...new Set([...remote,...local])],term,true)
+}
+function drawLanding(){
+ const vibe=searchMode==='vibe'
+ const choices=el('div','vibes')
+ ;(vibe?feels.map(v=>v[0]):styles).forEach((label,i)=>{
+  const pill=plainButton(label,()=>useTerm(label,'vibe'),'moodChip')
+  pill.style.setProperty('--swatch',feels[i%feels.length][4])
+  choices.append(pill)
+ })
+ landing.append(groupHeading(vibe?'Какое настроение?':'По жанрам'),choices)
+ const words=recentTerms()
+ if(words.length){
+  const title=groupHeading('Недавние запросы')
+  title.append(plainButton('Очистить',()=>{prefs.recentSearch=[];storePrefs();render()},'subtle'))
+  const row=el('div','recentRow')
+  for(const term of words){
+   const chip=el('div','pastChip')
+   chip.append(btn('clock',term,()=>useTerm(term),'pastQuery',true),
+    btn('close','Убрать «'+term+'»',()=>{prefs.recentSearch=recentTerms().filter(s=>s!==term);storePrefs();render()},'forget'))
+   row.append(chip)
+  }
+  landing.append(title,row)
+ }
+ const recent=tracks.filter(t=>allowed(t)&&record(t).last&&can(t)&&!record(t).muted)
+  .sort((a,b)=>record(b).last-record(a).last).slice(0,6)
+ const featured=recent.length?recent:plan.map(v=>v.t).slice(0,6)
+ if(featured.length){
+  const row=el('div','recents')
+  for(const t of featured)row.append(artCard(t,featured,true))
+  landing.append(groupHeading(recent.length?'Недавно слушал':'Из моей волны'),row)
+ }
+}
+function resultProviders(){
+ return searchMode==='cloud'?['sc']:catalogIds(sourceMode)
+}
+function selectKind(kind){
+ searchKind=kind;focusedResult=-1;collection=null;collectionSession++;searchLimit=24
+ render();window.scrollTo(0,0)
+}
+async function publicIndex(term,kind){
+ const response=await fetch('/sc/find?kind='+kind+'&q='+encodeURIComponent(term),
+  {headers:{'X-Volna':'1'},signal:AbortSignal.timeout(9000)})
+ if(!response.ok)throw Error()
+ return response.json()
+}
+function audiusArt(item){
+ const image=String(item?.['480x480']||item?.['150x150']||'')
+ return /^https:\/\/[\w.-]+\/content\/[\w-]+\/(?:480x480|150x150)\.(?:png|webp|jpg)$/i.test(image)?image:''
+}
+async function searchEntities(term,model,id,artists){
+ if(id==='au'){
+  const data=await audiusData((artists?'users':'playlists')+'/search?limit=20&query='+encodeURIComponent(term))
+  for(const entry of data){
+   if(!entry||entry.is_delete||entry.is_private||entry.is_unlisted||entry.is_scheduled_release||
+    !/^[A-Za-z0-9]{2,40}$/.test(entry.id))continue
+   const title=String(artists?entry.name||entry.handle||'':entry.playlist_name||'').trim().slice(0,180)
+   if(!title)continue
+   model.items.push({id:entry.id,source:'au',title,artist:entry.user?.name||'Audius',
+    type:artists?'artists':entry.is_album?'albums':'sets',image:audiusArt(artists?entry.profile_picture:entry.artwork)})
+  }
+  return
+ }
+ const pairs=await publicIndex(term,artists?'people':'sets')
+ if(artists){
+  for(const [path,name] of pairs){
+   if(/^\/[\w-]+$/.test(path))model.items.push({path,source:'sc',title:decodeTitle(name),artist:'@'+path.slice(1),type:'artists'})
+  }
+  return
+ }
+ const candidates=pairs.filter(([path])=>/^\/[\w-]+\/sets\/[\w-]+$/.test(path)).slice(0,10)
+ let done=0
+ async function worker(){
+  while(candidates.length&&sideResults===model){
+   const [path]=candidates.shift()
+   try{
+    const response=await fetch('/sc/meta?path='+encodeURIComponent(path),{headers:{'X-Volna':'1'},signal:AbortSignal.timeout(5500)})
+    const data=await response.json()
+    if(!response.ok||!data?.title||typeof data.album!=='boolean')continue
+    model.items.push({path,source:'sc',title:String(data.title).slice(0,180),artist:data.artist||'SoundCloud',
+     image:/^https:\/\/[\w.-]+\.sndcdn\.com\//i.test(data.image)?data.image:'',type:data.album?'albums':'sets'})
+    // Paint the first few covers before the remaining metadata arrives.
+    if(++done<=3&&sideResults===model&&!collection&&isFinding()&&['sets','albums'].includes(searchKind))render()
+   }catch{}
+  }
+ }
+ await Promise.all([worker(),worker(),worker()])
+ const rank=t=>t.path?pairs.findIndex(x=>x[0]===t.path):100
+ model.items.sort((a,b)=>rank(a)-rank(b))
+}
+function getEntities(term,artists){
+ const model=sideResults??={items:[],busy:0,opened:new Set(),failed:false}
+ if(model.opened.has(artists))return model
+ model.opened.add(artists)
+ for(const id of resultProviders()){
+  model.busy++
+  searchEntities(term,model,id,artists).catch(()=>model.failed=true).finally(()=>{
+   model.busy--
+   if(model===sideResults&&isFinding()&&!collection&&searchKind!=='songs')render()
+  })
+ }
+ return model
+}
+function artistRows(rows){
+ const names=new Set(),artists=[]
+ for(const t of rows){
+  const key=fold(t.artist)
+  if(!key||names.has(key)||key==='soundcloud'||!can(t))continue
+  names.add(key)
+  const path=t.sc?.url.match(/^https:\/\/soundcloud\.com(\/[\w-]+)\//)?.[1]
+  artists.push({title:t.artist,type:'artists',image:recording(t)?.image,source:sourceOf(t),path,artist:sourceName(t),track:t})
+ }
+ return artists
+}
+function matchEntities(items,rows){
+ const artists=artistRows(rows)
+ const found=items.map(x=>x.type==='artists'&&!x.image?{...x,image:artists.find(t=>x.path?t.path===x.path:fold(t.title)===fold(x.title))?.image}:x)
+ for(const artist of artists)if(!found.some(t=>fold(t.title)===fold(artist.title)||artist.path&&t.path===artist.path))found.push(artist)
+ return found
+}
+const avatarTasks=new Map()
+function loadAvatar(path){
+ if(avatarTasks.has(path))return avatarTasks.get(path)
+ if(avatarTasks.size>=100)avatarTasks.delete(avatarTasks.keys().next().value)
+ const task=(async()=>{
+  try{
+   const url='https://soundcloud.com/oembed?format=json&url='+encodeURIComponent('https://soundcloud.com'+path)
+   const response=await fetch(url,{credentials:'omit',signal:AbortSignal.timeout(5500)})
+   const art=asURL((await response.json()).thumbnail_url||'')
+   if(art?.protocol==='https:'&&art.hostname.endsWith('.sndcdn.com'))return art.href
+  }catch{}
+  return ''
+ })()
+ avatarTasks.set(path,task)
+ return task
+}
+async function loadAvatars(grid,entries){
+ const items=entries.map((item,index)=>({item,node:grid.children[index]})).filter(x=>x.item.path&&x.item.type==='artists')
+ async function worker(){
+  while(items.length&&grid.isConnected){
+   const {item,node}=items.shift(),url=await loadAvatar(item.path)
+   if(!url||!node.isConnected)continue
+   const image=new Image()
+   image.alt='';image.src=url
+   image.onload=()=>{if(node.isConnected)node.querySelector('.entityArt').replaceChildren(image)}
+  }
+ }
+ await Promise.all([worker(),worker(),worker()])
+}
+function entityTile(entity,small=false){
+ const b=el('button','entityTile '+(small?'compact ':'')+entity.type)
+ const cover=el('div','entityArt')
+ const first=entity.title.trim().slice(0,1).toUpperCase()
+ cover.style.setProperty('--tone',String((first.charCodeAt(0)*39+entity.title.length*33)%360))
+ if(entity.type==='artists')cover.textContent=first
+ else cover.innerHTML=icon('music')
+ if(entity.image){
+  const im=new Image()
+  im.alt='';im.loading='lazy';im.onerror=()=>im.remove();im.src=entity.image
+  cover.append(im)
+ }
+ const label=el('span','entityLabel',entity.title)
+ if(!small)label.append(el('small','',entity.artist))
+ b.append(cover,label);b.title=entity.title
+ b.onclick=()=>openCollection(entity)
+ return b
+}
+async function openCollection(entity){
+ rememberTerm(q.value)
+ const session=++collectionSession
+ const view=collection={...entity,rows:[],busy:true}
+ const forArtist=entity.type==='artists'
+ const existing=forArtist?[...new Set([...searchTracks(q.value.trim()),...tracks])].filter(t=>
+  !record(t).muted&&can(t)&&(allowed(t)||searchMode==='cloud'&&t.sc)&&
+   (entity.path?t.sc?.url.startsWith('https://soundcloud.com'+entity.path+'/'):
+    entity.id?false:sourceOf(t)===entity.source&&fold(t.artist)===fold(entity.title))):[]
+ view.rows=existing;render();window.scrollTo(0,0)
+ try{
+  let data=[]
+  if(entity.source==='au'){
+   data=entity.id?await audiusRequest((forArtist?'users/':'playlists/')+entity.id+'/tracks?limit=100'):
+    (await findAU(entity.title)).filter(t=>fold(t.artist)===fold(entity.title))
+  }else if(entity.path){
+   const host=el('div');host.hidden=true;document.body.append(host)
+   try{data=await readSounds('https://soundcloud.com'+entity.path,session,host)}
+   finally{host.remove()}
+  }
+  if(collectionSession!==session||collection!==view)return
+  const next=[]
+  for(const t of [...data,...existing]){
+   const known=tracks.find(x=>sameRelease(t,x))
+   const pick=known||t
+   if(!known&&recording(pick)){pick.discovery=true;pick.remote=true}
+   if(!record(pick).muted&&!next.some(x=>x===pick||sameRelease(x,pick)))next.push(pick)
+  }
+  view.rows=next
+ }catch{view.failed=true}
+ finally{
+  if(collectionSession===session&&collection===view){view.busy=false;render()}
+ }
+}
+function returnToResults(){
+ collection=null;collectionSession++;focusedResult=-1;render()
+}
+function renderResults(){
+ const term=q.value.trim()
+ if(sourcePick.parentElement===findTools)searchBox.append(sourcePick)
+ landing.replaceChildren();searchHead.replaceChildren();findTools.replaceChildren()
+ focusedResult=-1;list.replaceChildren();list.className='';tracksEmpty.hidden=true
+ findMessage.textContent='';kinds.replaceChildren()
+ for(const b of modeButtons)b.setAttribute('aria-pressed',String(b.dataset.find===searchMode))
+ sourcePick.hidden=searchMode==='cloud'
+ q.placeholder=searchMode==='vibe'?'Опиши настроение':searchMode==='cloud'?'Искать в SoundCloud':'Трек, артист или альбом'
+ const link=term&&queryIsLink(term)
+ const showKinds=!!term&&!link&&searchMode!=='vibe'&&!collection
+ kinds.hidden=!showKinds;landing.hidden=!!term;clearFind.hidden=false
+ clearFind.title=term?'Очистить запрос':'Закрыть поиск'
+ clearFind.setAttribute('aria-label',clearFind.title)
+ if(searchMode!=='cloud')findTools.append(sourcePick)
+ if(!term){drawLanding();return}
+ if(link){
+  findMessage.append(btn('plus','Открыть ссылку',()=>searchCloud(term),'openLink',true));return
+ }
+ const rows=searchTracks(term)
+ if(showKinds){
+  for(const [key,title] of [['songs','Треки'],['albums','Альбомы'],['sets','Плейлисты'],['artists','Артисты']]){
+   if(!resultProviders().length&&['albums','sets'].includes(key))continue
+   const b=plainButton(title,()=>selectKind(key))
+   b.setAttribute('aria-pressed',String(searchKind===key));kinds.append(b)
+  }
+ }
+ if(!collection&&searchKind!=='songs'){
+  const onlyArtists=searchKind==='artists'
+  const model=getEntities(term,onlyArtists)
+  let entities=model.items.filter(v=>v.type===searchKind)
+  if(onlyArtists)entities=matchEntities(entities,rows)
+  const grid=el('div','entityGrid')
+  for(const item of entities)grid.append(entityTile(item))
+  searchHead.append(grid)
+  if(onlyArtists)loadAvatars(grid,entities)
+  if(model.busy)findMessage.textContent='Ищем…'
+  else if(!entities.length)findMessage.textContent=model.failed?'Сервис не ответил. Попробуй позже.':'По этому запросу ничего нет.'
+  return
+ }
+ const hits=collection?collection.rows:rows
+ if(collection){
+  const title=groupHeading(collection.title)
+  title.prepend(btn('left','К результатам',returnToResults,'returnSearch'))
+  searchHead.append(title)
+ }else if(searchMode==='catalog'){
+  const people=artistRows(rows).slice(0,6)
+  if(people.length){
+   const rail=el('div','performers')
+   for(const artist of people)rail.append(entityTile(artist,true))
+   searchHead.append(rail)
+  }
+  const lyricMatches=fold(term).length>=4&&tracks.filter(t=>t.myLyrics&&allowed(t)&&!record(t).muted&&fold(t.myLyrics).includes(fold(term))).slice(0,3)
+  if(lyricMatches.length){
+   searchHead.append(groupHeading('В текстах'))
+   for(const t of lyricMatches)searchHead.append(plainButton(t.artist+' — '+t.title,()=>pickSong(t,lyricMatches),'lyricHit'))
+  }
+ }
+ const tiled=prefs.searchTiles===true
+ if(hits.length){
+  const b=btn(tiled?'lines':'grid',tiled?'Списком':'Обложки',()=>{prefs.searchTiles=!tiled;storePrefs();render()},'changeLayout')
+  findTools.append(b)
+ }
+ const busy=collection?collection.busy:onlineBusy||(!onlineTerm&&term.length>=2&&resultProviders().length&&!hits.length)
+ const wait=term.length<2&&!onlineTerm&&resultProviders().length
+ findMessage.textContent=busy?'Ищем…':collection?.failed&&!hits.length?'Не удалось открыть подборку.':
+  !collection&&onlineHint?onlineHint:!hits.length&&!searchHead.children.length?(wait?'Введи ещё одну букву.':'Ничего не найдено. Попробуй другое название.'):''
+ list.classList.toggle('gallery',tiled)
+ for(const t of hits.slice(0,searchLimit)){
+  const row=tiled?artCard(t,hits,true):drawRow(t,hits)
+  row.song=t;list.append(row)
+ }
+ if(hits.length>searchLimit)list.append(plainButton('Показать ещё',()=>{searchLimit+=24;render()},'moreResults'))
+}
+
 function typeSearch(){
+ finding=true;searchKind='songs'
  setPanel('');clearQuery();render();window.scrollTo(0,0)
  const term=q.value.trim()
- if(term.length>=3&&catalogIds(sourceMode).length&&!isSC(term)&&!/^music\.yandex\./i.test(term)&&!/^https?:/i.test(term)){
-  searchDelay=setTimeout(()=>searchCloud(term,false),600)
+ if(term.length>=2&&resultProviders().length&&!isSC(term)&&!/^music\.yandex\./i.test(term)&&!/^https?:/i.test(term)){
+  searchDelay=setTimeout(()=>searchCloud(term,false),320)
  }
 }
 function updateImportPanel(){
- const show=mode===2&&!q.value.trim()&&!panel
+ const show=mode===2&&!isFinding()&&!panel
  yaPanel.hidden=!show
  const work=yaJob&&yaJob.running
  jobChip.hidden=!work||show

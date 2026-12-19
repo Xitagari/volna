@@ -91,7 +91,9 @@ def access_token():
 
 def desktop_catalog(args):
     kind = args['kind'][0]
-    if kind in ('catalog', 'tracks'):
+    if kind == 'vibe' and 1 <= len(args['q'][0].strip()) <= 200:
+        route = '/search/vibe?limit=48&q=' + quote(args['q'][0].strip(), safe='')
+    elif kind in ('catalog', 'tracks'):
         q = args['q'][0].strip()
         if not 1 <= len(q) <= 200:
             raise ValueError()
@@ -119,7 +121,7 @@ def desktop_catalog(args):
 
 
 def sound_meta(path):
-    if not re.fullmatch(r'/[A-Za-z0-9_-]{1,120}/[A-Za-z0-9_-]{1,255}', path):
+    if not re.fullmatch(r'/[A-Za-z0-9_-]{1,120}/(?:sets/)?[A-Za-z0-9_-]{1,255}', path):
         raise ValueError()
     link = 'https://soundcloud.com' + path
     with http.open(link, timeout=7) as response:
@@ -128,25 +130,29 @@ def sound_meta(path):
     if not raw:
         return {}
     for entry in json.loads(raw[1]):
-        if entry.get('hydratable') != 'sound':
+        if entry.get('hydratable') != ('playlist' if path.count('/') == 3 else 'sound'):
             continue
         t = entry.get('data') or {}
         if t.get('permalink_url') != link or t.get('sharing') != 'public':
             return {}
         p = t.get('publisher_metadata') or {}
-        return dict(id=t.get('id'), title=t.get('title'), artist=(t.get('user') or {}).get('username'),
+        return dict(album=t.get('is_album'), count=t.get('track_count'),
+                    id=t.get('id'), title=t.get('title'), artist=(t.get('user') or {}).get('username'),
                     credit=p.get('artist'), isrc=p.get('isrc'), duration=t.get('duration'),
                     fullDuration=t.get('full_duration'), image=t.get('artwork_url'),
                     policy=t.get('policy'), embed=t.get('embeddable_by'), streamable=t.get('streamable'))
     return {}
 
 
-def find_public(query):
+def find_public(query, kind='sounds'):
+    if kind not in ('sounds', 'people', 'sets'):
+        raise ValueError()
     if not 1 <= len(query) <= 200:
         raise ValueError()
-    with http.open('https://soundcloud.com/search/sounds?q=' + quote(query, safe=''), timeout=12) as response:
+    with http.open('https://soundcloud.com/search/' + kind + '?q=' + quote(query, safe=''), timeout=12) as response:
         html = response.read(3000000).decode('utf-8', 'replace')
-    return re.findall(r'<h2>\s*<a href="(/[\w-]+/[\w-]+)"[^>]*>([^<]+)</a>', html, re.I)[:20]
+    path = dict(sounds=r'/[\w-]+/[\w-]+', people=r'/[\w-]+', sets=r'/[\w-]+/sets/[\w-]+')[kind]
+    return re.findall(r'<h2>\s*<a href="(' + path + r')"[^>]*>([^<]+)</a>', html, re.I)[:20]
 
 
 def search(query):
@@ -203,7 +209,7 @@ class Player(BaseHTTPRequestHandler):
             elif u.path == '/sc/find':
                 if self.headers.get('X-Volna') != '1':
                     return self.send_error(403)
-                body = json.dumps(find_public(args['q'][0].strip())).encode()
+                body = json.dumps(find_public(args['q'][0].strip(), args.get('kind', ['sounds'])[0])).encode()
             elif u.path == '/sc/search':
                 if self.headers.get('X-Volna') != '1':
                     return self.send_error(403)

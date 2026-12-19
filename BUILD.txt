@@ -1,4 +1,4 @@
-Исходные файлы версии 3.6
+Исходные файлы версии 3.7
 Volna.html — автономный интерфейс с логикой воспроизведения и рекомендаций. Используется
 в обоих клиентах. В браузере по ссылке на страницу SoundCloud открывается отдельная вкладка.
 Локальный сервер server.py необязателен. Для поиска SoundCloud и импорта из Яндекса
@@ -21,9 +21,16 @@ SCNative учётные данные. Ссылка живёт только в с
 При недоступности SCNative используется обычный режим SoundCloud.
 В браузере этому режиму нужен локальный server.py.
 
+Вкладки «Каталог», «Вайб» и «SoundCloud» используют общий клиент.
+Обработчик /sc/find поддерживает sounds, people и sets. Тип подборки определяется
+по is_album в /sc/meta. Для SC Desktop также используется /search/vibe.
+Поведение исходного приложения описано в компонентах поиска
+https://github.com/zxcloli666/SoundCloud-Desktop/tree/main/ui/src/search
+
 Проверка поиска и автоподбора без сети из корня проекта
 node tests/search.cjs
 node tests/desktop.cjs
+node tests/finder.cjs
 Тесты также проверяют совпадение обеих копий Volna.html.
 
 Windows — каталог desktop. Скопируй Volna.html в desktop при изменении общего интерфейса.
@@ -36,6 +43,6 @@ default_app.asar. Сохрани лицензии Electron и Chromium.
 
 Android — каталог android. Скрипт android/build.sh запускается в Linux с Java 21.
 В каталог sdk рядом с каталогом android нужны Android Build Tools 35.0.0
-в sdk/android-15, платформа API 35 в sdk/android-35 и компилятор Eclipse ECJ 3.69
+в sdk/android-15, платформа API 35 в sdk/android-35 и компилятор Eclipse ECJ 3.79
 в sdk/ecj.jar. Нужны zip и openssl. Скрипт создаёт свой ключ подписи при первом запуске.
 Не публикуй signing.p12 и pass. Сборка с новым ключом не обновляет APK с другой подписью.

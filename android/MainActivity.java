@@ -55,7 +55,7 @@ public class MainActivity extends Activity {
       response.setResponseHeaders(java.util.Collections.singletonMap("Cache-Control","no-store"));return response;
      }
      if("/sc/meta".equals(u.getPath())&&r.getRequestHeaders().entrySet().stream().anyMatch(h->"X-Volna".equalsIgnoreCase(h.getKey())&&"1".equals(h.getValue())))return json(soundMeta(u.getQueryParameter("path")));
-     if("/sc/find".equals(u.getPath()))return json(trackSearch(u.getQueryParameter("q")));
+     if("/sc/find".equals(u.getPath()))return json(trackSearch(u.getQueryParameter("q"),u.getQueryParameter("kind")));
      if("/ya/tracks".equals(u.getPath())&&r.getRequestHeaders().entrySet().stream().anyMatch(h->"X-Volna".equalsIgnoreCase(h.getKey())&&"1".equals(h.getValue())))return json(trackDetails(u.getQueryParameter("ids")));
      String link=u.getQueryParameter("url");
      if(link!=null&&"/import".equals(u.getPath()))return json(yandex(link));
@@ -109,7 +109,9 @@ public class MainActivity extends Activity {
  String desktopCatalog(Uri u)throws Exception{
   String kind=u.getQueryParameter("kind"),id=u.getQueryParameter("id"),q=u.getQueryParameter("q");
   String route;
-  if(("catalog".equals(kind)||"tracks".equals(kind))&&q!=null&&!q.trim().isEmpty()&&q.length()<=200){
+  if("vibe".equals(kind)&&q!=null&&!q.trim().isEmpty()&&q.length()<=200){
+   route="/search/vibe?limit=48&q="+Uri.encode(q.trim());
+  }else if(("catalog".equals(kind)||"tracks".equals(kind))&&q!=null&&!q.trim().isEmpty()&&q.length()<=200){
    route=("catalog".equals(kind)?"/search/db/tracks":"/tracks")+"?limit=20&page=0&q="+Uri.encode(q.trim());
   }else if(("stream".equals(kind)||"related".equals(kind))&&id!=null&&id.matches("[1-9][0-9]{0,14}")){
    route="/tracks/"+Uri.encode("soundcloud:tracks:"+id)+("stream".equals(kind)?"/stream?quality=sq":"/related?limit=20&page=0");
@@ -132,7 +134,7 @@ public class MainActivity extends Activity {
   }finally{c.disconnect();}
  }
  String soundMeta(String path)throws Exception{
-  if(path==null||!path.matches("/[a-zA-Z0-9_-]{1,120}/[a-zA-Z0-9_-]{1,255}"))throw new IOException();
+  if(path==null||!path.matches("/[a-zA-Z0-9_-]{1,120}/(?:sets/)?[a-zA-Z0-9_-]{1,255}"))throw new IOException();
   String link="https://soundcloud.com"+path;
   HttpURLConnection c=connect(link);
   c.setReadTimeout(7000);
@@ -147,12 +149,13 @@ public class MainActivity extends Activity {
    org.json.JSONArray records=new org.json.JSONArray(page.substring(start,end));
    for(int i=0;i<records.length();i++){
     org.json.JSONObject entry=records.getJSONObject(i);
-    if(!"sound".equals(entry.optString("hydratable")))continue;
+    if(!(path.split("/").length==4?"playlist":"sound").equals(entry.optString("hydratable")))continue;
     org.json.JSONObject t=entry.getJSONObject("data");
     if(!link.equals(t.optString("permalink_url"))||!"public".equals(t.optString("sharing")))return "{}";
     org.json.JSONObject p=t.optJSONObject("publisher_metadata"),a=t.optJSONObject("user");
     org.json.JSONObject info=new org.json.JSONObject();
     for(String k:new String[]{"id","title","duration","policy","streamable"})info.put(k,t.opt(k));
+    info.put("album",t.opt("is_album")).put("count",t.opt("track_count"));
     info.put("fullDuration",t.opt("full_duration")).put("image",t.opt("artwork_url")).put("embed",t.opt("embeddable_by"));
     if(a!=null)info.put("artist",a.opt("username"));
     if(p!=null)info.put("credit",p.opt("artist")).put("isrc",p.opt("isrc"));
@@ -161,16 +164,20 @@ public class MainActivity extends Activity {
    return "{}";
   }finally{c.disconnect();}
  }
- String trackSearch(String query)throws Exception{
+ String trackSearch(String query,String kind)throws Exception{
+  if(kind==null)kind="sounds";
+  if(!kind.matches("sounds|sets|people"))throw new IOException();
   if(query==null||query.trim().isEmpty()||query.length()>200)throw new IOException();
-  HttpURLConnection c=connect("https://soundcloud.com/search/sounds?q="+Uri.encode(query));
+  HttpURLConnection c=connect("https://soundcloud.com/search/"+kind+"?q="+Uri.encode(query));
   org.json.JSONArray results=new org.json.JSONArray();
   try(InputStream in=c.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){
    byte[] buf=new byte[8192];int n;
    while((n=in.read(buf))!=-1){if(out.size()>3000000)throw new IOException();out.write(buf,0,n);}
-   Matcher m=Pattern.compile("<h2>\\s*<a href=\"(/[\\w-]+/[\\w-]+)\"[^>]*>([^<]+)</a>",Pattern.CASE_INSENSITIVE).matcher(out.toString("UTF-8"));
+   Matcher m=Pattern.compile("<h2>\\s*<a href=\"(/[\\w-]+(?:/(?:sets/)?[\\w-]+)?)\"[^>]*>([^<]+)</a>",Pattern.CASE_INSENSITIVE).matcher(out.toString("UTF-8"));
    while(m.find()&&results.length()<20){
-    if(valid("https://soundcloud.com"+m.group(1)))results.put(new org.json.JSONArray().put(m.group(1)).put(m.group(2)));
+    String path=m.group(1);
+    if("people".equals(kind)?!path.matches("/[a-zA-Z0-9_-]+"):!valid("https://soundcloud.com"+path)||"sets".equals(kind)!=path.contains("/sets/"))continue;
+    results.put(new org.json.JSONArray().put(m.group(1)).put(m.group(2)));
    }
    return results.toString();
   }finally{c.disconnect();}
