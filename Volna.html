@@ -34,8 +34,8 @@ dialog .close{float:right;padding:0;width:36px;height:36px;font-size:21px}
 dialog .full{width:100%}
 dialog .secondary{font-size:14px;margin-top:12px;color:#ffb48e;background:none;padding:6px 0}
 #matchName{overflow-wrap:anywhere;color:var(--peach)}
-#msg,#notice{margin-top:12px;line-height:1.45;color:#ffc49c}
-#msg:empty,#notice:empty{display:none}
+#msg{margin-top:12px;line-height:1.45;color:#ffc49c}
+#msg:empty{display:none}
 #examples{border-top:1px solid #39393e;margin-top:20px;padding-top:14px}
 #examples button{font-size:13px;padding:10px 12px;margin:9px 5px 0 0}
 #results{margin-top:12px}
@@ -43,9 +43,6 @@ dialog .secondary{font-size:14px;margin-top:12px;color:#ffb48e;background:none;p
 .result a{font-size:14px}
 #playerBar{position:fixed;bottom:0;left:0;right:0;border-top:1px solid #ffffff14;background:#1b1c21;z-index:3}
 footer{position:static;border:0;max-width:1220px;margin:auto}
-#dock{margin:auto;max-width:1220px;padding:12px 5% 0}
-#dock a{font-size:13px}
-#notice{font-size:14px;margin:0 auto 6px}
 iframe{display:block;width:100%;height:130px;border:0;border-radius:12px}
 #loader iframe{margin-top:16px}
 #clock{font-size:13px;font-variant-numeric:tabular-nums;color:#c3c4cb}
@@ -142,9 +139,8 @@ article button,footer button{padding:7px;background:none;color:#b6b0bd}
 #volumeBox{position:absolute;bottom:115%;right:-10px;background:#211e28;padding:15px;border-radius:17px;border:var(--edge);z-index:3}
 #loudness{width:140px;padding:0;display:block;margin:0;accent-color:var(--accent)}
 .credit{justify-content:center;height:32px;margin-top:7px}
-#provider,#clipFull{background:none;padding:4px;color:#aca5b1;font-size:12px;margin:0}
-#provider:hover,#clipFull{color:var(--peach)}
-#provider svg{width:15px}
+#clipFull{background:none;padding:4px;color:#aca5b1;font-size:12px;margin:0}
+#clipFull{color:var(--peach)}
 #waveSettings{margin-top:12px;padding:13px;border-radius:17px;border:var(--edge);background:#ffffff06}
 #waveSettings .caption{margin-bottom:10px}
 #tune{background:none;border:0;padding:0;font-size:14px;width:auto;height:auto}
@@ -188,14 +184,6 @@ aside{gap:5px}
 #seek,#vol{width:12%;padding:0;margin:0;accent-color:var(--accent)}
 #seek{flex:1}
 #play{padding:0;display:grid;place-items:center;border-radius:50%}
-#widgetPanel{position:fixed;inset:auto 4vw calc(var(--bar,0px) + 48px) auto;width:min(440px,92vw);padding:14px;background:#211d25;border:var(--edge);box-shadow:0 10px 50px #0009;border-radius:18px;z-index:11}
-#widgetPanel .caption{margin-bottom:10px}
-#widgetPanel .caption button{padding:5px 10px}
-#embed>div[hidden]{display:none!important}
-#dock{padding:0;position:fixed;left:50%;bottom:calc(var(--bar,0px) + 34px);transform:translateX(-50%);z-index:8;max-width:min(90%,560px);width:max-content;margin:0}
-#notice{white-space:normal;padding:11px 17px;border-radius:15px;background:#242025f7;font-size:13px;color:#fff;display:block;margin:0}
-#notice:empty{display:none}
-#notice a{color:var(--peach)}
 #toast{position:fixed;z-index:15;bottom:calc(var(--bar,0px) + 36px);left:50%;transform:translateX(-50%);color:#24171e;background:#fff0f4;padding:12px 18px;font-size:14px;border-radius:18px;max-width:94%;width:max-content;box-shadow:0 4px 24px #0007}
 dialog{background:#221e25;border:var(--edge)}
 dialog .close{float:right}dialog small{white-space:normal}
@@ -215,9 +203,6 @@ dialog h2{margin-bottom:22px}
 .focus body,.front{padding-bottom:0!important}
 .mini body{padding:0!important}
 .mini #playerBar{display:block;inset:auto 12px 15px 12px}
-.mini #widgetPanel{display:block!important;top:8px;left:12px;right:12px;bottom:auto;width:auto;padding:5px}
-.mini #widgetPanel .caption{display:none}
-.mini #embed iframe{height:122px}
 .mini #railBottom,.mini #moreNow{display:none}
 @media(min-width:1450px){#stage{grid-template-columns:minmax(0,1fr) minmax(0,1.55fr) minmax(0,1fr)}.stack article{padding:12px}.stack{gap:10px}}
 @media(max-width:1120px){:root{--rail:55px;--pad:2vw}#stage{gap:2vw;grid-template-columns: minmax(0,1fr) minmax(0,1.42fr) minmax(0,1fr)}.stack article{gap:8px}article span{font-size:13px}article small{font-size:12px}
@@ -245,9 +230,8 @@ header{padding:0 10px;display:flex;gap:8px;flex-wrap:nowrap;height:var(--head)}#
 #libraryPage{padding-top:16px}h2{font-size:20px}.headline{gap:6px}.headline .subtle{margin-left:auto;font-size:12px}#playerBar{inset:auto 10px 10px 10px;border-radius:20px}
 footer{padding:10px;gap:4px;flex-wrap:wrap}footer img{width:38px!important;height:38px!important}footer button{padding:5px}#now{font-size:13px}#now small{font-size:11px}aside{gap:1px}#play{width:37px;height:37px}
 #seek{flex:auto;order:9;width:100%;height:13px;margin-top:3px}
-#toast,#dock{bottom:calc(var(--bar,0px) + 16px)}
+#toast{bottom:calc(var(--bar,0px) + 16px)}
 .focus #stage{padding-top:24px}.focus #center{order:0}
-#widgetPanel{bottom:calc(var(--bar,0px) + 60px)}
 }
 @media(max-width:420px){#sound,#nowLike{display:none}#q{font-size:12px}#searchBox i{display:none}#bigNav{gap:10px}.stack article button{display:flex}#timeline{gap:7px}}
 .card{position:relative;cursor:pointer}
@@ -259,7 +243,6 @@ footer{padding:10px;gap:4px;flex-wrap:wrap}footer img{width:38px!important;heigh
 .circle .artbox,.circle .artbox img{border-radius:50%}
 .miniClose{display:none}.mini .miniClose{display:flex}
 .ambient img{filter:blur(100px) saturate(1.55)!important}
-.mini #widgetPanel:not(:has(#embed>div:not([hidden]))){display:none!important}
 #list article{cursor:pointer}
 #list article button{flex-shrink:0}
 #now,#now small,.card span,.card small,.stack span,.stack small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -406,8 +389,7 @@ footer{padding:10px;gap:4px;flex-wrap:wrap}footer img{width:38px!important;heigh
  body:not(.front) #libraryPage{padding-bottom:72px}
  body.front #home{padding-bottom:74px}
  .focus body.front #home{padding:0}
- #toast,#dock,#jobChip{bottom:calc(var(--bar,0px) + 80px)}
- #widgetPanel{bottom:calc(var(--bar,0px) + 128px)}
+ #toast,#jobChip{bottom:calc(var(--bar,0px) + 80px)}
  #railImport{display:flex}
  .opened #rail #brandName{display:block}
  .opened #rail #brand{width:auto;background:none}
@@ -440,21 +422,14 @@ footer{padding:10px;gap:4px;flex-wrap:wrap}footer img{width:38px!important;heigh
  #queueText{display:none}
  #list article .find{font-size:12px;padding:7px 8px}
  #list article span{font-size:13px}
- .focus #toast,.focus #dock{bottom:10px}
+ .focus #toast{bottom:10px}
 }
 @media(max-width:490px){#sound{display:none}.tools #importTop svg{display:none}#searchBox{gap:5px}#q{font-size:13px}}
 @media(max-width:415px){.importTabs button svg,#yaImport svg{display:none}.importTabs button{font-size:12px;padding:11px 4px}#filePanel .checkRow{font-size:14px}#q{font-size:12px}#list article .find svg{display:none}}
-/* A widget needs a nonzero viewport to calculate its waveform before it opens. */
-html:not(.mini) #widgetPanel[hidden],#embed>div[hidden]{display:block!important;position:fixed;left:-200vw;right:auto;visibility:hidden;pointer-events:none;width:min(440px,92vw)}
-#notice button{display:inline-flex;font-size:13px;margin:6px;padding:6px 10px;background:#ff5279;color:#fff}
+/* The official audio widget needs a nonzero viewport, even while preloading. */
+#embed{position:fixed;top:0;left:-10000px;visibility:hidden;pointer-events:none;width:440px;height:150px;overflow:hidden}
+#embed>div,#embed iframe{width:100%;height:100%;border:0}
 #toast{pointer-events:none}
-#notice .noticeClose{float:right;padding:5px;margin:0 0 0 9px;background:#ffffff13}
-#widgetPanel:not([hidden])~#dock{left:22%;max-width:39vw}
-@media(max-width:870px){
- #widgetPanel:not([hidden])~#dock{left:50%;max-width:93vw;bottom:calc(var(--bar,0px) + 360px)}
- #widgetPanel:not([hidden])~#dock #notice{padding:10px;font-size:12px}
- #widgetPanel:not([hidden])~#dock #notice a{font-size:11px}
-}
 :root{--accent:#d398ff;--peach:#d8afff;--bar:132px;--dock-gap:14px;--pad:clamp(22px,3vw,60px);--head:72px}
 html{background:#0d0e18}
 body{min-height:100dvh;background:transparent}
@@ -514,7 +489,7 @@ button.hot,button.hot:hover,#importButton{background:#a568f6;color:white}
 #yaPanel{background:linear-gradient(110deg,#c59bff12,#ffffff06)}
 #yaPanel .yaOverview{display:block}
 #yaSummary{line-height:1.45}
-#list article a,#notice a,#sheetBody a,#filePanel .secondary,.importHelp summary{color:#dbb1fc}
+#list article a,#sheetBody a,#filePanel .secondary,.importHelp summary{color:#dbb1fc}
 #searchExtra:empty{display:none}
 #topHint{font-size:13px;color:#bbb3cb}
 #stage{min-height:calc(100dvh - var(--head) - var(--bar) - 48px);display:flex;align-items:center;justify-content:center;padding:18px 0}
@@ -525,7 +500,6 @@ button.hot,button.hot:hover,#importButton{background:#a568f6;color:white}
 #stage #focusArt{position:absolute;display:grid;place-items:center;inset:12px 12px auto auto;width:37px;height:37px;padding:0;border:1px solid #ffffff22;background:#12101f91;backdrop-filter:blur(12px);border-radius:12px;color:#fff}
 #stage #songTitle{font-size:clamp(24px,2.25vw,40px);margin:24px 0 0;width:100%;line-height:1.2;font-weight:650}
 #stage #artistLabel{font-size:clamp(17px,1.35vw,25px);font-weight:500;line-height:1.25;color:#cdc7db;letter-spacing:0;margin:6px 0 0;max-width:100%}
-#stage #provider{margin-top:14px;font-size:13px;color:#d4cbdf}
 .showTrack #home,.showTrack #libraryPage{display:none}
 .reading #stage{grid-template-columns:minmax(0,1fr) minmax(0,1.13fr);gap:5%;display:grid}
 .reading #stage #lyricsPanel,.focus.reading #stage #lyricsPanel{height:clamp(275px,calc(100dvh - var(--head) - var(--bar) - 98px),860px)}
@@ -574,10 +548,8 @@ button.hot,button.hot:hover,#importButton{background:#a568f6;color:white}
 #playerBar .miniClose{display:none}
 .mini #playerBar .miniClose{display:grid}
 .mini #playerBar #lyricsBtn,.mini #playerBar #queueBtn,.mini #playerBar #nowView{display:none}
-.mini #widgetPanel{z-index:3}
-#dock,#toast,#jobChip{bottom:calc(var(--bar) + 27px)}
+#toast,#jobChip{bottom:calc(var(--bar) + 27px)}
 #jobChip{background:#dfc5ff}
-#widgetPanel{bottom:calc(var(--bar) + 32px)}
 @media(hover:none){.card .cardMenu{opacity:1}.card .vote{display:none}}
 #rail #brand{padding:0}
 #playerBar #nowView:not(.on){color:#e0acff;background:#ba6bff1d;border-color:#c087ff28}
@@ -643,7 +615,7 @@ button.hot,button.hot:hover,#importButton{background:#a568f6;color:white}
  .reading #stage #lyricsPanel,.focus.reading #stage #lyricsPanel{height:calc(100dvh - var(--head) - var(--bar) - 62px);min-height:235px;margin:0}
  .reading #stage #lyricsPanel .caption{margin-bottom:0}
  .reading.focus #stage #center{display:flex;position:fixed;top:10px;right:13px;width:40px;height:40px;z-index:3}
- .reading.focus #stage #center :is(#artistLabel,#songTitle,#provider,#playingState,#bigArt){display:none}
+ .reading.focus #stage #center :is(#artistLabel,#songTitle,#playingState,#bigArt){display:none}
  .reading.focus #stage #center .artFrame{display:block;width:40px;height:40px}
  #playerBar,.front #playerBar{padding:9px 13px 8px;border-radius:20px}
  .transport{height:auto;grid-template-columns:1fr auto;row-gap:6px;column-gap:8px}
@@ -658,16 +630,13 @@ button.hot,button.hot:hover,#importButton{background:#a568f6;color:white}
  #now small{margin-top:2px}
  #playerBar #clipFull{position:absolute;bottom:calc(100% + 8px);right:6px;background:#503077}
  #playerBar #volumeBox{bottom:44px}
- #widgetPanel{bottom:calc(var(--bar) + 22px)}
- #toast,#dock,#jobChip{bottom:calc(var(--bar) + 20px)}
+ #toast,#jobChip{bottom:calc(var(--bar) + 20px)}
  .mini #playerBar{padding:8px 12px;border-radius:17px}
  .mini #playerBar #cover{width:35px;height:35px}
  .mini #playerBar #timeline{height:24px}
  .mini #playerBar #bigPlay{height:38px;width:38px}
  .mini #playerBar #volumeBox{bottom:auto;top:36px}
  .mini #playerBar .transport{row-gap:0}
- .mini #widgetPanel{top:7px}
- .mini #embed iframe{height:118px}
 }
 @media(max-width:560px){
  #cards,#artistsRow{grid-auto-columns:clamp(112px,35vw,166px);--gap:11px}
@@ -751,6 +720,8 @@ button.hot,button.hot:hover,#importButton{background:#a568f6;color:white}
 #cards .artbox,#list.gallery .artbox{position:relative}
 #list article .service{font-size:12px;flex-shrink:0}
 #cards .emptySources{grid-column:span 4;color:#c1b6cf;font-size:15px;line-height:1.45}
+#now small.playbackHint{color:#ffd0aa}
+#playerBar #bigNav #bigPlay.retry svg{fill:none}
 #now .srcName{font-style:normal;color:#d9b8ff}
 @media(max-width:1020px){#sourcePick{padding:7px;gap:4px}#sourcePick .sourceGlobe{display:none}#searchBox{gap:7px}}
 @media(max-width:570px){#sourceLabel{font-size:12px}#searchBox{padding:0 6px 0 10px;gap:5px}#sourcePick{padding:7px 6px}#searchBox #q{font-size:13px}#cards .emptySources{grid-column:span 2}}
@@ -932,7 +903,6 @@ button.hot,button.hot:hover,#importButton{background:#a568f6;color:white}
   </div>
   <h1 id=songTitle></h1>
   <div id=artistLabel></div>
-  <button id=provider onclick="soundPanel()" data-ic="cloud" title="Виджет SoundCloud">SoundCloud</button>
  </div>
  <section id=lyricsPanel hidden>
   <div class=caption><h2>Текст песни</h2></div>
@@ -973,18 +943,14 @@ button.hot,button.hot:hover,#importButton{background:#a568f6;color:white}
 </div>
 </main>
 <button id=jobChip hidden onclick="filterBy(2)" aria-label="Открыть ход подбора"></button>
-<div id=widgetPanel hidden>
- <div class=caption><b>SoundCloud</b><button onclick="showProvider(false)" title="Свернуть виджет">×</button></div>
- <div id=embed></div>
-</div>
-<div id=dock hidden><div id=notice role=status></div></div>
+<div id=embed aria-hidden="true" inert></div>
 <dialog id=sheet><button class=close aria-label="Закрыть" onclick="sheet.close()">×</button><h2 id=sheetTitle></h2><div id=sheetBody></div></dialog>
 <div id=toast hidden role=status></div>
 <div id=playerBar role=region aria-label="Плеер">
  <div class=transport>
   <div class=trackLeft>
    <button id=nowView title="Сейчас играет" onclick="panelView('art')"><img id=cover alt=""></button>
-   <span id=now></span>
+   <span id=now aria-live="polite" aria-atomic="true"></span>
    <button id=heartBtn title="Нравится" data-ic="heart" onclick="if(cur)rateSong(cur)"></button>
    <button id=moreNow title="Меню трека" data-ic="more" onclick="songMenu(cur)"></button>
   </div>
@@ -1220,7 +1186,7 @@ function switchSource(value){
  searchKind='songs'
  unavailableUntil=0
  const changedRoute=(value==='sd')!==(sourceMode==='sd')
- if(value==='sd'){sdRetry.clear();desktopNoticeAt=0}
+ if(value==='sd')sdRetry.clear()
  if(yaJob?.running)stopBatch()
  sourceMode=prefs.source=value;storePrefs();sourceCaption()
  clearQuery();setPanel('');menu(false)
@@ -1549,7 +1515,6 @@ function filterBy(n,fromHistory=false){
  finding=false;searchMode='catalog';searchKind='songs';q.blur()
  setPanel('')
  if(!fromHistory&&trail[atPage]!==n){trail.splice(atPage+1);trail.push(n);atPage++}
- if(!widgetPanel.hidden)showProvider(false)
  if(n!==mode)yaSubset=false
  q.value='';clearQuery();mode=n;menu(false)
  if(!n)recalc()
@@ -1747,7 +1712,7 @@ function drawProgress(s,f){
  progressRatio=Math.max(0,Math.min(1,f||0))
  const total=secondsTotal()
  elapsed.textContent=displayTime(s)
- durationLabel.textContent=displayTime(total)
+ durationLabel.textContent=displayTime(Math.round(total))
  if(seekPreview===null)scrub.value=progressRatio*1000
  scrub.setAttribute('aria-valuetext',elapsed.textContent+' из '+durationLabel.textContent)
  drawWave()
@@ -1793,11 +1758,20 @@ vol.oninput=()=>{
 vol.oninput()
 document.addEventListener('click',e=>{if(!e.composedPath().includes(volumePanel))volumeOpen(false)})
 function updateButtons(){
- const label=loadingSong?'Отменить загрузку':playing?'Пауза':'Воспроизвести'
+ const failed=active&&active===cur&&retryingSession===playSession&&!playing&&!loadingSong
+ const label=loadingSong?'Отменить загрузку':playing?'Пауза':failed?'Повторить воспроизведение':'Воспроизвести'
  bigPlay.title=label;bigPlay.setAttribute('aria-label',label)
  bigPlay.classList.toggle('loading',loadingSong)
- bigPlay.innerHTML=icon(loadingSong?'loader':playing?'pause':'play')
- playingState.textContent=loadingSong?'Загрузка…':playing?(clipsOn?'Фрагмент · 30 секунд':'Сейчас играет'):active?'На паузе':'Сейчас в плеере'
+ bigPlay.classList.toggle('retry',!!failed)
+ bigPlay.innerHTML=icon(loadingSong?'loader':playing?'pause':failed?'refresh':'play')
+ const hint=heard?'Звук прервался':'Не удалось включить'
+ playingState.textContent=loadingSong?'Загрузка…':playing?(clipsOn?'Фрагмент · 30 секунд':'Сейчас играет'):failed?sourceName(cur):active?'На паузе':'Сейчас в плеере'
+ info(now,cur)
+ const detail=now.querySelector('small')
+ if(failed){
+  detail.className='playbackHint';detail.textContent=hint
+  now.title+=' · '+hint+'. Нажми «Повторить воспроизведение».'
+ }else if(recording(cur))detail.append(el('i','srcName',' · '+(cur.sc&&sourceMode==='sd'&&!liveSlot?'SC Desktop':sourceName(cur))))
  repeatButton.classList.toggle('on',repeatOne);repeatButton.setAttribute('aria-pressed',String(repeatOne))
  shuffleMain.classList.toggle('on',shuffleOn);shuffleMain.setAttribute('aria-pressed',String(shuffleOn))
 }
@@ -1833,11 +1807,6 @@ function travel(n){
  const idx=atPage+n
  if(idx<0||idx>=trail.length)return
  atPage=idx;filterBy(trail[idx],true)
-}
-function showProvider(open=widgetPanel.hidden){
- if(open&&!liveSlot)return openSC()
- widgetPanel.hidden=!open
- if(!open)dock.hidden=true
 }
 function queueChange(t,action){
  const rows=upcoming(),i=rows.indexOf(t)
@@ -1898,7 +1867,6 @@ function setPanel(next){
  if(panel===next)return
  if(!panel)returnScroll=window.scrollY
  if(focusMode&&next!=='art'&&next!=='lyrics')focusPlayer(false)
- if(!widgetPanel.hidden)showProvider(false)
  menu(false);volumeOpen(false)
  panel=next
  const artPage=panel==='art'||panel==='lyrics'
@@ -1932,7 +1900,6 @@ function drawCenter(){
  heartBtn.title=cur?.like?'Убрать из любимых':'Нравится'
  heartBtn.setAttribute('aria-label',heartBtn.title)
  heartBtn.setAttribute('aria-pressed',String(!!cur?.like))
- provider.hidden=!cur?.sc||!allowed(cur)||sourceMode==='sd'&&!liveSlot
  updateButtons()
 }
 function drawHome(){
@@ -1997,8 +1964,7 @@ function render(){
  }
  updateImportPanel()
  links.querySelectorAll('button').forEach(b=>b.classList.toggle('on',!panel&&!searching&&Number(b.dataset.n)===mode))
- info(now,cur);paint(cover,cur)
- if(recording(cur))now.querySelector('small').append(el('i','srcName',' · '+(cur?.sc&&sourceMode==='sd'&&!liveSlot?'SC Desktop':sourceName(cur))))
+ paint(cover,cur)
  heartBtn.hidden=moreNow.hidden=!cur
  home.hidden=!!panel||mode!==0||searching
  libraryPage.hidden=!home.hidden||panel==='lyrics'||panel==='art'
@@ -2079,7 +2045,7 @@ async function coversFor(songs,session){
     for(const child of list.children)if(child.song===t){
      paint(child.querySelector('img'),t,true);info(child.querySelector('span'),t)
     }
-    if(t===cur){previousArt=null;drawCenter();paint(cover,t);info(now,t)}
+    if(t===cur){previousArt=null;drawCenter();paint(cover,t)}
    }catch{}
   }
  }
@@ -2159,7 +2125,6 @@ async function searchCloud(input,manual=true){
   }
  }))
 }
-function soundPanel(){if(liveSlot)showProvider();else if(cur?.sc){start(cur);showProvider(true)}else openSC()}
 function launchSearch(s){
  if(playing)toggle()
  if(window.desktop)window.desktop.search(s)
@@ -2174,7 +2139,6 @@ searchBox.onsubmit=e=>{e.preventDefault();searchCloud(q.value)}
 window.backInPlayer=()=>{
  if(sheet.open){sheet.close();return true}
  if(box.open){box.close();return true}
- if(!widgetPanel.hidden){showProvider(false);return true}
  if(!volumeBox.hidden){volumeOpen(false);return true}
  if(focusMode){focusPlayer(false);return true}
  if(panel){panelView(panel);return true}
@@ -2247,6 +2211,7 @@ function fromSound(sound){
 async function mountWidget(host,url){
  const shell=document.createElement('iframe')
  shell.title='Плеер SoundCloud'
+ if(host.parentNode===embed)shell.tabIndex=-1
  shell.allow='autoplay; encrypted-media'
  host.replaceChildren(shell)
  const doc=shell.contentDocument
@@ -2469,65 +2434,92 @@ function setPlaying(value){
 function progress(seconds,ratio){
  drawProgress(seconds,ratio);syncLyric(seconds);trackTime(seconds,ratio)
 }
-let retryingSession=-1,audioTimer,unavailableSource='',unavailableUntil=0
+let retryingSession=-1,usedBackup=false,audioTimer,unavailableSource='',unavailableUntil=0
 function skipSource(t){
  return sourceMode==='all'&&Date.now()<unavailableUntil&&sourceOf(t)===unavailableSource
 }
-function failedStream(t){
- dock.hidden=false
- notice.textContent=sourceName(t)+' · Запись недоступна. '
- notice.prepend(btn('close','Закрыть сообщение',()=>{dock.hidden=true},'noticeClose'))
- notice.append(btn('search','Другие версии',()=>chooseVersion(t),'',true))
+// Pick at most one other release. A similar name alone is not enough.
+function backupMatch(target,items){
+ const code=recordingCode(target.yaIsrc)
+ const choices=items.filter(t=>{
+  const r=recording(t)
+  if(!r||!allowed(t)||sameRelease(target,t)||record(t).muted)return false
+  if(code&&code===recordingCode(r.isrc))return true
+  const duration=r.fullDuration||r.duration
+  return target.yaDuration&&duration&&Math.abs(duration-target.yaDuration)<=3000
+ })
+ const hit=bestVersion(target,choices)
+ if(!hit)return null
+ const m=matchDetails(target,hit)
+ return m.sameCode||m.score>=98?hit:null
 }
-async function recoverPlayback(song,session){
- if(session!==playSession||retryingSession===session||!song)return
+async function findBackup(song,alive){
+ const target={...song,yaDuration:song.yaDuration||recording(song).duration,yaIsrc:song.yaIsrc||recording(song).isrc}
+ const saved=backupMatch(target,tracks)
+ if(saved)return saved
+ const sources=catalogIds(sourceMode).filter(id=>id==='sc'||id!==sourceOf(song))
+ if(!sources.length)return null
+ let done=false,timer,remaining=sources.length
+ return new Promise(resolve=>{
+  function finish(hit){
+   if(done)return
+   done=true;clearTimeout(timer);resolve(hit)
+  }
+  timer=setTimeout(()=>finish(null),5000)
+  for(const id of sources){
+   const source=sourceMode==='sd'?'sd':id
+   versionsFor(target,song.artist+' '+song.title,()=>!done&&alive(),false,source)
+    .then(rows=>{
+     if(done||!alive())return
+     const hit=backupMatch(target,rows)
+     if(hit)finish(hit)
+    }).catch(()=>{}).finally(()=>{if(--remaining===0)finish(null)})
+  }
+ })
+}
+function playbackConfirmed(song){
+ const r=logFor(song)
+ if(r.failure){r.failure=0;storePrefs()}
+}
+async function recoverPlayback(song,session,interrupted=false){
+ if(session!==playSession||retryingSession===session||!song||active!==song)return
  clearTimeout(audioTimer)
  retryingSession=session
- loadingSong=false;setPlaying(false)
- logFor(song).failure=Date.now();storePrefs()
+ desktopPlay=null
+ audio.onerror=audio.onplaying=null
+ audio.pause()
+ if(requestedPause){loadingSong=false;setPlaying(false);return}
  const source=sourceOf(song)
- if(sourceMode==='all'&&recording(song)){
-  const alternative=source==='au'?'sc':'au'
-  const alive=()=>session===playSession&&song===active&&!playing&&sourceMode==='all'&&!requestedPause
-  if(wave){
-   // Move radio playback away from an unresponsive service, retaining all saved tracks.
-   const next=upcoming().find(t=>sourceOf(t)!==source)
-   if(next&&failures<3){
-    unavailableSource=source;unavailableUntil=Date.now()+120000;failures++
-    toast(sourceName(song)+' недоступен. Продолжаем в другом источнике.')
-    start(next);return
+ if(!interrupted&&!heard){logFor(song).failure=Date.now();storePrefs()}
+ if(wave&&sourceMode==='all'&&recording(song)){
+  const next=upcoming().find(t=>sourceOf(t)!==source)
+  if(next&&failures<3){
+   unavailableSource=source;unavailableUntil=Date.now()+120000;failures++
+   start(next);return
+  }
+ }else if(!wave&&!interrupted&&!heard&&!usedBackup&&recording(song)){
+  const alive=()=>session===playSession&&song===active&&!requestedPause
+  loadingSong=true;setPlaying(false)
+  const found=await findBackup(song,alive)
+  if(!alive())return
+  if(found){
+   if(song.sc&&found.sc){
+    // Leave the selected song, its Yandex binding, likes and queue intact.
+    usedBackup=true;retryingSession=-1;scDuration=0
+    liveSlot=makeSlot(found)
+    return startCloud(song,session,true)
    }
-  }else if(!heard&&catalogIds(alternative).length){
-   loadingSong=true;updateButtons()
-   toast('Проверяем запись в '+sourceLabels[alternative]+'…')
-   const target={...song,yaDuration:song.yaDuration||recording(song).duration,yaIsrc:song.yaIsrc||recording(song).isrc}
-   let done=false,timeout
-   const candidates=await Promise.race([
-    versionsFor(target,song.artist+' '+song.title,()=>!done&&alive(),false,alternative).catch(()=>[]),
-    new Promise(resolve=>{timeout=setTimeout(()=>resolve([]),7000)})
-   ])
-   done=true;clearTimeout(timeout)
-   if(!alive())return
-   loadingSong=false;updateButtons()
-   const found=bestVersion(target,candidates)
-   if(found){
-    const replacement=tracks.find(t=>sameRelease(t,found))||found
-    if(!tracks.includes(replacement)){replacement.remote=true;replacement.discovery=true}
-    queue=queue.map(t=>t===song?replacement:t)
-    toast('Нашли эту запись в '+sourceName(replacement))
-    start(replacement);return
-   }
+   const replacement=tracks.find(t=>sameRelease(t,found))||found
+   if(!tracks.includes(replacement)){replacement.remote=true;replacement.discovery=true}
+   queue=queue.map(t=>t===song?replacement:t)
+   start(replacement,true);return
   }
  }
- if(session!==playSession||playing)return
+ if(session!==playSession)return
  if(wave&&failures<3&&upcoming().length){
-  failures++;toast('Трек недоступен. Включаем следующий.')
-  step(1,true);return
+  failures++;step(1,true);return
  }
- if(song.sc){
-  cloudNotice('Не удалось запустить запись.',song.sc.url)
-  if(liveSlot)showProvider(true)
- }else failedStream(song)
+ loadingSong=false;setPlaying(false)
 }
 function resetPlayer(){
  desktopPlay=null
@@ -2535,26 +2527,15 @@ function resetPlayer(){
  playSession++;active=null;widget=null;scDuration=0;seekPreview=null;seekHint.hidden=true
  audio.pause();audio.removeAttribute('src');audio.load()
  if(blobUrl){URL.revokeObjectURL(blobUrl);blobUrl=null}
- clearTimeout(preloadTimer);liveSlot?.host.remove();liveSlot=null;loadingSong=false;widgetPanel.hidden=true;notice.replaceChildren();dock.hidden=true
+ clearTimeout(preloadTimer);dropWidget();loadingSong=false
  setPlaying(false);progress(0,0)
-}
-function cloudNotice(text,url){
- dock.hidden=false
- notice.textContent=text+' '
- notice.prepend(btn('close','Закрыть сообщение',()=>{dock.hidden=true},'noticeClose'))
- if(active&&recording(active)){
-  const target=active
-  notice.append(btn('search','Другая версия',()=>{showProvider(false);openSC(target);scForm.requestSubmit()},'',true))
- }
- notice.append(externalLink(url,'Открыть в SoundCloud ↗'))
 }
 let failures=0,requestedPause=false
 function cloudTrack(t){return !!(t?.sc&&!t.file&&!t.url)}
-function makeSlot(t){
+function makeSlot(t,url=t.sc.url){
  const host=el('div'),slot={t,host,ready:false}
- host.hidden=true
  embed.append(host)
- slot.promise=mountWidget(host,t.sc.url).then(m=>{
+ slot.promise=mountWidget(host,url).then(m=>{
   m.player.bind(m.events.READY,()=>{slot.ready=true})
   return m
  }).catch(()=>null)
@@ -2571,7 +2552,7 @@ async function signalFromCloud(song,session,data){
  if(session!==playSession)return
  const full=fromSound(data)
  if(full&&!full.sc.pending){
-  if(song.sc.pending||!song.sc.image||!song.sc.duration){
+  if(song.sc.pending||!song.sc.image||!song.sc.duration||!song.sc.id&&full.sc.id){
    const url=song.sc.url
    song.sc={...song.sc,...full.sc,url,isrc:full.sc.isrc||song.sc.isrc,credit:full.sc.credit||song.sc.credit}
    if(!isImported(song)){song.title=full.title;song.artist=full.artist}
@@ -2591,59 +2572,100 @@ async function loadSignal(song,session,url){
   if(session===playSession&&Array.isArray(samples)&&samples.length<20000&&samples.every(Number.isFinite))drawSignal(song,samples)
  }catch{}
 }
-async function startCloud(song,session){
- requestedPause=false
- let progressed=false,waiting=false
- const slot=liveSlot,url=song.sc.url
- const unavailable=()=>{
-  if(session!==playSession||progressed||requestedPause||waiting)return
-  waiting=true
-  recoverPlayback(song,session)
+// One player owns the transport. Retired frames must not change its state.
+function dropWidget(){
+ const slot=liveSlot
+ liveSlot=null;widget=null
+ slot?.clearTimers?.()
+ slot?.host.remove()
+}
+async function startCloud(song,session,retried=false){
+ const slot=liveSlot
+ const current=()=>session===playSession&&liveSlot===slot&&active===song
+ let progressed=false,signalled=false,pauses=0,timeout,nudge
+ slot.clearTimers=()=>{clearTimeout(timeout);clearTimeout(nudge)}
+ const unavailable=async()=>{
+  if(!current())return
+  dropWidget()
+  if(requestedPause||progressed||retried||usedBackup||song.sc.blocked||song.sc.preview)return recoverPlayback(song,session,progressed)
+  // Recreate a stalled (possibly preloaded) frame once, for the same recording.
+  loadingSong=true;setPlaying(false)
+  const sc=song.sc
+  let id=trackNumber(sc.id)
+  if(!id){
+   const meta=await Promise.race([soundInfo(sc.url),new Promise(resolve=>setTimeout(resolve,1500))])
+   if(session!==playSession||active!==song||liveSlot)return
+   if(meta?.policy==='BLOCK'||meta?.policy==='SNIP'||meta?.streamable===false||meta?.embed==='none')
+    return recoverPlayback(song,session)
+   id=trackNumber(meta?.id)
+  }
+  liveSlot=makeSlot(song,id?'https://api.soundcloud.com/tracks/'+id:sc.url)
+  return startCloud(song,session,true)
  }
- const timer=setTimeout(unavailable,sourceMode==='all'?9500:18000)
+ timeout=setTimeout(unavailable,retried?7000:9000)
  const mounted=await slot.promise
- if(session!==playSession)return
- if(!mounted){clearTimeout(timer);return unavailable()}
+ if(!current())return
+ if(!mounted)return unavailable()
  const {player:w,events:ev}=mounted
- const bind=(event,callback)=>w.bind(event,data=>{if(session===playSession)callback(data)})
+ const bind=(event,callback)=>w.bind(event,data=>{if(current())callback(data)})
  bind(ev.PLAY,()=>{
-  loadingSong=false;notice.textContent='';setPlaying(true)
-  if(unavailableSource==='sc')unavailableUntil=0
+  if(requestedPause){w.pause();return}
+  signalled=true;loadingSong=false;setPlaying(true)
  })
  bind(ev.PAUSE,()=>{
-  loadingSong=false;setPlaying(false)
-  if(!progressed&&!requestedPause)setTimeout(()=>{if(!playing)unavailable()},2500)
+  // The widget also sends PAUSE while it is still buffering its first frame.
+  loadingSong=!progressed&&!requestedPause
+  if(loadingSong&&signalled&&++pauses===2){
+   // A rejected start can send PLAY followed by repeated PAUSE and no ERROR.
+   clearTimeout(timeout);timeout=setTimeout(unavailable,retried?3000:4500)
+  }
+  setPlaying(false)
  })
  bind(ev.PLAY_PROGRESS,data=>{
+  if(requestedPause)return
   if(data.currentPosition>0&&!progressed){
-   clearTimeout(timer);progressed=true;failures=0;notice.textContent='';loadingSong=false
-   if(!requestedPause)setPlaying(true)
-   prepareNext()
+   slot.clearTimers();progressed=true;failures=0;loadingSong=false
+   if(unavailableSource==='sc')unavailableUntil=0
+   playbackConfirmed(song);setPlaying(true);prepareNext()
   }
   progress(data.currentPosition/1000,data.relativePosition)
  })
  bind(ev.SEEK,data=>progress(data.currentPosition/1000,data.relativePosition))
- bind(ev.FINISH,ended)
- bind(ev.ERROR,()=>{clearTimeout(timer);loadingSong=false;setPlaying(false);if(progressed)cloudNotice('Воспроизведение прервано.',url);else unavailable()})
+ bind(ev.FINISH,()=>{if(progressed)ended();else unavailable()})
+ bind(ev.ERROR,unavailable)
+ slot.resume=()=>{
+  if(!current())return
+  if(!progressed){
+   slot.clearTimers()
+   timeout=setTimeout(unavailable,retried?7000:9000)
+   nudge=setTimeout(()=>{
+    if(current()&&!progressed&&!playing&&!requestedPause){
+     try{w.play()}catch{unavailable()}
+    }
+   },1600)
+  }
+  try{w.play()}catch{unavailable()}
+ }
  const ready=()=>{
-  if(widget===w||session!==playSession)return
-  widget=w;w.setVolume(+vol.value)
-  w.getDuration(d=>{if(session===playSession){scDuration=d;drawProgress(lastPosition||0,progressRatio)}})
-  w.getCurrentSound(data=>signalFromCloud(song,session,data))
-  w.play()
-  setTimeout(()=>{
-   if(session===playSession&&!playing&&!progressed&&!requestedPause&&!waiting){
-    cloudNotice('Если музыка не началась, нажми ▶ в виджете.',url)
-    showProvider(true)
-   }
-  },5500)
+  if(widget===w||!current())return
+  widget=w
+  try{
+   w.setVolume(+vol.value)
+   w.getDuration(d=>{if(current()){scDuration=d;drawProgress(lastPosition||0,progressRatio)}})
+   w.getCurrentSound(data=>{
+    if(!current())return
+    if(slot.t===song)signalFromCloud(song,session,data)
+    else loadSignal(song,session,data?.waveform_url)
+   })
+  }catch{}
+  slot.resume()
  }
  if(slot.ready)ready()
  else bind(ev.READY,ready)
 }
 // The SQ endpoint issues a short-lived URL for this track number. Keep the
 // same play session, queue, listening history and likes if the widget is needed.
-let desktopPlay=null,desktopNoticeAt=0
+let desktopPlay=null
 function useWidget(song,session){
  if(session!==playSession||song!==active||liveSlot)return
  clearTimeout(audioTimer)
@@ -2652,16 +2674,7 @@ function useWidget(song,session){
  audio.pause();audio.removeAttribute('src');audio.load()
  liveSlot=preloadSlot?.t===song?preloadSlot:makeSlot(song)
  if(liveSlot===preloadSlot)preloadSlot=null
- liveSlot.host.hidden=false;loadingSong=true
- if(sourceMode==='sd'){
-  if(Date.now()-desktopNoticeAt>120000){
-   desktopNoticeAt=Date.now()
-   toast('Поток SC Desktop недоступен. Открываем тот же трек в SoundCloud.')
-  }
-  const label=now.querySelector('.srcName')
-  if(label)label.textContent=' · SoundCloud'
- }
- setPlaying(false);drawCenter()
+ loadingSong=true;setPlaying(false)
  return startCloud(song,session)
 }
 async function desktopStart(song,session){
@@ -2670,8 +2683,7 @@ async function desktopStart(song,session){
  const fallback=()=>{
   if(!current())return
   if(!heard)return useWidget(song,session)
-  clearTimeout(audioTimer);loadingSong=false;setPlaying(false)
-  cloudNotice('Поток прервался.',song.sc.url)
+  recoverPlayback(song,session,true)
  }
  play.fallback=fallback
  try{
@@ -2691,7 +2703,7 @@ async function desktopStart(song,session){
   audio.onplaying=()=>{
    if(!current())return
    clearTimeout(audioTimer);loadingSong=false;failures=0
-   setPlaying(true);prepareNext()
+   playbackConfirmed(song);setPlaying(true);prepareNext()
    if(song.sc.waveform&&!play.signal){play.signal=true;loadSignal(song,session,song.sc.waveform)}
   }
   audioTimer=setTimeout(fallback,5500)
@@ -2699,12 +2711,12 @@ async function desktopStart(song,session){
   resumeTrack()
  }catch{fallback()}
 }
-function start(t){
+function start(t,backup=false){
  if(!t)return openFiles()
  if(!can(t)||!allowed(t))return chooseVersion(t)
  pinned.delete(t);upNext=upNext.filter(x=>x!==t)
  remember(t)
- onStart(t);resetPlayer();cur=t;active=t
+ onStart(t);resetPlayer();cur=t;active=t;usedBackup=backup===true
  if(cloudTrack(t))loadingSong=true
  if(wave)recalc()
  render()
@@ -2714,6 +2726,7 @@ function start(t){
  audio.onplaying=()=>{
   if(session!==playSession)return
   clearTimeout(audioTimer);failures=0;loadingSong=false
+  playbackConfirmed(t)
   if(unavailableSource===sourceOf(t))unavailableUntil=0
   setPlaying(true)
  }
@@ -2731,7 +2744,7 @@ function resumeTrack(){
  audio.play().catch(e=>{
   if(session===playSession&&route===desktopPlay&&e.name!=='AbortError'){
    clearTimeout(audioTimer)
-   if(e.name==='NotAllowedError'){loadingSong=false;setPlaying(false);toast('Нажми ▶ для воспроизведения.')}
+   if(e.name==='NotAllowedError'){loadingSong=false;retryingSession=session;setPlaying(false)}
    else if(route)route.fallback()
    else recoverPlayback(active,session)
   }
@@ -2748,7 +2761,9 @@ function toggle(){
  if(liveSlot){
   if(!widget)return start(cur)
   requestedPause=playing
-  return playing?widget.pause():widget.play()
+  if(!playing)return liveSlot.resume()
+  liveSlot.clearTimers()
+  return widget.pause()
  }
  audio.paused?resumeTrack():audio.pause()
 }
@@ -3990,7 +4005,7 @@ function toggleLyrics(on=lyricsPanel.hidden){
  lyricsPanel.hidden=!on
  document.documentElement.classList.toggle('reading',on)
  lyricsBtn.classList.toggle('on',on);lyricsBtn.setAttribute('aria-pressed',String(on))
- if(on){if(!widgetPanel.hidden)showProvider(false);window.scrollTo(0,0);loadLyrics(cur,true)}
+ if(on){window.scrollTo(0,0);loadLyrics(cur,true)}
  else{lyricGeneration++;lyricTrack=null}
 }
 function editLyrics(){

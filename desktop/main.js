@@ -180,7 +180,7 @@ app.whenReady().then(()=>{
  protocol.handle('volna',local)
  session.defaultSession.setPermissionRequestHandler((wc,p,cb)=>cb(false))
  Menu.setApplicationMenu(null)
- main=new BrowserWindow({width:1320,height:892,minWidth:820,minHeight:570,backgroundColor:'#111115',title:'Волна',webPreferences:preferences})
+ main=new BrowserWindow({width:1320,height:892,minWidth:820,minHeight:570,backgroundColor:'#111115',title:'Волна',webPreferences:{...preferences,autoplayPolicy:'no-user-gesture-required'}})
  main.on('leave-full-screen',()=>main.webContents.send('normal-size'))
  lock(main)
  main.loadURL(playerPage)
