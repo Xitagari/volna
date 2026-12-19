@@ -50,6 +50,7 @@ public class MainActivity extends Activity {
     if(!BASE.equals(u.getScheme()+"://"+u.getAuthority()))return null;
     try{
      if("/index.html".equals(u.getPath()))return new WebResourceResponse("text/html","utf-8",getAssets().open("Volna.html"));
+     if("/sc/meta".equals(u.getPath())&&r.getRequestHeaders().entrySet().stream().anyMatch(h->"X-Volna".equalsIgnoreCase(h.getKey())&&"1".equals(h.getValue())))return json(soundMeta(u.getQueryParameter("path")));
      if("/sc/find".equals(u.getPath()))return json(trackSearch(u.getQueryParameter("q")));
      if("/ya/tracks".equals(u.getPath())&&r.getRequestHeaders().entrySet().stream().anyMatch(h->"X-Volna".equalsIgnoreCase(h.getKey())&&"1".equals(h.getValue())))return json(trackDetails(u.getQueryParameter("ids")));
      String link=u.getQueryParameter("url");
@@ -100,6 +101,36 @@ public class MainActivity extends Activity {
   HttpURLConnection h=(HttpURLConnection)new URL(url).openConnection();
   h.setInstanceFollowRedirects(false);h.setConnectTimeout(9000);h.setReadTimeout(12000);
   return h;
+ }
+ String soundMeta(String path)throws Exception{
+  if(path==null||!path.matches("/[a-zA-Z0-9_-]{1,120}/[a-zA-Z0-9_-]{1,255}"))throw new IOException();
+  String link="https://soundcloud.com"+path;
+  HttpURLConnection c=connect(link);
+  c.setReadTimeout(7000);
+  try(InputStream in=c.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){
+   byte[] buf=new byte[8192];int n;
+   while((n=in.read(buf))!=-1){if(out.size()+n>2000000)throw new IOException();out.write(buf,0,n);}
+   String page=out.toString("UTF-8");
+   int mark=page.indexOf("window.__sc_hydration");
+   if(mark<0)return "{}";
+   int start=page.indexOf('[',mark),end=page.indexOf("</script>",mark);
+   if(start<0||end<=start)return "{}";
+   org.json.JSONArray records=new org.json.JSONArray(page.substring(start,end));
+   for(int i=0;i<records.length();i++){
+    org.json.JSONObject entry=records.getJSONObject(i);
+    if(!"sound".equals(entry.optString("hydratable")))continue;
+    org.json.JSONObject t=entry.getJSONObject("data");
+    if(!link.equals(t.optString("permalink_url"))||!"public".equals(t.optString("sharing")))return "{}";
+    org.json.JSONObject p=t.optJSONObject("publisher_metadata"),a=t.optJSONObject("user");
+    org.json.JSONObject info=new org.json.JSONObject();
+    for(String k:new String[]{"title","duration","policy","streamable"})info.put(k,t.opt(k));
+    info.put("fullDuration",t.opt("full_duration")).put("image",t.opt("artwork_url")).put("embed",t.opt("embeddable_by"));
+    if(a!=null)info.put("artist",a.opt("username"));
+    if(p!=null)info.put("credit",p.opt("artist")).put("isrc",p.opt("isrc"));
+    return info.toString();
+   }
+   return "{}";
+  }finally{c.disconnect();}
  }
  String trackSearch(String query)throws Exception{
   if(query==null||query.trim().isEmpty()||query.length()>200)throw new IOException();

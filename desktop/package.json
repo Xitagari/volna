@@ -1,1 +1,1 @@
-{"name":"volna-desktop","productName":"Volna","version":"3.3.0","main":"main.js","private":true,"devDependencies":{"electron":"45.8.2"},"scripts":{"start":"electron ."}}
+{"name":"volna-desktop","productName":"Volna","version":"3.4.0","main":"main.js","private":true,"devDependencies":{"electron":"45.8.2"},"scripts":{"start":"electron ."}}

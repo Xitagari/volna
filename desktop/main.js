@@ -14,6 +14,29 @@ async function local(req){
    const file=req.url===playerPage?'Volna.html':'toolbar.html'
    return new Response(await fs.readFile(path.join(__dirname,file)),{headers:{'Content-Type':'text/html;charset=UTF-8'}})
   }
+  if(url.pathname==='/sc/meta'){
+   const part=url.searchParams.get('path')||''
+   if(req.headers.get('X-Volna')!=='1'||!/^\/[\w-]{1,120}\/[\w-]{1,255}$/.test(part))return new Response(null,{status:400})
+   const link='https://soundcloud.com'+part
+   const response=await net.fetch(link,{credentials:'omit',redirect:'error',signal:AbortSignal.timeout(7000)})
+   if(!response.ok)return new Response(null,{status:502})
+   const buffers=[]
+   let size=0
+   for await(const chunk of response.body){
+    if((size+=chunk.length)>2000000)throw Error()
+    buffers.push(chunk)
+   }
+   const page=Buffer.concat(buffers).toString('utf8')
+   const source=/window\.__sc_hydration\s*=\s*(\[[\s\S]*?\])\s*;?\s*<\/script>/.exec(page)
+   const obj=source&&JSON.parse(source[1]).find(x=>x.hydratable==='sound')?.data
+   if(!obj||obj.permalink_url!==link||obj.sharing!=='public')return Response.json({})
+   const p=obj.publisher_metadata||{}
+   return Response.json({
+    title:obj.title,artist:obj.user?.username,credit:p.artist,isrc:p.isrc,
+    duration:obj.duration,fullDuration:obj.full_duration,image:obj.artwork_url,
+    policy:obj.policy,embed:obj.embeddable_by,streamable:obj.streamable
+   })
+  }
   if(url.pathname==='/sc/find'){
    const query=(url.searchParams.get('q')||'').trim()
    if(!query||query.length>200)return new Response(null,{status:400})

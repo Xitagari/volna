@@ -89,6 +89,29 @@ def access_token():
         return token['access_token']
 
 
+def sound_meta(path):
+    if not re.fullmatch(r'/[A-Za-z0-9_-]{1,120}/[A-Za-z0-9_-]{1,255}', path):
+        raise ValueError()
+    link = 'https://soundcloud.com' + path
+    with http.open(link, timeout=7) as response:
+        page = response.read(2000000).decode('utf-8', 'replace')
+    raw = re.search(r'window\.__sc_hydration\s*=\s*(\[.*?\])\s*;?\s*</script>', page, re.S)
+    if not raw:
+        return {}
+    for entry in json.loads(raw[1]):
+        if entry.get('hydratable') != 'sound':
+            continue
+        t = entry.get('data') or {}
+        if t.get('permalink_url') != link or t.get('sharing') != 'public':
+            return {}
+        p = t.get('publisher_metadata') or {}
+        return dict(title=t.get('title'), artist=(t.get('user') or {}).get('username'),
+                    credit=p.get('artist'), isrc=p.get('isrc'), duration=t.get('duration'),
+                    fullDuration=t.get('full_duration'), image=t.get('artwork_url'),
+                    policy=t.get('policy'), embed=t.get('embeddable_by'), streamable=t.get('streamable'))
+    return {}
+
+
 def find_public(query):
     if not 1 <= len(query) <= 200:
         raise ValueError()
@@ -140,6 +163,10 @@ class Player(BaseHTTPRequestHandler):
                 body = json.dumps({'search': bool(CLIENT and SECRET)}).encode()
             elif u.path == '/sc/expand':
                 body = json.dumps(expand(args['url'][0])).encode()
+            elif u.path == '/sc/meta':
+                if self.headers.get('X-Volna') != '1':
+                    return self.send_error(403)
+                body = json.dumps(sound_meta(args['path'][0])).encode()
             elif u.path == '/sc/find':
                 if self.headers.get('X-Volna') != '1':
                     return self.send_error(403)

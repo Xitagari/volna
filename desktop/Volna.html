@@ -699,6 +699,42 @@ button.hot,button.hot:hover,#importButton{background:#a568f6;color:white}
  #playerBar button,#playerBar #nowView,#playerBar #queueBtn,#playerBar #lyricsBtn{width:28px;height:29px}
  #playerBar button svg{width:16px;height:16px}
 }
+/* Compare a Yandex entry with SoundCloud releases in the existing picker. */
+#box:has(#scPanel:not([hidden]) #matchName:not([hidden])){width:min(590px,94vw);max-height:88dvh}
+#matchName:not([hidden]){background:#bd90ff10;border-radius:13px;font-size:15px;font-weight:600;line-height:1.45;color:#f5efff;padding:12px 15px}
+#matchName small{display:block;color:#cca4f4;font-size:12px;margin:0 0 3px;font-weight:500;white-space:normal}
+#matchName:not([hidden])~#scForm{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px}
+#matchName:not([hidden])~#scForm label,#matchName:not([hidden])~#hint{display:none}
+#matchName:not([hidden])~#scForm input{min-width:0;margin:0;padding:12px 14px;font-size:14px}
+#matchName:not([hidden])~#scForm button{margin:0;padding:12px 16px;font-size:14px}
+.matchHeading{font-size:15px;margin-top:22px}
+#results .result{border:1px solid transparent;padding:10px 8px;gap:10px;margin:4px 0;border-radius:14px;background:#ffffff04}
+#results .result.recommended{border-color:#c691ff55;background:#b674ff16}
+#results .result img{width:44px;height:44px;object-fit:cover;border-radius:8px}
+#results .result span{font-size:14px;font-weight:600;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#results .result small{display:block;white-space:nowrap;font-size:12px;margin:2px 0;line-height:1.4;font-weight:400}
+#results .result .matchReason{color:#d1b3f2;white-space:normal;overflow-wrap:anywhere}
+#results .result.recommended .matchReason{color:#a7e6cc}
+#results .result button{flex-shrink:0;font-size:13px;background:#ffffff0d;color:#e5cffb;border-radius:20px;padding:9px 13px}
+#results .result.recommended button:not(:disabled){background:#e2c6ff;color:#24172e}
+#results .result button:disabled{cursor:default}
+#results .result a{font-size:17px;padding:5px;color:#c7c2cf}
+#results>a{display:block;text-align:center;margin:15px 0 6px;font-size:13px;color:#cfaff4}
+#sheetBody .whyMatch{font-size:14px;color:#d9b3ff;margin:8px 0;line-height:1.5}
+#list .reviewText{color:#caa7ef;max-width:205px;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+@media(max-width:850px){#list .reviewText{display:none}}
+@media(max-width:520px){
+ #results .result{padding:9px 7px;gap:5px}
+ #results .result img{width:32px;height:32px}
+ #results .result button{padding:8px 10px;font-size:12px}
+ #results .result a{padding:4px}
+ #results .result .matchReason{font-size:11px}
+}
+@media(max-width:380px){#results .result img{display:none}}
+#matchName:not([hidden])~.secondary{display:none}
+#box #scInput:focus{outline:2px solid #ba8df1;outline-offset:1px}
+#results .result a{display:grid;place-items:center}
+#results .result a svg{width:15px;height:15px}
 </style>
 <div class="ambient" aria-hidden="true"><img id=backgroundArt alt=""></div>
 <canvas id=art width=1600 height=460 hidden></canvas>
@@ -773,7 +809,7 @@ button.hot,button.hot:hover,#importButton{background:#a568f6;color:white}
   <progress id=yaMeter hidden></progress>
   <div id=importReport role=status></div>
   <div class=yaActions>
-   <button id=yaRun onclick="runOrPause()">Подобрать версии</button>
+   <button id=yaRun onclick="runOrPause()">Умный подбор</button>
    <button id=yaAllLike data-ic="heart" onclick="likeImported()">Все в любимые</button>
    <button id=unresolved onclick="yaSubset=!yaSubset;render()">Без версии</button>
   </div>
@@ -857,13 +893,13 @@ button.hot,button.hot:hover,#importButton{background:#a568f6;color:white}
   <button id=localTab data-ic="library" onclick="selectImport('files')">Свои файлы</button>
  </div>
  <div id=onlinePane>
-  <label for=src>Яндекс Музыка · «Мне нравится» или плейлист</label>
+  <label for=src>Яндекс Музыка · трек, плейлист или «Мне нравится»</label>
   <textarea id=src rows=3 placeholder="Вставь ссылку из «Поделиться» или список песен"></textarea>
   <details class=importHelp><summary>Как перенести все лайки из Яндекса?</summary>
   <p>Открой «Коллекция» → «Мне нравится» → «…» → «Поделиться». Вставь сюда ссылку на открытый плейлист. Личная страница коллекции не подходит.</p>
   <p>Чтобы оставить плейлист закрытым, вставь список по одному треку на строку в формате «Исполнитель — Название» или JSON с названиями и исполнителями.</p></details>
   <label class=checkRow><input id=makeLikes type=checkbox>Добавить все треки в любимые</label>
-  <label class=checkRow><input id=autoVersions type=checkbox checked>Подобрать версии на SoundCloud</label>
+  <label class=checkRow><input id=autoVersions type=checkbox checked>Умный подбор на SoundCloud</label>
   <small>Для подбора отправим названия и исполнителей в поиск SoundCloud. Спорные совпадения оставим на выбор.</small>
   <button class="hot full" id=importButton onclick="importData()">Перенести</button>
   <button class=secondary onclick="openSC()">Добавить из SoundCloud →</button>
@@ -946,15 +982,20 @@ function add(items,match=null,favor=false){
  if(!items.length)throw Error('Нет подходящих треков')
  if(match&&items.length!==1)throw Error('Для привязки выбери один трек.')
  const byName=new Map(tracks.map(t=>[key(t),t])),fresh=[],added=[]
+ for(const t of tracks)if(isImported(t))byName.set(key(t),t)
  const byYa=new Map(tracks.filter(t=>t.ya).map(t=>[t.ya,t]))
  for(const item of items){
   let old=match||(item.ya&&byYa.get(item.ya))||byName.get(key(item))
   if(!match&&item.ya&&old?.ya&&item.ya!==old.ya)old=null
+  // A name alone is not enough to merge a new import with a SoundCloud upload.
+  if(!match&&isImported(item)&&old?.sc&&!isImported(old))old=null
   if(item.sc){
    const existing=[...tracks,...fresh].find(t=>sameSC(t.sc,item.sc))
    if(match&&existing&&existing!==match){
     if(isImported(existing))throw Error('Эта версия уже привязана к другому треку из Яндекса.')
     match.like=match.like||existing.like
+    match.star=match.star||existing.star
+    if(!match.myLyrics&&existing.myLyrics)match.myLyrics=existing.myLyrics
     if(!existing.file&&!existing.url){
      if(cur===existing){resetPlayer();cur=match}
      tracks=tracks.filter(t=>t!==existing)
@@ -963,11 +1004,12 @@ function add(items,match=null,favor=false){
    if(!match)old=existing||(old&&isImported(old)&&!can(old)?old:null)
   }
   if(old){
-   for(const field of ['ya','yaList','yaDuration','yaArtist','file','url','sc'])if(item[field])old[field]=item[field]
+   for(const field of ['ya','yaList','yaDuration','yaArtist','yaArtists','yaIsrc','file','url','sc'])if(item[field])old[field]=item[field]
   }else{old=item;fresh.push(item);byName.set(key(item),item)}
   if(old.ya)byYa.set(old.ya,old)
   if(match){
-   delete old.yaAuto
+   delete old.yaAuto;delete old.yaReason;delete old.yaReview
+   if(isImported(old))old.yaManual=true
    if(active===old)resetPlayer()
    if(cur===old)previousArt=null
   }
@@ -1356,6 +1398,8 @@ function songMenu(t){
   sheetBody.append(externalLink(t.sc.url,'Открыть в SoundCloud ↗'))
  }
  if(isImported(t)){
+  if(t.yaAuto&&t.yaReason)sheetBody.append(el('p','whyMatch','Умный подбор · '+t.yaReason))
+  if(pendingYa(t)&&t.yaReview)sheetBody.append(el('p','whyMatch',t.yaReview))
   item('search','Подобрать версию SoundCloud',()=>chooseVersion(t))
   if(t.ya)sheetBody.append(externalLink(t.ya,'Открыть в Яндекс Музыке ↗'))
  }
@@ -1375,9 +1419,13 @@ function drawRow(t,rows){
  im.alt='';im.loading='lazy';paint(im,t);info(name,t)
  name.classList.toggle('on',active===t);row.append(im,name)
  if(panel==='queue'&&wave)row.append(el('small','reason',plan.find(v=>v.t===t)?.reason))
+ if(pendingYa(t)&&t.yaReview)row.append(el('small','reviewText',t.yaReview))
  if(!can(t)||(isImported(t)&&record(t).failure>Date.now()-900000))row.append(btn('search','Найти',()=>chooseVersion(t),'find',true))
  else if(t.sc){
-  if(t.yaAuto)row.append(el('small','autoVersion','Подобрано'))
+  if(t.yaAuto){
+   const label=el('small','autoVersion',t.yaReason==='Совпадает код ISRC'?'Совпал ISRC':'Подобрано')
+   label.title=t.yaReason||'Автоматический подбор';row.append(label)
+  }
   row.append(externalLink(t.sc.url,'SoundCloud ↗'))
  }
  else row.append(el('small','',t.file?'Файл':t.demo!=null?'Демо':'Аудио'))
@@ -1778,6 +1826,9 @@ async function searchCloud(query,manual=true){
  if(!s){q.focus();return}
  if(manual)q.blur()
  if(onlineTerm===s&&(onlineBusy||online.length))return
+ if(yaTrackId(s)||isLikesLink(s)){
+  q.value='';clearQuery();openFiles(false);src.value=s;importHint();return
+ }
  if(isSC(s))return window.receiveLink(s)
  if(!supportedSearch){openSC(null,s);scForm.requestSubmit();return}
  const session=++lookup
@@ -1898,7 +1949,7 @@ function fromSound(sound){
  const title=String(sound.title||'Трек №'+id),artist=String(sound.user?.username||'SoundCloud')
  const coverURL=asURL(sound.artwork_url||sound.user?.avatar_url||'')
  const image=coverURL?.protocol==='https:'&&coverURL.hostname.endsWith('.sndcdn.com')?coverURL.href:null
- return {title,artist,sc:{url,image,artist,title,id,pending:!sound.title,genre:String(sound.genre||''),duration:Number(sound.duration)||0}}
+ return {title,artist,sc:{url,image,artist,title,id,pending:!sound.title,isrc:recordingCode(sound.isrc||sound.publisher_metadata?.isrc),credit:sound.publisher_metadata?.artist||'',genre:String(sound.genre||''),duration:Number(sound.duration)||0}}
 }
 // Keep each official Widget API instance and its message handlers inside its own frame.
 async function mountWidget(host,url){
@@ -1934,7 +1985,7 @@ function syncForm(){
  scAdd.textContent=(!val||isLink)?(targetTrack?'Привязать трек':'Добавить в коллекцию'):(apiSearch?'Найти треки':'Найти на SoundCloud ↗')
  hint.textContent=(!val||isLink)?'Подойдут открытые ссылки SoundCloud. Музыка играет через официальный виджет, для неё нужен интернет.':apiSearch?'Выбери нужную запись из результатов поиска.':'Поиск откроется на сайте SoundCloud. Скопируй ссылку на трек и вставь её сюда вместо запроса.'
  if(supportedSearch&&val&&!isLink){
-  scAdd.textContent='Найти в SoundCloud'
+  scAdd.textContent=targetTrack?'Найти':'Найти в SoundCloud'
   hint.textContent='Результаты появятся в плеере. Можно также вставить ссылку на трек, плейлист или профиль.'
  }
 }
@@ -1943,12 +1994,17 @@ function cancelImport(){
  loader.replaceChildren();results.replaceChildren();msg.textContent=''
  scAdd.disabled=false;scInput.disabled=false;importButton.disabled=false
 }
-box.onclose=cancelImport
+// The import dialog can reopen as a picker before the previous close event arrives.
+box.onclose=()=>{if(!box.open)cancelImport()}
 function openSC(t=null,initial=''){
  cancelImport();targetTrack=t
  filePanel.hidden=true;scPanel.hidden=false
- dialogTitle.textContent=t?'Найти версию':'SoundCloud'
- matchName.hidden=!t;matchName.textContent=t?t.artist+' — '+t.title:''
+ dialogTitle.textContent=t?'Подбор записи':'SoundCloud'
+ matchName.hidden=!t;matchName.replaceChildren()
+ if(t){
+  const source='Яндекс Музыка'+(t.yaDuration?' · '+displayTime(t.yaDuration/1000):'')
+  matchName.append(el('small','',source),t.artist+' — '+t.title)
+ }
  examples.hidden=!!t
  scInput.value=initial||(t?t.artist+' '+t.title:q.value.trim())
  syncForm()
@@ -1973,18 +2029,42 @@ function chooseVersion(t){
 }
 function showResults(items,query){
  results.replaceChildren()
- const external=externalLink('https://soundcloud.com/search/sounds?q='+encodeURIComponent(query),'Все результаты на SoundCloud ↗')
- results.append(external)
+ const target=targetTrack
+ const best=target&&bestVersion(target,items)
+ if(target&&items.length){
+  const heading=best?'Лучшее совпадение':'Выбери запись'
+  results.append(el('strong','matchHeading',heading))
+ }
+ const codes=new Set()
  for(const item of items){
-  const row=document.createElement('div')
-  row.className='result'
-  const img=new Image(),name=document.createElement('span'),choose=document.createElement('button')
+  const row=el('div','result'),img=new Image(),name=el('span'),choose=el('button')
   img.alt='';paint(img,item);info(name,item)
-  const link=externalLink(item.sc.url,'↗');link.title='Открыть на SoundCloud'
-  choose.textContent=targetTrack?'Привязать':'Добавить'
+  const link=externalLink(item.sc.url,' ↗');link.title='Открыть на SoundCloud'
+  link.setAttribute('aria-label','Открыть на SoundCloud · '+item.title)
+  choose.textContent=target?'Выбрать':'Добавить'
+  if(target){
+   const sc=item.sc,m=matchDetails(target,item)
+   const duration=sc.preview?sc.duration:sc.fullDuration||sc.duration
+   const code=recordingCode(sc.isrc)
+   const duplicate=code&&codes.has(code)&&m.accept
+   if(m.accept&&code)codes.add(code)
+   const detail=duplicate?'Та же запись':m.reason
+   const line=name.querySelector('small'),profileName=uploader(sc)
+   if(duration)line.append(' · '+displayTime(duration/1000))
+   if(profileName&&!best&&m.accept)line.append(' · @'+profileName)
+   name.append(el('small','matchReason',detail))
+   row.classList.toggle('recommended',best===item)
+   if(sameSC(target.sc,sc)){choose.disabled=true;choose.textContent='Выбрано'}
+   else if(tracks.some(t=>t!==target&&isImported(t)&&sameSC(t.sc,sc))){
+    choose.disabled=true;choose.textContent='Занято'
+    choose.title='Уже привязано к другой песне из Яндекса'
+   }
+  }
   choose.onclick=()=>{try{finishCloud([item])}catch(e){msg.textContent=e.message}}
   row.append(img,name,link,choose);results.append(row)
  }
+ const external=externalLink('https://soundcloud.com/search/sounds?q='+encodeURIComponent(query),'Все результаты на SoundCloud ↗')
+ results.append(external)
 }
 function finishCloud(items){
  const added=add(items,targetTrack)
@@ -2046,12 +2126,12 @@ scForm.onsubmit=async e=>{
  cancelImport()
  const session=importSession
  scAdd.disabled=true;scInput.disabled=true
- msg.textContent=query?'Ищем треки…':'Получаем треки из SoundCloud…'
+ msg.textContent=query&&targetTrack?'Сравниваем записи…':query?'Ищем треки…':'Получаем треки из SoundCloud…'
  try{
   await libraryReady
   if(session!==importSession)return
   if(query){
-   const songs=targetTrack?await versionsFor(targetTrack,val,()=>session===importSession):await findSC(val)
+   const songs=targetTrack?await versionsFor(targetTrack,val,()=>session===importSession,val!==targetTrack.artist+' '+targetTrack.title):await findSC(val)
    if(session!==importSession)return
    msg.textContent=songs.length?'':'Не нашлось доступных записей.'
    showResults(songs,val)
@@ -2116,7 +2196,7 @@ async function signalFromCloud(song,session,data){
  if(full&&!full.sc.pending){
   if(song.sc.pending||!song.sc.image||!song.sc.duration){
    const url=song.sc.url
-   song.sc={...full.sc,url}
+   song.sc={...song.sc,...full.sc,url,isrc:full.sc.isrc||song.sc.isrc,credit:full.sc.credit||song.sc.credit}
    if(!isImported(song)){song.title=full.title;song.artist=full.artist}
    previousArt=null;save()
   }
@@ -2243,6 +2323,11 @@ const isImported=t=>!!(t.ya||t.yaList)
 const pendingYa=t=>isImported(t)&&!can(t)&&!record(t).muted
 let yaJob=null,yaSubset=false,transferNote='',likeChoice=false
 const yaRows=()=>tracks.filter(t=>isImported(t)&&!record(t).muted)
+function yaTrackId(s){
+ const url=asURL(s)
+ if(!url||url.protocol!=='https:'||!/^music\.yandex\.(ru|com|by|kz)$/.test(url.hostname))return ''
+ return url.pathname.match(/^\/(?:album\/\d+\/)?track\/(\d{1,15})\/?$/)?.[1]||''
+}
 const isLikesLink=s=>/\/(?:playlists\/lk\.\d+|users\/[^/]+\/playlists\/3)\/?(?:[?#]|$)/i.test(s)
 function yaSource(s){
  const url=asURL(s)
@@ -2256,7 +2341,7 @@ function yaSource(s){
 function importHint(){
  const s=src.value.trim(),likes=isLikesLink(s)
  if(!likeChoice)makeLikes.checked=likes||!!src.dataset.liked||/"kind"\s*:\s*"?3"?\s*[,}]/.test(s)
- importButton.textContent=makeLikes.checked?'Перенести в любимые':'Перенести'
+ importButton.textContent=yaTrackId(s)&&autoVersions.checked?'Подобрать трек':makeLikes.checked?'Перенести в любимые':'Перенести'
 }
 function selectImport(tab,liked=false){
  const local=tab==='files'
@@ -2266,7 +2351,7 @@ function selectImport(tab,liked=false){
  importHint()
  if(!local)src.focus()
 }
-src.oninput=importHint
+src.oninput=autoVersions.onchange=importHint
 makeLikes.onchange=()=>{likeChoice=true;importHint()}
 function readRows(s){
  if(/^[\[{]/.test(s))return JSON.parse(s)
@@ -2297,9 +2382,15 @@ function parseSong(row,yandex=false){
  if(yandex||item.ya||!item.url){
   if(!artist&&!item.ya)return null
   item.yaList=true
-  if(names.length)item.yaArtist=names[0]
+  if(names.length){
+   item.yaArtists=names.map(String).slice(0,20)
+   item.yaArtist=item.yaArtists[0]
+  }
+  const code=recordingCode(t.isrc||t.ISRC||t.trackIsrc||row.isrc)
+  if(code)item.yaIsrc=code
   if(t.version&&!normalizeName(item.title).includes(normalizeName(t.version)))item.title+=' ('+String(t.version)+')'
-  if(Number(t.durationMs)>0)item.yaDuration=Number(t.durationMs)
+  const ms=Number(t.durationMs||t.duration_ms||Number(t.durationSeconds)*1000)
+  if(Number.isFinite(ms)&&ms>0)item.yaDuration=ms
  }
  return item.url||isImported(item)?item:null
 }
@@ -2327,82 +2418,219 @@ const latin=s=>translit(fold(s)).replaceAll('kh','h').replaceAll('shch','sch')
 function closeness(a,b){
  return Math.max(similarity(compactName(a),compactName(b)),similarity(latin(a),latin(b)))
 }
+// An ISRC identifies a recording. Ignore free-form labels in this field.
+function recordingCode(value){
+ const code=String(value||'').toUpperCase().replace(/[\s-]/g,'')
+ return /^[A-Z]{2}[A-Z0-9]{3}\d{7}$/.test(code)?code:''
+}
 function versionTags(s){
- const tags=fold(s).split(' ').filter(x=>/^(remix|ремикс|mashup|мэшап|edit|rework|nightcore|bootleg|mix|slowed|slow|speed|sped|acoustic|акустика|instrumental|минус|кавер|cover|karaoke|караоке|live|лайв|demo|extended|remaster|remastered|lofi|reverb|8d|radio)$/.test(x))
- return [...new Set(tags)].sort().join(' ')
+ const tags=fold(s).replace(/\boriginal mix\b/g,'').replace(/\b(?:sped|speed) up\b/g,'speed')
+  .replace(/\bslowed(?: down)?\b/g,'slow').split(' ')
+ const same={'ремикс':'remix','акустика':'acoustic','лайв':'live','кавер':'cover','минус':'instrumental','караоке':'karaoke','мэшап':'mashup','ускоренная':'speed','замедленная':'slow','демо':'demo','концертная':'live','инструментал':'instrumental',remastered:'remaster'}
+ return [...new Set(tags.map(x=>Object.hasOwn(same,x)?same[x]:x)
+  .filter(x=>/^(remix|mashup|edit|rework|nightcore|bootleg|mix|slow|speed|acoustic|instrumental|cover|karaoke|live|demo|extended|remaster|lofi|reverb|8d|radio|teaser|snippet|preview|trailer|фрагмент|отрывок|rip|clean|piano|unplugged|flip|reprise|remake)$/.test(x)))].sort().join(' ')
+}
+function cleanLabel(value){
+ return stripCredits(value).replace(/\s*[(\[]?\s*(?:original mix|explicit|original version|official release|hq)\s*[)\]]?\s*$/i,'').trim()
+}
+const splitPeople=s=>String(s||'').split(/\s*[,;&+×/]\s*|\s+(?:x|and|feat\.?|ft\.?|и|with|vs\.?)\s+/i).filter(Boolean)
+function creditScore(artist,label){
+ const a=fold(artist),b=fold(label)
+ if(!a||!b)return 0
+ const k=compactName(b)
+ return Math.max(closeness(a,b),.9*closeness(a,k.replace(/^official|(?:official|music|records)$/g,'')))
+}
+function songScore(a,b){
+ const direct=closeness(a,b)
+ if(direct===1)return 1
+ const sort=s=>fold(s).split(' ').map(latin).sort().join(' ')
+ // A rearranged title is useful evidence, but slightly weaker than the original.
+ if(fold(a).includes(' ')&&sort(a)===sort(b))return .94
+ return direct
+}
+// A confirmed choice can break close ties for the same artist on this device.
+// Never use profile history to make an ineligible candidate eligible.
+const knownSources=new WeakMap()
+function uploader(sc){
+ return sc?.url?.match(/^https:\/\/soundcloud\.com\/([\w-]+)\//i)?.[1]?.toLowerCase()||''
+}
+function rememberArtistSource(target,library){
+ const artist=latin(target.yaArtist||target.artist)
+ knownSources.delete(target)
+ if(!artist||artist===latin('Неизвестный исполнитель'))return
+ const sources=new Set()
+ for(const song of library){
+  if(!song.yaManual||song===target||!song.sc||record(song).muted)continue
+  if(latin(song.yaArtist||song.artist)!==artist)continue
+  const source=uploader(song.sc)
+  if(source&&matchDetails(song,song).accept)sources.add(source)
+ }
+ if(sources.size===1)knownSources.set(target,[...sources][0])
 }
 function matchDetails(target,hit){
- const skip={score:0,accept:false}
+ const skip={score:0,accept:false,reason:'Запись недоступна'}
  if(!hit?.sc||record(hit).muted||record(hit).failure>Date.now()-900000)return skip
- const sc=hit.sc,base=stripCredits(target.title),full=sc.title||hit.title
- const name=stripCredits(full),parts=name.split(/\s+[-–—|:]\s+|\s*[-–—|:]\s*/).filter(Boolean)
- const artists=[target.artist,target.yaArtist||stripCredits(target.artist).split(/, | & | x /i)[0]].filter(Boolean)
- const owners=[sc.artist||hit.artist,sc.url.split('/')[3]||''].map(fold)
- const originals=[fold(base),fold(target.title)].filter(Boolean)
- if(!originals.length||!artists.length)return skip
+ const sc=hit.sc,full=sc.title||hit.title,name=cleanLabel(full),base=cleanLabel(target.title)
+ const a=recordingCode(target.yaIsrc),b=recordingCode(sc.isrc)
+ const sameCode=!!a&&a===b,conflict=!!a&&!!b&&a!==b
+ const duration=Number(sc.fullDuration||sc.duration)||0
+ const delta=target.yaDuration&&duration?Math.abs(target.yaDuration-duration):null
+ const far=delta!==null&&delta>Math.max(6500,Math.min(14000,target.yaDuration*.055))
+ const close=delta!==null&&delta<=3000
+ const version=versionTags(target.title)!==versionTags(full)
+ const numbers=s=>(s.match(/\d+/g)||[]).join(',')
+ const targetArtists=target.yaArtists?.length?target.yaArtists:splitPeople(target.artist)
+ const primary=target.yaArtist||targetArtists[0]||target.artist
+ const artists=[target.artist,primary].filter(x=>x&&fold(x)!=='неизвестный исполнитель')
+ const owners=[sc.artist||hit.artist,sc.url.split('/')[3]||'',sc.credit,...splitPeople(sc.credit)].filter(Boolean)
+ const parts=cleanLabel(String(full).replace(/\s+(?:feat(?:uring)?|ft)\.?\s+[^–—-]+(?=\s+[-–—]\s+)/i,'')).split(/\s*[-–—|:]\s*/).filter(Boolean)
+ const matchedOthers=targetArtists.slice(1).some(x=>[...owners,name].some(y=>latin(x).length>2&&latin(y).includes(latin(x))))
  let best=skip
- for(const rawArtist of new Set(artists)){
-  const a=fold(rawArtist)
-  if(!a||a==='неизвестный исполнитель')continue
-  let author=0
-  for(const candidate of owners){
-   const k=compactName(candidate)
-   author=Math.max(author,closeness(a,candidate),.90*closeness(a,k.replace(/^official|(?:official|music|records)$/g,'')))
-  }
+ for(const artist of new Set(artists.length?artists:[''])){
+  const n=fold(artist).split(' ').length,words=fold(name).split(' ')
+  const author=Math.max(0,...owners.map(x=>creditScore(artist,x)))
+  const credit=sc.credit?Math.max(0,...[sc.credit,...splitPeople(sc.credit)].map(x=>creditScore(artist,x))):0
   const options=[[name,author]]
-  if(parts.length>1){
-   options.push([parts.slice(1).join(' '),Math.max(author,closeness(a,parts[0])*.94)])
-   options.push([parts.slice(0,-1).join(' '),closeness(a,parts.at(-1))*.94])
+  if(artist&&parts.length>1){
+   const lead=[parts[0],...splitPeople(parts[0])].map(x=>creditScore(artist,x))
+   options.push([parts.slice(1).join(' '),Math.max(author,...lead.map(x=>x*.93))])
+   options.push([parts.slice(0,-1).join(' '),creditScore(artist,parts.at(-1))*.93])
   }
-  const words=fold(name).split(' '),n=a.split(' ').length
-  if(words.length>n){
-   const lead=closeness(a,words.slice(0,n).join(' ')),end=closeness(a,words.slice(-n).join(' '))
+  if(artist&&words.length>n){
+   const lead=creditScore(artist,words.slice(0,n).join(' ')),end=creditScore(artist,words.slice(-n).join(' '))
    if(lead>=.72)options.push([words.slice(n).join(' '),Math.max(author,lead*.91)])
    if(end>=.72)options.push([words.slice(0,-n).join(' '),Math.max(author,end*.91)])
   }
-  for(const [title,artist] of options){
-   const song=Math.max(...originals.map(x=>closeness(x,fold(title))))
-   const alternate=versionTags(target.title)!==versionTags(full)
-   const numbers=s=>(s.match(/\d+/g)||[]).join(",")
+  for(const [title,artistScore] of options){
+   const song=Math.max(songScore(base,title),songScore(target.title,title))
    const wrongNumber=numbers(base)!==numbers(title)
-   const far=target.yaDuration&&sc.duration&&Math.abs(target.yaDuration-sc.duration)>Math.max(9000,target.yaDuration*.07)
-   const score=100*(song*.61+artist*.39)-(alternate?28:0)-(far?24:0)
-   const accept=!wrongNumber&&!alternate&&!far&&song>=.735&&artist>=.72&&score>=83.5
-   if(score>best.score)best={score,accept}
+   const strongCredit=credit>=.94
+   const otherArtist=sc.credit&&credit<.52
+   const short=compactName(base).length<=3
+   const durationPoints=delta===null?0:far?-32:close?8:delta<=6000?3:-3
+   const metadata=strongCredit?5:otherArtist?-10:0
+   const rawScore=61*song+39*artistScore+durationPoints+metadata+(matchedOthers?3:0)+
+    (sameCode?80:0)-(conflict?50:0)-(version?36:0)-(sc.preview?34:0)-(wrongNumber?26:0)-(sc.blocked?100:0)
+   const labels=song>=(short?1:.735)&&artistScore>=.72&&rawScore>=83.5&&!otherArtist&&
+    (!short||author>=.92||close)&&(!wrongNumber||sameCode)
+   const accept=!sc.blocked&&!sc.preview&&!conflict&&!version&&!far&&(sameCode||labels)
+   const familiar=accept&&knownSources.get(target)===uploader(sc)
+   const score=rawScore+(familiar?4:0)
+   const reason=sc.blocked?'Недоступно в плеере':sc.preview?'Только фрагмент':conflict?'Другой код записи':
+    version?'Другая версия':far?'Отличается длительность':sameCode?'Совпадает код ISRC':
+    wrongNumber?'Другое число в названии':otherArtist||artistScore<.72?'Проверь исполнителя':
+    !accept?'Проверь название':familiar?'Ты уже выбирал этот профиль':close?'Исполнитель и длительность близки':
+    strongCredit?'Исполнитель подтверждён в данных трека':song===1&&artistScore===1?'Совпадают название и исполнитель':'Похожее название и исполнитель'
+   if(best===skip||score>best.score)best={score,accept,reason,sameCode,delta}
   }
  }
  return best
 }
 function rankedMatches(t,candidates){
- return candidates.map(x=>({x,...matchDetails(t,x)})).sort((a,b)=>b.score-a.score)
+ return candidates.map(x=>({x,...matchDetails(t,x)})).sort((a,b)=>Number(b.accept)-Number(a.accept)||b.score-a.score)
 }
 function bestVersion(t,candidates){
  const ranked=rankedMatches(t,candidates).filter(v=>v.accept)
- if(!ranked.length||ranked[1]&&ranked[0].score-ranked[1].score<2.8)return null
- return ranked[0].x
+ if(!ranked.length)return null
+ const first=ranked[0],code=recordingCode(first.x.sc.isrc)
+ // Several uploads of the same recording count as one choice.
+ const rival=ranked.slice(1).find(v=>!code||recordingCode(v.x.sc.isrc)!==code)
+ if(rival&&first.score-rival.score<3.5)return null
+ return first.x
 }
 function mergeCandidates(a,b){
  const map=new Map()
  for(const x of [...a,...b])if(!map.has(x.sc.url))map.set(x.sc.url,x)
  return [...map.values()]
 }
-async function versionsFor(t,query,alive){
- const hits=await findSC(query.slice(0,200))
- if(!alive())return []
- let result=hits
- const candidates=rankedMatches(t,hits)
- if(!candidates.length||!candidates[0].accept&&candidates[0].score<78){
-  const first=t.yaArtist||stripCredits(t.artist).split(',')[0]
-  const clean=first+' '+stripCredits(t.title)
-  const alternative=fold(clean)!==fold(query)?clean:stripCredits(t.title)
-  if(fold(alternative)!==fold(query)&&compactName(alternative).length>=4){
-   try{result=mergeCandidates(hits,await findSC(alternative.slice(0,200)))}catch{}
-  }
-  if(!result.length&&alive()&&compactName(first).length>=4&&fold(first)!==fold(query)){
-   try{result=await findSC(first.slice(0,200))}catch{}
-  }
+// Look up only the leading candidates. All requests go to public track pages.
+const detailCache=new Map()
+async function soundInfo(url){
+ if(typeof fetch!=='function'||!/^https:\/\/soundcloud\.com\/[\w-]+\/[\w-]+$/.test(url))return null
+ const cached=detailCache.get(url)
+ if(cached&&cached.until>Date.now())return cached.task
+ const task=(async()=>{
+  try{
+   const path=new URL(url).pathname
+   const response=await fetch('/sc/meta?path='+encodeURIComponent(path),{headers:{'X-Volna':'1'},signal:AbortSignal.timeout(8000)})
+   if(response.ok){
+    const data=await response.json()
+    if(data?.title)return data
+   }
+  }catch{}
+  return null
+ })()
+ if(detailCache.size>=320)detailCache.delete(detailCache.keys().next().value)
+ detailCache.set(url,{task,until:Date.now()+900000})
+ const data=await task
+ if(!data)detailCache.delete(url)
+ return data
+}
+async function inspectCandidate(hit){
+ const data=await soundInfo(hit.sc.url)
+ if(!data)return hit
+ const sc={...hit.sc}
+ const label=x=>typeof x==='string'?x.trim().slice(0,320):''
+ sc.artist=label(data.artist)||sc.artist
+ sc.title=label(data.title)||sc.title
+ sc.credit=label(data.credit)||sc.credit
+ sc.isrc=recordingCode(data.isrc)||sc.isrc
+ sc.duration=Number(data.duration)||sc.duration
+ sc.fullDuration=Number(data.fullDuration)||sc.duration
+ sc.blocked=data.embed==='none'||data.streamable===false||data.policy==='BLOCK'
+ sc.preview=data.policy==='SNIP'||!!(sc.duration&&sc.fullDuration>sc.duration+8000&&sc.duration<sc.fullDuration*.8)
+ if(/^https:\/\/[\w.-]+\.sndcdn\.com\//i.test(label(data.image)))sc.image=data.image
+ // Searching must not modify a saved track, even when it is already playing.
+ return {title:sc.title,artist:sc.artist,sc}
+}
+function queryVariants(t,query){
+ const primary=t.yaArtist||splitPeople(t.artist)[0]||''
+ const song=cleanLabel(t.title),short=primary+' '+song
+ const roman=s=>fold(s).split(' ').map(translit).join(' ')
+ const options=[query,short]
+ if(/[а-яё]/i.test(short))options.push(roman(short))
+ if(compactName(song).length>=4)options.push(song)
+ if(compactName(primary).length>=4)options.push(primary)
+ const queries=new Map()
+ for(const v of options){
+  const value=v.trim().slice(0,200),key=fold(value)
+  if(key&&!queries.has(key))queries.set(key,value)
  }
- return rankedMatches(t,result).map(v=>v.x)
+ return [...queries.values()].slice(0,4)
+}
+async function versionsFor(t,query,alive,custom=false){
+ if(typeof tracks!=='undefined')rememberArtistSource(t,tracks)
+ let pool=[],budget=4,answered=false,lastError
+ const seen=new Set()
+ for(const term of custom?[query.slice(0,200)]:queryVariants(t,query)){
+  if(!alive())return []
+  let hits
+  try{hits=await findSC(term);answered=true}
+  catch(e){lastError=e;break}
+  if(!alive())return []
+  pool=mergeCandidates(pool,hits)
+  const ranked=rankedMatches(t,pool)
+  const inspect=ranked.filter(v=>!seen.has(v.x.sc.url)&&(v.score>=36||t.yaIsrc||v===ranked[0]))
+   .slice(0,Math.min(3,budget))
+  for(const {x} of inspect)seen.add(x.sc.url)
+  budget-=inspect.length
+  const checked=await Promise.all(inspect.map(v=>inspectCandidate(v.x)))
+  if(!alive())return []
+  pool=mergeCandidates(checked,pool)
+  const choice=bestVersion(t,pool)
+  if(choice||!budget)break
+  // Do not spend extra searches on an already ambiguous pair of strong matches.
+  if(rankedMatches(t,pool).filter(v=>v.accept).length>=2)break
+ }
+ if(!answered&&lastError)throw lastError
+ // When the first choices were eliminated by metadata, verify their replacement.
+ const winner=bestVersion(t,pool)
+ if(winner&&!seen.has(winner.sc.url)&&alive()){
+  const checked=await inspectCandidate(winner)
+  if(!alive())return []
+  pool=mergeCandidates([checked],pool)
+ }
+ return rankedMatches(t,pool).filter(v=>!v.x.sc.blocked).map(v=>v.x)
 }
 const indexCache=new WeakMap()
 function indexTrack(t){
@@ -2443,7 +2671,7 @@ let searchDelay
 function typeSearch(){
  setPanel('');clearQuery();render();window.scrollTo(0,0)
  const term=q.value.trim()
- if(term.length>=3&&supportedSearch&&!isSC(term)&&!/^https?:/i.test(term)){
+ if(term.length>=3&&supportedSearch&&!isSC(term)&&!/^music\.yandex\./i.test(term)&&!/^https?:/i.test(term)){
   searchDelay=setTimeout(()=>searchCloud(term,false),600)
  }
 }
@@ -2461,7 +2689,7 @@ function updateImportPanel(){
  yaMeter.max=work?yaJob.items.length:all.length||1
  yaMeter.value=work?yaJob.done:matched
  yaRun.hidden=!work&&(!missing||!supportedSearch)
- yaRun.textContent=work?'Приостановить':yaJob?.paused?'Продолжить подбор':'Подобрать версии'
+ yaRun.textContent=work?'Приостановить':yaJob?.paused?'Продолжить подбор':'Умный подбор'
  yaAllLike.hidden=!all.some(t=>!t.like)
  unresolved.hidden=!all.length||(!missing&&!yaSubset)
  unresolved.textContent=yaSubset?'Все треки':'Без версии · '+missing
@@ -2494,23 +2722,26 @@ function installVersion(t,found){
   // Keep the live player, play history and ratings when a match is already in the library.
   if(isImported(known)||known.file||known.url||record(known).muted)return false
   if(known.myLyrics&&t.myLyrics&&t.myLyrics!==known.myLyrics)return false
-  for(const key of ['ya','yaList','yaDuration','yaArtist','myLyrics','like','star'])if(t[key])known[key]=t[key]
+  for(const key of ['ya','yaList','yaDuration','yaArtist','yaArtists','yaIsrc','myLyrics','like','star'])if(t[key])known[key]=t[key]
+  known.sc={...known.sc,...found.sc}
   known.discovery=false;known.yaAuto=true
+  known.yaReason=matchDetails(t,found).reason
   tracks=tracks.filter(x=>x!==known).map(x=>x===t?known:x)
   return known
  }
  t.sc={...found.sc}
  t.yaAuto=true
+ t.yaReason=matchDetails(t,found).reason
  return t
 }
 function refreshMatchedRow(t){
  for(const row of list.children){
   if(row.song!==t||row.tagName!=='ARTICLE')continue
-  if(yaSubset&&mode===2&&!q.value.trim()){row.remove();break}
+  if(yaSubset&&mode===2&&!q.value.trim()&&!pendingYa(t)){row.remove();break}
   const next=drawRow(t,visible());next.song=t;row.replaceWith(next);break
  }
 }
-async function startBatch(items){
+async function startBatch(items,offer=false){
  if(!supportedSearch)return toast('Открой приложение или запусти server.py для подбора.')
  if(yaJob?.running)stopBatch()
  const remaining=[...new Set(items.filter(pendingYa))]
@@ -2526,22 +2757,36 @@ async function startBatch(items){
    const results=await versionsFor(t,t.artist+' '+t.title,()=>yaJob===job&&job.running)
    if(yaJob!==job||!job.running)return
    found=bestVersion(t,results)
-   if(found&&!found.sc.image&&!tracks.includes(found))await fetchArtwork(found)
+   if(found&&!found.sc.image&&!tracks.includes(found)){
+    await fetchArtwork(found)
+    found=bestVersion(t,results)
+   }
+   if(yaJob!==job||!job.running)return
+   if(!pendingYa(t)){job.done++;continue}
+   const first=results[0]&&matchDetails(t,results[0])
+   t.yaReview=!first?'Нет результатов':first.accept?'Несколько совпадений':first.reason
+   if(offer&&!found&&first&&mode===2&&!panel&&!box.open&&!sheet.open&&!q.value.trim()){
+    openSC(t)
+    showResults(results,t.artist+' '+t.title)
+   }
    failed=0
   }catch{
    if(yaJob!==job||!job.running)return
+   if(pendingYa(t))t.yaReview='Ошибка поиска'
    if(++failed>=3){
     stopBatch();transferNote='SoundCloud не отвечает. Продолжи подбор позже.';updateImportPanel();return
    }
   }
   if(yaJob!==job||!job.running)return
   const installed=installVersion(t,found)
+  dirty++
   if(installed){
-   job.found++;dirty++
+   delete installed.yaReview
+   job.found++
    if(installed===t)refreshMatchedRow(t)
    else render()
-   if(dirty>=5||job.found===1){persistTracks();dirty=0}
-  }
+  }else if(pendingYa(t)&&t.yaReview)refreshMatchedRow(t)
+  if(dirty>=5||installed&&job.found===1){persistTracks();dirty=0}
   job.done++;updateImportPanel()
   if(job.done<remaining.length)await new Promise(resolve=>setTimeout(resolve,950))
  }
@@ -2592,9 +2837,15 @@ async function importData(){
   const yaLink=/^(?:https?:\/\/)?music\.yandex\./i.test(s)
   if(yaLink){
    if(!supportedSearch)throw Error('Для импорта по ссылке запусти приложение или server.py.')
-   const res=await fetch('/import?url='+encodeURIComponent(yaSource(s)),{signal:AbortSignal.timeout(24000)})
-   if(!res.ok)throw Error('Яндекс не отдал плейлист ('+res.status+'). Проверь приватность и доступность сервиса. Можно вставить список или JSON.')
-   data=await res.json()
+   const trackId=yaTrackId(s)
+   if(trackId){
+    msg.textContent='Получаем название и исполнителя…'
+    data={tracks:[{id:trackId}]}
+   }else{
+    const res=await fetch('/import?url='+encodeURIComponent(yaSource(s)),{signal:AbortSignal.timeout(24000)})
+    if(!res.ok)throw Error('Яндекс не отдал плейлист ('+res.status+'). Проверь приватность и доступность сервиса. Можно вставить список или JSON.')
+    data=await res.json()
+   }
   }else if(/^https:\/\//i.test(s)){
    const res=await fetch(s,{credentials:'omit',signal:AbortSignal.timeout(20000)})
    if(!res.ok)throw Error('Не удалось получить JSON.')
@@ -2608,6 +2859,7 @@ async function importData(){
   if(session!==importSession)return
   const items=complete.map(r=>parseSong(r,yaLink)).filter(Boolean)
   const missed=Math.max(rows.length,Number(data.trackCount)||0)-items.length
+  if(!items.length&&yaTrackId(s))throw Error('Яндекс не вернул данные трека. Вставь вместо ссылки «Исполнитель — Название».')
   if(!items.length)throw Error('Нет названий и исполнителей. Попробуй вставить список «Исполнитель — Название».')
   const favor=liked||(!likeChoice&&(Number(data.kind)===3||data.title==='Мне нравится'))
   const fromYa=items.some(isImported)
@@ -2620,7 +2872,7 @@ async function importData(){
    importReport.textContent=missed?'Не хватает данных для '+missed+' треков. Проверь исходный список.':''
    filterBy(2)
    toast(transferNote)
-   if(auto&&supportedSearch)startBatch(added)
+   if(auto&&supportedSearch)startBatch(added,!!yaTrackId(s))
   }else toast('Добавлено · '+added.length)
  }catch(e){if(session===importSession)msg.textContent=e instanceof SyntaxError?'Не удалось разобрать JSON. Проверь формат.':e.message}
  finally{if(session===importSession)importButton.disabled=false}
