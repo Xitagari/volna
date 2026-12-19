@@ -777,7 +777,7 @@ button.hot,button.hot:hover,#importButton{background:#a568f6;color:white}
  <span id=sourceLabel>Все</span>
  <svg width=12 height=12 viewBox="0 0 12 12" fill=none stroke=currentColor stroke-width="1.5" aria-hidden=true><path d="m2 4 4 4 4-4"/></svg>
  <select id=sourceSelect aria-label="Источник музыки">
-  <option value=all>Все источники</option><option value=au>Audius</option><option value=sc>SoundCloud</option><option value=local>Свои файлы</option>
+  <option value=all>Все источники</option><option value=au>Audius</option><option value=sc>SoundCloud</option><option value=sd>SC Desktop</option><option value=local>Свои файлы</option>
  </select>
 </label>
 </form>
@@ -904,7 +904,7 @@ button.hot,button.hot:hover,#importButton{background:#a568f6;color:white}
 <p id=matchName hidden></p>
 <label id=catalogLine hidden>Где искать
  <select id=versionSource aria-label="Где искать версию">
-  <option value=all>Все сервисы</option><option value=au>Audius</option><option value=sc>SoundCloud</option>
+  <option value=all>Все сервисы</option><option value=au>Audius</option><option value=sc>SoundCloud</option><option value=sd>SC Desktop</option>
  </select>
 </label>
 <form id=scForm>
@@ -1080,8 +1080,12 @@ prefs.genre??=''
 prefs.log??={}
 prefs.seed??=47
 const storePrefs=()=>localStorage.setItem('wave3',JSON.stringify(prefs))
-let sourceMode=['all','sc','au','local'].includes(prefs.source)?prefs.source:'all'
-const sourceLabels={all:'Все',sc:'SoundCloud',au:'Audius',local:'Файлы'}
+const supportedSearch=nativeApp||localServer
+if(!supportedSearch){
+ for(const control of [sourceSelect,versionSource])control.querySelector('[value=sd]').remove()
+}
+let sourceMode=['all','sc','au','local',...(supportedSearch?['sd']:[])].includes(prefs.source)?prefs.source:'all'
+const sourceLabels={all:'Все',sc:'SoundCloud',sd:'SC Desktop',au:'Audius',local:'Файлы'}
 let fetchingFeed=false,feedError=false
 function sourceCaption(){
  sourceSelect.value=sourceMode
@@ -1094,15 +1098,17 @@ sourceSelect.onchange=()=>switchSource(sourceSelect.value)
 function switchSource(value){
  if(sourceMode===value)return
  unavailableUntil=0
+ const changedRoute=(value==='sd')!==(sourceMode==='sd')
+ if(value==='sd'){sdRetry.clear();desktopNoticeAt=0}
  if(yaJob?.running)stopBatch()
  sourceMode=prefs.source=value;storePrefs();sourceCaption()
  clearQuery();setPanel('');menu(false)
- if(active&&(!allowed(active)||retryingSession===playSession)){
+ if(active&&(!allowed(active)||retryingSession===playSession||changedRoute&&cloudTrack(active))){
   resetPlayer();cur=null;clipFull.hidden=true
  }
  onDeck=[];queue=queue.filter(t=>allowed(t));upNext=upNext.filter(t=>allowed(t))
  historyStack=historyStack.filter(t=>allowed(t))
- if(preloadSlot&&!allowed(preloadSlot.t)){preloadSlot.host.remove();preloadSlot=null}
+ if(preloadSlot&&(!allowed(preloadSlot.t)||value==='sd')){preloadSlot.host.remove();preloadSlot=null}
  recalc()
  if(!active){cur=plan[0]?.t||null;lastPosition=0;progressRatio=0}
  render()
@@ -1320,14 +1326,28 @@ let feedBusy=false
 async function expandArtist(t){
  if(!allowed(t))return
  const author=t?.sc?.url.match(/^https:\/\/soundcloud\.com\/([\w-]+)\//)?.[1]
- if(!author||feedBusy||prefs.expand===false)return
+ if((!author&&!(sourceMode==='sd'&&trackNumber(t.sc.id)))||feedBusy||prefs.expand===false)return
  prefs.checked??={}
- const k='artist:'+author
+ const related=sourceMode==='sd'&&trackNumber(t.sc.id)
+ const k=related?'related:'+related:'artist:'+author
  if(Date.now()-(prefs.checked[k]||0)<86400000)return
  prefs.checked[k]=Date.now();storePrefs()
  feedBusy=true
  const host=el('div');host.hidden=true;document.body.append(host)
  try{
+  if(related){
+   const rows=await desktopRows('related',related).catch(()=>[])
+   if(!t.like||sourceMode!=='sd'||prefs.expand===false)return
+   if(rows.length){
+    const fresh=rows.filter(v=>v.sc.duration>=45000&&v.sc.duration<=900000&&!tracks.some(x=>sameRelease(x,v))).slice(0,12)
+    if(fresh.length){
+     tracks.push(...fresh.map(v=>({...v,discovery:true})))
+     recalc();save();toast('Похожие треки для волны · '+fresh.length)
+    }
+    return
+   }
+  }
+  if(!author)return
   const {player,events}=await mountWidget(host,'https://soundcloud.com/'+author)
   const data=await new Promise(resolve=>{
    const limit=setTimeout(()=>resolve([]),15000)
@@ -1550,7 +1570,6 @@ let focusMode=false,repeatOne=false,shuffleOn=false,loadingSong=false
 let online=[],onlineTerm='',onlineBusy=false,onlineHint='',lookup=0
 let pinned=new Set(),excluded=new Set(),trail=[0],atPage=0
 let onDeck=[],preloadSlot=null,liveSlot=null,preloadTimer
-const supportedSearch=nativeApp||localServer
 const arrival=t=>t&&allowed(t)&&!record(t).muted&&!(record(t).failure>Date.now()-900000)&&!excluded.has(idOf(t))
 function displayTime(n){
  n=Math.max(0,Math.floor(Number.isFinite(n)?n:0))
@@ -1783,7 +1802,7 @@ function drawCenter(){
  heartBtn.title=cur?.like?'Убрать из любимых':'Нравится'
  heartBtn.setAttribute('aria-label',heartBtn.title)
  heartBtn.setAttribute('aria-pressed',String(!!cur?.like))
- provider.hidden=!cur?.sc||!allowed(cur)
+ provider.hidden=!cur?.sc||!allowed(cur)||sourceMode==='sd'&&!liveSlot
  updateButtons()
 }
 function drawHome(){
@@ -1840,7 +1859,7 @@ function render(){
  updateImportPanel()
  links.querySelectorAll('button').forEach(b=>b.classList.toggle('on',!panel&&!q.value&&Number(b.dataset.n)===mode))
  info(now,cur);paint(cover,cur)
- if(recording(cur))now.querySelector('small').append(el('i','srcName',' · '+sourceName(cur)))
+ if(recording(cur))now.querySelector('small').append(el('i','srcName',' · '+(cur?.sc&&sourceMode==='sd'&&!liveSlot?'SC Desktop':sourceName(cur))))
  heartBtn.hidden=moreNow.hidden=!cur
  home.hidden=!!panel||mode!==0||!!q.value.trim()
  libraryPage.hidden=!home.hidden||panel==='lyrics'||panel==='art'
@@ -1860,7 +1879,7 @@ function render(){
   if(onlineHint)searchExtra.append(el('small','',onlineHint))
   if(isSC(term))searchExtra.append(btn('cloud','Открыть ссылку',()=>searchCloud(term),'',true))
   else if(audiusLink(term)||audioLink(term))searchExtra.append(btn('plus','Добавить',()=>searchCloud(term),'',true))
-  if(sourceMode==='sc'&&nativeApp&&onlineTerm===term&&!onlineBusy&&!online.length)searchExtra.append(btn('search','На сайте',()=>launchSearch(term),'',true))
+  if((sourceMode==='sc'||sourceMode==='sd')&&nativeApp&&onlineTerm===term&&!onlineBusy&&!online.length)searchExtra.append(btn('search','На сайте',()=>launchSearch(term),'',true))
  }
  viewSwitch.hidden=inQueue||mode===6||!rows.length||!rows.every(can)
  const gallery=prefs.tiles!==false&&!viewSwitch.hidden&&rows.every(can)
@@ -1913,7 +1932,7 @@ async function findSC(term){
  return hits
 }
 async function coversFor(songs,session){
- const jobs=songs.filter(t=>t.remote&&t.sc&&!t.sc.image)
+ const jobs=songs.filter(t=>t.remote&&t.sc&&!t.sc.desktop&&!t.sc.image)
  async function worker(){
   while(jobs.length&&session===lookup){
    const t=jobs.shift()
@@ -1935,19 +1954,20 @@ async function coversFor(songs,session){
  await Promise.all([worker(),worker(),worker()])
 }
 async function searchSCVariants(s,session){
- let result=await findSC(s)
+ const find=sourceMode==='sd'?term=>searchDesktop(term,()=>session===lookup):findSC
+ let result=await find(s)
  const corrected=stripCredits(s)
  if(session!==lookup)return []
- if(!result.length&&corrected.length>=3&&corrected!==s)result=await findSC(corrected)
+ if(!result.length&&corrected.length>=3&&corrected!==s)result=await find(corrected)
  if(!result.length&&session===lookup){
   const suggestion=rankForQuery(tracks.filter(t=>t.sc),s)[0]
   const retry=suggestion&&(suggestion.artist+' '+suggestion.title).slice(0,200)
-  if(retry&&fold(retry)!==fold(s))result=await findSC(retry)
+  if(retry&&fold(retry)!==fold(s))result=await find(retry)
   if(!result.length&&!suggestion){
    const words=fold(s).split(' ').filter(x=>x.length>=4)
    for(const word of new Set([words[0],words.at(-1)])){
     if(session!==lookup||!word||word===fold(s))break
-    result=rankForQuery(await findSC(word),s)
+    result=rankForQuery(await find(word),s)
     if(result.length)break
    }
   }
@@ -1967,6 +1987,7 @@ async function searchCloud(query,manual=true){
  if(audiusLink(s)||audioLink(s)){openFiles(false);src.value=s;importHint();return}
  const ids=catalogIds(sourceMode)
  if(!ids.length){render();return}
+ let routeHint=''
  const session=++lookup,byService={},failed=[],pending=new Set(ids)
  online=[];onlineTerm=s;onlineBusy=true;onlineHint='Поиск…';render()
  // Each catalog updates the results independently. A slow service cannot block the other.
@@ -1974,9 +1995,13 @@ async function searchCloud(query,manual=true){
   try{
    const found=id==='au'?await findAU(s):await searchSCVariants(s,session)
    if(session!==lookup)return
+   if(sourceMode==='sd'&&found.length)routeHint=found.some(t=>t.sc?.desktop)?'Каталог SC Desktop':'Поиск через SoundCloud'
    byService[id]=found.map(t=>{
     const existing=tracks.find(x=>sameRelease(x,t))
-    if(existing)return existing
+    if(existing){
+     if(t.sc?.desktop&&existing.sc&&!existing.sc.id)existing.sc.id=t.sc.id
+     return existing
+    }
     t.remote=true;t.discovery=true;return t
    }).filter(t=>!record(t).muted)
    if(id==='sc')coversFor(byService.sc,session)
@@ -1987,7 +2012,7 @@ async function searchCloud(query,manual=true){
     online=interleave(byService.sc,byService.au)
     onlineBusy=!!pending.size
     onlineHint=onlineBusy?'Ещё ищем в '+sourceLabels[[...pending][0]]+'…':failed.length?
-     'Нет ответа от '+failed.join(' и '):online.length?'':'В выбранных сервисах ничего не найдено.'
+     'Нет ответа от '+failed.join(' и '):online.length?routeHint:'В выбранных сервисах ничего не найдено.'
     render()
    }
   }
@@ -2113,7 +2138,7 @@ function syncForm(){
  const isLink=isSC(val)||!!audiusLink(val)||/^https?:/i.test(val)
  scLabel.textContent=targetTrack?'Ссылка на трек или поисковый запрос':'Ссылка на трек, плейлист или поисковый запрос'
  scAdd.textContent=(!val||isLink)?(targetTrack?'Привязать трек':'Добавить в коллекцию'):(apiSearch?'Найти треки':'Найти на SoundCloud ↗')
- hint.textContent=(!val||isLink)?'Подойдут открытые ссылки SoundCloud. Музыка играет через официальный виджет, для неё нужен интернет.':apiSearch?'Выбери нужную запись из результатов поиска.':'Поиск откроется на сайте SoundCloud. Скопируй ссылку на трек и вставь её сюда вместо запроса.'
+ hint.textContent=(!val||isLink)?'Подойдут открытые ссылки SoundCloud. Для воспроизведения нужен интернет.':apiSearch?'Выбери нужную запись из результатов поиска.':'Поиск откроется на сайте SoundCloud. Скопируй ссылку на трек и вставь её сюда вместо запроса.'
  if(audiusLink(val)||!val&&targetTrack)hint.textContent='Подойдёт ссылка на открытый трек Audius или SoundCloud.'
  if((supportedSearch||catalogIds(versionSource.value).length)&&val&&!isLink){
   scAdd.textContent='Найти'
@@ -2207,6 +2232,8 @@ function showResults(items,query){
 }
 function finishCloud(items){
  const candidate=items[0]
+ if(candidate?.sc&&targetTrack&&versionSource.value==='sd')switchSource('sd')
+ else if(candidate?.sc&&targetTrack&&versionSource.value==='sc'&&sourceMode==='sd')switchSource('sc')
  if(candidate&&!allowed(candidate))switchSource(sourceOf(candidate))
  if(targetTrack&&!isImported(targetTrack)&&candidate){
   const found=tracks.find(t=>sameRelease(t,candidate))||candidate
@@ -2367,6 +2394,7 @@ async function recoverPlayback(song,session){
  }else failedStream(song)
 }
 function resetPlayer(){
+ desktopPlay=null
  clearTimeout(audioTimer);audio.onerror=null;audio.onplaying=null;requestedPause=false
  playSession++;active=null;widget=null;scDuration=0;seekPreview=null;seekHint.hidden=true
  audio.pause();audio.removeAttribute('src');audio.load()
@@ -2400,7 +2428,7 @@ function prepareNext(){
  clearTimeout(preloadTimer)
  const next=active?upcoming()[0]:cur
  if(preloadSlot&&preloadSlot.t!==next){preloadSlot.host.remove();preloadSlot=null}
- if(preloadSlot||loadingSong||skipSource(next)||navigator.connection?.saveData||!cloudTrack(next)||prefs.preload===false)return
+ if(sourceMode==='sd'||preloadSlot||loadingSong||skipSource(next)||navigator.connection?.saveData||!cloudTrack(next)||prefs.preload===false)return
  preloadTimer=setTimeout(()=>{preloadSlot=makeSlot(next)},active?650:180)
 }
 async function signalFromCloud(song,session,data){
@@ -2414,7 +2442,10 @@ async function signalFromCloud(song,session,data){
    previousArt=null;save()
   }
  }
- const waveURL=asURL(data?.waveform_url||'')
+ return loadSignal(song,session,data?.waveform_url)
+}
+async function loadSignal(song,session,url){
+ const waveURL=asURL(url||'')
  if(waveURL?.protocol!=='https:'||waveURL.hostname!=='wave.sndcdn.com')return
  waveURL.pathname=waveURL.pathname.replace(/\.png$/,'.json')
  try{
@@ -2474,20 +2505,74 @@ async function startCloud(song,session){
  if(slot.ready)ready()
  else bind(ev.READY,ready)
 }
+// The SQ endpoint issues a short-lived URL for this track number. Keep the
+// same play session, queue, listening history and likes if the widget is needed.
+let desktopPlay=null,desktopNoticeAt=0
+function useWidget(song,session){
+ if(session!==playSession||song!==active||liveSlot)return
+ clearTimeout(audioTimer)
+ desktopPlay=null
+ audio.onerror=audio.onplaying=null
+ audio.pause();audio.removeAttribute('src');audio.load()
+ liveSlot=preloadSlot?.t===song?preloadSlot:makeSlot(song)
+ if(liveSlot===preloadSlot)preloadSlot=null
+ liveSlot.host.hidden=false;loadingSong=true
+ if(sourceMode==='sd'){
+  if(Date.now()-desktopNoticeAt>120000){
+   desktopNoticeAt=Date.now()
+   toast('Поток SC Desktop недоступен. Открываем тот же трек в SoundCloud.')
+  }
+  const label=now.querySelector('.srcName')
+  if(label)label.textContent=' · SoundCloud'
+ }
+ setPlaying(false);drawCenter()
+ return startCloud(song,session)
+}
+async function desktopStart(song,session){
+ const play=desktopPlay={song,session}
+ const current=()=>session===playSession&&song===active&&desktopPlay===play
+ const fallback=()=>{
+  if(!current())return
+  if(!heard)return useWidget(song,session)
+  clearTimeout(audioTimer);loadingSong=false;setPlaying(false)
+  cloudNotice('Поток прервался.',song.sc.url)
+ }
+ play.fallback=fallback
+ try{
+  if(song.sc.blocked||song.sc.preview||sdRetry.get('stream')>Date.now())return fallback()
+  let id=trackNumber(song.sc.id)
+  if(!id){
+   const data=await Promise.race([soundInfo(song.sc.url),new Promise(resolve=>setTimeout(resolve,1500))])
+   if(!current())return
+   if(!data||data.policy==='BLOCK'||data.policy==='SNIP'||data.streamable===false||data.embed==='none')return fallback()
+   id=trackNumber(data.id)
+   if(!id)return fallback()
+   song.sc.id=id
+  }
+  const link=await desktopRequest('stream',id)
+  if(!current())return
+  audio.onerror=fallback
+  audio.onplaying=()=>{
+   if(!current())return
+   clearTimeout(audioTimer);loadingSong=false;failures=0
+   setPlaying(true);prepareNext()
+   if(song.sc.waveform&&!play.signal){play.signal=true;loadSignal(song,session,song.sc.waveform)}
+  }
+  audioTimer=setTimeout(fallback,5500)
+  audio.src=link
+  resumeTrack()
+ }catch{fallback()}
+}
 function start(t){
  if(!t)return openFiles()
  if(!can(t)||!allowed(t))return chooseVersion(t)
  pinned.delete(t);upNext=upNext.filter(x=>x!==t)
  remember(t)
  onStart(t);resetPlayer();cur=t;active=t
- if(cloudTrack(t)){
-  liveSlot=preloadSlot?.t===t?preloadSlot:makeSlot(t)
-  if(liveSlot===preloadSlot)preloadSlot=null
-  liveSlot.host.hidden=false;loadingSong=true
- }
+ if(cloudTrack(t))loadingSong=true
  if(wave)recalc()
  render()
- if(liveSlot)return startCloud(t,playSession)
+ if(cloudTrack(t))return sourceMode==='sd'?desktopStart(t,playSession):useWidget(t,playSession)
  const session=playSession
  audio.onerror=()=>{if(session===playSession&&audio.error)recoverPlayback(t,session)}
  audio.onplaying=()=>{
@@ -2506,11 +2591,12 @@ function start(t){
  resumeTrack()
 }
 function resumeTrack(){
- const session=playSession
+ const session=playSession,route=desktopPlay
  audio.play().catch(e=>{
-  if(session===playSession&&e.name!=='AbortError'){
+  if(session===playSession&&route===desktopPlay&&e.name!=='AbortError'){
    clearTimeout(audioTimer)
    if(e.name==='NotAllowedError'){loadingSong=false;setPlaying(false);toast('Нажми ▶ для воспроизведения.')}
+   else if(route)route.fallback()
    else recoverPlayback(active,session)
   }
  })
@@ -2639,11 +2725,98 @@ const sourceName=t=>({au:'Audius',sc:'SoundCloud',local:'На устройств
 const sameRelease=(a,b)=>a?.au||b?.au?!!(a?.au&&b?.au&&a.au.id===b.au.id):sameSC(a?.sc,b?.sc)
 function allowed(t,source=sourceMode){
  const kind=sourceOf(t)
- return source==='all'||kind===source
+ return source==='all'||kind===source||source==='sd'&&kind==='sc'
 }
 function catalogIds(source){
  if(source==='local')return []
+ if(source==='sd')return supportedSearch?['sc']:[]
  return ['sc','au'].filter(id=>(source==='all'||source===id)&&(id!=='sc'||supportedSearch))
+}
+// Desktop uses SoundCloud identities. Only the routing differs. The catalog
+// works without a widget. An unavailable route is left alone for a short time.
+const sdCache=new Map(),sdRetry=new Map()
+function trackNumber(id){
+ const match=/^(?:soundcloud:tracks:)?([1-9]\d{0,14})$/.exec(String(id||''))
+ return match?.[1]||''
+}
+function catalogSong(data){
+ if(!data||typeof data!=='object'||data.sharing&&data.sharing!=='public'||
+    data.streamable===false||data.embeddable_by==='none'||data.access==='blocked'||
+    data.access==='preview'||data.policy==='BLOCK'||data.policy==='SNIP'||
+    data.kind&&data.kind!=='track')return null
+ const id=trackNumber(data.urn||data.id)
+ if(!id||data.id!=null&&String(data.id)!==id)return null
+ const title=typeof data.title==='string'&&data.title.trim().slice(0,320)
+ const artist=typeof data.user?.username==='string'&&data.user.username.trim().slice(0,180)
+ const duration=Number(data.duration),full=Number(data.full_duration)||duration
+ if(!title||!artist||!Number.isFinite(duration)||duration<1||duration>86400000||
+    !Number.isFinite(full)||full>duration+8000&&duration<full*.8)return null
+ const link=canonical(data.permalink_url)
+ if(link&&!link.startsWith('https://soundcloud.com/')||link?.includes('/sets/'))return null
+ const song=fromSound({id,title,duration,permalink_url:link,genre:String(data.genre||'').slice(0,100),
+  user:{username:artist},artwork_url:data.artwork_url,isrc:data.publisher_metadata?.isrc})
+ if(!song)return null
+ song.sc.fullDuration=full
+ song.sc.desktop=true
+ const wave=asURL(data.waveform_url||'')
+ if(wave?.origin==='https://wave.sndcdn.com')song.sc.waveform=wave.href
+ return song
+}
+async function desktopRequest(kind,value){
+ if((sdRetry.get(kind)||0)>Date.now())throw Error('SC Desktop временно недоступен')
+ const query=kind==='tracks'||kind==='catalog'
+ const arg=query?'q='+encodeURIComponent(value.trim().slice(0,200)):'id='+trackNumber(value)
+ const url='/sc/desktop?kind='+kind+'&'+arg
+ const cached=sdCache.get(url)
+ if(cached?.until>Date.now())return cached.task
+ const task=(async()=>{
+  try{
+   const res=await fetch(url,{headers:{'X-Volna':'1'},cache:'no-store',credentials:'omit',
+    signal:AbortSignal.timeout(kind==='stream'?2800:3800)})
+   if(!res.ok)throw Error('SC Desktop не ответил')
+   const data=await res.json()
+   if(kind==='stream'){
+    if(typeof data?.location!=='string'||!data.location.startsWith('https://'))throw Error('Нет открытого потока')
+    const u=asURL(data.location)
+    if(!u||u.protocol!=='https:'||!/^([\w-]+\.)+(scnative\.dev|sndcdn\.com)$/.test(u.hostname))throw Error('Нет открытого потока')
+    return u.href
+   }
+   const rows=Array.isArray(data)?data:data?.collection
+   if(!Array.isArray(rows))throw Error('Нет каталога')
+   return rows.slice(0,20)
+  }catch(error){
+   sdCache.delete(url)
+   sdRetry.set(kind,Date.now()+(kind==='stream'?30000:60000))
+   throw error
+  }
+ })()
+ // Never store or reuse short-lived stream URLs.
+ if(kind!=='stream'){
+  if(sdCache.size>=64)sdCache.delete(sdCache.keys().next().value)
+  sdCache.set(url,{task,until:Date.now()+120000})
+ }
+ return task
+}
+async function desktopRows(kind,value){
+ const songs=[]
+ for(const raw of await desktopRequest(kind,value)){
+  try{
+   const t=catalogSong(raw)
+   if(t&&!songs.some(x=>sameSC(x.sc,t.sc))&&!record(t).muted)songs.push(t)
+  }catch{}
+ }
+ return songs
+}
+async function searchDesktop(term,alive=()=>true){
+ const startedAt=Date.now()
+ for(const kind of ['catalog','tracks']){
+  if(!alive())return []
+  if(Date.now()-startedAt>2000)break
+  const hits=await desktopRows(kind,term).catch(()=>[])
+  if(hits.length)return hits
+ }
+ if(!alive())return []
+ return findSC(term)
 }
 const audiusAPI='https://api.audius.co/v1/'
 function fromAudius(item){
@@ -2690,10 +2863,10 @@ function interleave(a=[],b=[]){
  }
  return rows
 }
-async function lookupVersions(term,source,offline){
+async function lookupVersions(term,source,offline,alive=()=>true){
  const ids=catalogIds(source).filter(id=>!offline.has(id))
  if(!ids.length)throw Error('Нет доступных источников')
- const found=await Promise.allSettled(ids.map(id=>id==='au'?findAU(term):findSC(term)))
+ const found=await Promise.allSettled(ids.map(id=>id==='au'?findAU(term):source==='sd'?searchDesktop(term,alive):findSC(term)))
  for(let i=0;i<ids.length;i++)if(found[i].status==='rejected')offline.add(ids[i])
  if(found.every(r=>r.status==='rejected'))throw Error('Сервисы не ответили')
  return interleave(...found.map(r=>r.value||[]))
@@ -2867,11 +3040,12 @@ async function soundInfo(url){
  return data
 }
 async function inspectCandidate(hit){
- if(!hit.sc)return hit
+ if(!hit.sc||hit.sc.desktop)return hit
  const data=await soundInfo(hit.sc.url)
  if(!data)return hit
  const sc={...hit.sc}
  const label=x=>typeof x==='string'?x.trim().slice(0,320):''
+ sc.id=trackNumber(data.id)||sc.id
  sc.artist=label(data.artist)||sc.artist
  sc.title=label(data.title)||sc.title
  sc.credit=label(data.credit)||sc.credit
@@ -2907,7 +3081,7 @@ async function versionsFor(t,query,alive,custom=false,source=sourceMode){
  for(const term of custom?[query.slice(0,200)]:queryVariants(t,query)){
   if(!alive())return []
   let hits
-  try{hits=await lookupVersions(term,source,offline);answered=true}
+  try{hits=await lookupVersions(term,source,offline,alive);answered=true}
   catch(e){lastError=e;break}
   if(!alive())return []
   pool=mergeCandidates(pool,hits)
@@ -3061,7 +3235,7 @@ async function startBatch(items,offer=false){
    const results=await versionsFor(t,t.artist+' '+t.title,()=>yaJob===job&&job.running)
    if(yaJob!==job||!job.running)return
    found=bestVersion(t,results)
-   if(found?.sc&&!found.sc.image&&!tracks.includes(found)){
+   if(found?.sc&&!found.sc.desktop&&!found.sc.image&&!tracks.includes(found)){
     await fetchArtwork(found)
     found=bestVersion(t,results)
    }

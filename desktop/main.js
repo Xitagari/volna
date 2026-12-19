@@ -6,6 +6,35 @@ const preferences={sandbox:true,contextIsolation:true,nodeIntegration:false,prel
 let main,picker,view,full
 function valid(s){return /^https:\/\/(?:(?:www|m)\.)?soundcloud\.com\/(?!search\/|discover\/|you\/|charts\/)[\w-]+\/(?:sets\/)?[\w-]+\/?(?:[?#].*)?$/.test(s)}
 function sc(s){return /^https:\/\/(?:[a-z0-9-]+\.)?soundcloud\.com\//.test(s)}
+// Fixed guest routes only. Never forward cookies, user headers or arbitrary URLs.
+async function desktopCatalog(req,url){
+ if(req.method!=='GET'||req.headers.get('X-Volna')!=='1')return new Response(null,{status:403})
+ const kind=url.searchParams.get('kind'),id=url.searchParams.get('id')||'',q=(url.searchParams.get('q')||'').trim()
+ let route
+ if((kind==='catalog'||kind==='tracks')&&q&&q.length<=200){
+  route=(kind==='catalog'?'/search/db/tracks':'/tracks')+'?limit=20&page=0&q='+encodeURIComponent(q)
+ }else if((kind==='stream'||kind==='related')&&/^[1-9]\d{0,14}$/.test(id)){
+  route='/tracks/'+encodeURIComponent('soundcloud:tracks:'+id)+(kind==='stream'?'/stream?quality=sq':'/related?limit=20&page=0')
+ }else return new Response(null,{status:400})
+ const endpoint='https://api.scnative.dev'+route
+ if(kind==='stream'){
+  // Electron net.fetch cancels manual redirects. Node fetch exposes Location.
+  const answer=await fetch(endpoint,{credentials:'omit',redirect:'manual',cache:'no-store',signal:AbortSignal.timeout(2800)})
+  await answer.body?.cancel()
+  const location=answer.headers.get('location')
+  if(![301,302,303,307,308].includes(answer.status)||!location)throw Error()
+  return Response.json({location:new URL(location,endpoint).href},{headers:{'Cache-Control':'no-store'}})
+ }
+ const answer=await net.fetch(endpoint,{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(4200)})
+ if(!answer.ok)throw Error()
+ let size=0
+ const chunks=[]
+ for await(const chunk of answer.body){
+  if((size+=chunk.length)>2000000)throw Error()
+  chunks.push(chunk)
+ }
+ return Response.json(JSON.parse(Buffer.concat(chunks).toString('utf8')),{headers:{'Cache-Control':'no-store'}})
+}
 async function local(req){
  try{
   const url=new URL(req.url)
@@ -14,6 +43,7 @@ async function local(req){
    const file=req.url===playerPage?'Volna.html':'toolbar.html'
    return new Response(await fs.readFile(path.join(__dirname,file)),{headers:{'Content-Type':'text/html;charset=UTF-8'}})
   }
+  if(url.pathname==='/sc/desktop')return await desktopCatalog(req,url)
   if(url.pathname==='/sc/meta'){
    const part=url.searchParams.get('path')||''
    if(req.headers.get('X-Volna')!=='1'||!/^\/[\w-]{1,120}\/[\w-]{1,255}$/.test(part))return new Response(null,{status:400})
@@ -32,7 +62,7 @@ async function local(req){
    if(!obj||obj.permalink_url!==link||obj.sharing!=='public')return Response.json({})
    const p=obj.publisher_metadata||{}
    return Response.json({
-    title:obj.title,artist:obj.user?.username,credit:p.artist,isrc:p.isrc,
+    id:obj.id,title:obj.title,artist:obj.user?.username,credit:p.artist,isrc:p.isrc,
     duration:obj.duration,fullDuration:obj.full_duration,image:obj.artwork_url,
     policy:obj.policy,embed:obj.embeddable_by,streamable:obj.streamable
    })

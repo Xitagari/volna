@@ -1,4 +1,4 @@
-Исходные файлы версии 3.5
+Исходные файлы версии 3.6
 Volna.html — автономный интерфейс с логикой воспроизведения и рекомендаций. Используется
 в обоих клиентах. В браузере по ссылке на страницу SoundCloud открывается отдельная вкладка.
 Локальный сервер server.py необязателен. Для поиска SoundCloud и импорта из Яндекса
@@ -10,8 +10,20 @@ Volna.html — автономный интерфейс с логикой вос�
 SoundCloud. Если метаданные недоступны, остаётся сравнение по результатам поиска.
 Для воспроизведения SoundCloud используется официальный SoundCloud Widget API.
 
+Режим SC Desktop использует отдельный обработчик /sc/desktop в каждом клиенте.
+Его фиксированные маршруты на https://api.scnative.dev соответствуют исходникам
+https://github.com/zxcloli666/SoundCloud-Core/blob/main/crates/sc-library/src/plans/discovery.rs
+https://github.com/zxcloli666/SoundCloud-Core/blob/main/crates/sc-cache/src/bases.rs
+https://github.com/zxcloli666/SoundCloud-Core/blob/main/crates/sc-player/src/autopilot/fetch.rs
+Поиск использует /search/db/tracks и /tracks. По URN записи запрашиваются
+похожие треки и временная ссылка для воспроизведения SQ. Клиенты не передают
+SCNative учётные данные. Ссылка живёт только в сеансе воспроизведения.
+При недоступности SCNative используется обычный режим SoundCloud.
+В браузере этому режиму нужен локальный server.py.
+
 Проверка поиска и автоподбора без сети из корня проекта
 node tests/search.cjs
+node tests/desktop.cjs
 Тесты также проверяют совпадение обеих копий Volna.html.
 
 Windows — каталог desktop. Скопируй Volna.html в desktop при изменении общего интерфейса.
@@ -24,6 +36,6 @@ default_app.asar. Сохрани лицензии Electron и Chromium.
 
 Android — каталог android. Скрипт android/build.sh запускается в Linux с Java 21.
 В каталог sdk рядом с каталогом android нужны Android Build Tools 35.0.0
-в sdk/android-15, платформа API 35 в sdk/android-35 и компилятор Eclipse ECJ 3.59
+в sdk/android-15, платформа API 35 в sdk/android-35 и компилятор Eclipse ECJ 3.69
 в sdk/ecj.jar. Нужны zip и openssl. Скрипт создаёт свой ключ подписи при первом запуске.
 Не публикуй signing.p12 и pass. Сборка с новым ключом не обновляет APK с другой подписью.

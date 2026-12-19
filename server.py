@@ -9,7 +9,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlsplit, parse_qs, quote, urlencode
+from urllib.parse import urljoin, urlsplit, parse_qs, quote, urlencode
 from urllib.request import build_opener, HTTPRedirectHandler, Request, urlopen
 
 HOST = '127.0.0.1:8765'
@@ -89,6 +89,35 @@ def access_token():
         return token['access_token']
 
 
+def desktop_catalog(args):
+    kind = args['kind'][0]
+    if kind in ('catalog', 'tracks'):
+        q = args['q'][0].strip()
+        if not 1 <= len(q) <= 200:
+            raise ValueError()
+        path = '/search/db/tracks' if kind == 'catalog' else '/tracks'
+        route = path + '?limit=20&page=0&q=' + quote(q, safe='')
+    elif kind in ('stream', 'related') and re.fullmatch('[1-9][0-9]{0,14}', args['id'][0]):
+        route = '/tracks/' + quote('soundcloud:tracks:' + args['id'][0], safe='')
+        route += '/stream?quality=sq' if kind == 'stream' else '/related?limit=20&page=0'
+    else:
+        raise ValueError()
+    endpoint = 'https://api.scnative.dev' + route
+    try:
+        with http.open(endpoint, timeout=4) as result:
+            if kind == 'stream':
+                raise ValueError()
+            data = result.read(2000001)
+            if len(data) > 2000000:
+                raise ValueError()
+            return json.loads(data)
+    except HTTPError as exc:
+        with exc:
+            if kind != 'stream' or exc.code not in (301, 302, 303, 307, 308) or not exc.headers.get('Location'):
+                raise
+            return {'location': urljoin(endpoint, exc.headers['Location'])}
+
+
 def sound_meta(path):
     if not re.fullmatch(r'/[A-Za-z0-9_-]{1,120}/[A-Za-z0-9_-]{1,255}', path):
         raise ValueError()
@@ -105,7 +134,7 @@ def sound_meta(path):
         if t.get('permalink_url') != link or t.get('sharing') != 'public':
             return {}
         p = t.get('publisher_metadata') or {}
-        return dict(title=t.get('title'), artist=(t.get('user') or {}).get('username'),
+        return dict(id=t.get('id'), title=t.get('title'), artist=(t.get('user') or {}).get('username'),
                     credit=p.get('artist'), isrc=p.get('isrc'), duration=t.get('duration'),
                     fullDuration=t.get('full_duration'), image=t.get('artwork_url'),
                     policy=t.get('policy'), embed=t.get('embeddable_by'), streamable=t.get('streamable'))
@@ -163,6 +192,10 @@ class Player(BaseHTTPRequestHandler):
                 body = json.dumps({'search': bool(CLIENT and SECRET)}).encode()
             elif u.path == '/sc/expand':
                 body = json.dumps(expand(args['url'][0])).encode()
+            elif u.path == '/sc/desktop':
+                if self.headers.get('X-Volna') != '1':
+                    return self.send_error(403)
+                body = json.dumps(desktop_catalog(args)).encode()
             elif u.path == '/sc/meta':
                 if self.headers.get('X-Volna') != '1':
                     return self.send_error(403)
